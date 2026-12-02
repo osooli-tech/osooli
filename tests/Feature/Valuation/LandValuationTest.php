@@ -84,6 +84,23 @@ class LandValuationTest extends TestCase
         unlink($file);
     }
 
+    public function test_the_older_layout_is_read_and_only_land_is_kept(): void
+    {
+        $file = tempnam(sys_get_temp_dir(), 'moj');
+        file_put_contents($file, 'رقم مرجعي,المنطقة,المدينة,الحي,المخطط,رقم القطعة,التاريخ,تصنيف العقار,نوع العقار,عدد العقارات,السعر بالريال السعودي,المساحة ,سعر المتر المربع
+'
+            .'200,منطقة الرياض,الافلاج,حي/الريان,مخطط/872, قطعة 1500,3/15/2023,سكني,قطعة أرض,1,60000,600.0,100
+'
+            .'201,منطقة الرياض,الافلاج,حي/الريان,مخطط/872, شقة 3,3/15/2023,سكني,شقة,1,500000,150.0,3333
+');
+
+        $this->assertSame(1, app(MojSalesImporter::class)->import($file)['kept']);
+        $deal = MarketTransaction::query()->sole();
+        $this->assertSame('ريان', $deal->district_key);
+        $this->assertSame('2023-03-15', $deal->deal_date->toDateString());
+        unlink($file);
+    }
+
     public function test_place_names_meet_whatever_the_spelling(): void
     {
         $this->assertSame(ArabicKey::of('حى العمارية'), ArabicKey::of('العماريه'));

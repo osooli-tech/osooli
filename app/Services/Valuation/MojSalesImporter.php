@@ -8,6 +8,7 @@ use App\Enums\MarketClass;
 use App\Models\MarketTransaction;
 use App\Support\Market\ArabicKey;
 use Carbon\CarbonImmutable;
+use Carbon\Exceptions\InvalidFormatException;
 use RuntimeException;
 
 /**
@@ -23,17 +24,31 @@ class MojSalesImporter
     /** Below 1 or above this a price per m² is a typing error, not a sale. */
     private const MAX_PRICE_PER_M2 = 200000;
 
+    /**
+     * The ministry has published three layouts; each field is found under
+     * whichever of its names the file uses. The type column is optional.
+     *
+     * @var array<string, list<string>>
+     */
     private const COLUMNS = [
-        'region' => 'المنطقة',
-        'city' => 'المدينة',
-        'place' => 'المدينة / الحي',
-        'ref' => 'الرقم المرجعي للصفقة',
-        'date' => 'تاريخ الصفقة ميلادي',
-        'class' => 'تصنيف العقار',
-        'count' => 'عدد العقارات',
-        'price' => 'السعر',
-        'area' => 'المساحة',
+        'region' => ['المنطقة'],
+        'city' => ['المدينة'],
+        'place' => ['المدينة / الحي', 'الحي'],
+        'ref' => ['الرقم المرجعي للصفقة', 'رقم مرجعي'],
+        'date' => ['تاريخ الصفقة ميلادي', 'التاريخ'],
+        'class' => ['تصنيف العقار'],
+        'count' => ['عدد العقارات'],
+        'price' => ['السعر', 'السعر بالريال السعودي'],
+        'area' => ['المساحة'],
     ];
+
+    private const TYPE_COLUMN = 'نوع العقار';
+
+    /** Where a file names the property type, only land is kept: a flat's price per m² is not land's. */
+    private const LAND_TYPES = ['قطعة أرض', 'أرض زراعية', 'أرض'];
+
+    /** Year-first in most files, month-first in one. */
+    private const DATE_FORMATS = ['Y/m/d', 'n/j/Y'];
 
     /**
      * @return array{read: int, kept: int, skipped: int}
@@ -53,13 +68,18 @@ class MojSalesImporter
         // The first header carries a byte-order mark.
         $header = array_map(static fn ($h): string => trim(str_replace("\u{FEFF}", '', (string) $h)), $header);
         $index = [];
-        foreach (self::COLUMNS as $key => $name) {
-            $at = array_search($name, $header, true);
+        foreach (self::COLUMNS as $key => $names) {
+            $at = false;
+            foreach ($names as $name) {
+                $at = $at === false ? array_search($name, $header, true) : $at;
+            }
             if ($at === false) {
-                throw new RuntimeException("Column {$name} missing in {$path}");
+                throw new RuntimeException('Column '.$names[0]." missing in {$path}");
             }
             $index[$key] = $at;
         }
+        $type = array_search(self::TYPE_COLUMN, $header, true);
+        $index['type'] = $type === false ? null : $type;
 
         $classes = array_map(static fn (MarketClass $c): string => $c->value, MarketClass::cases());
         $read = $kept = 0;
@@ -87,7 +107,7 @@ class MojSalesImporter
 
     /**
      * @param  list<string|null>  $row
-     * @param  array<string, int>  $index
+     * @param  array<string, int|null>  $index
      * @param  list<string>  $classes
      * @return array<string, mixed>|null
      */
@@ -103,16 +123,21 @@ class MojSalesImporter
             return null;
         }
 
+        if ($index['type'] !== null && ! in_array(trim((string) ($row[$index['type']] ?? '')), self::LAND_TYPES, true)) {
+            return null;
+        }
+
         $perMetre = $price / $area;
         if ($perMetre < 1 || $perMetre > self::MAX_PRICE_PER_M2) {
             return null;
         }
 
-        $date = CarbonImmutable::createFromFormat('Y/m/d', trim((string) ($row[$index['date']] ?? '')));
-        if (! $date instanceof CarbonImmutable || ($since !== null && $date->lt($since))) {
+        $date = self::date(trim((string) ($row[$index['date']] ?? '')));
+        if ($date === null || ($since !== null && $date->lt($since))) {
             return null;
         }
 
+        // "المدينة/الحي" in most files, "حي/الحي" in one: the district follows the slash.
         $place = (string) ($row[$index['place']] ?? '');
         $district = trim(str_contains($place, '/') ? explode('/', $place, 2)[1] : $place);
         $region = trim((string) ($row[$index['region']] ?? ''));
@@ -147,6 +172,22 @@ class MojSalesImporter
         MarketTransaction::query()->upsert($unique, ['source', 'ref_no'], ['region', 'city', 'district', 'region_key', 'city_key', 'district_key', 'classification', 'deal_date', 'price', 'area', 'price_per_m2']);
 
         return count($batch);
+    }
+
+    private static function date(string $value): ?CarbonImmutable
+    {
+        foreach (self::DATE_FORMATS as $format) {
+            try {
+                $date = CarbonImmutable::createFromFormat('!'.$format, $value);
+            } catch (InvalidFormatException) {
+                continue;  // not this layout's date; try the next
+            }
+            if ($date instanceof CarbonImmutable && $date->format($format) === $value) {
+                return $date;
+            }
+        }
+
+        return null;
     }
 
     private static function number(mixed $value): ?float
