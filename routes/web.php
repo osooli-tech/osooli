@@ -78,6 +78,10 @@ Route::middleware(['auth', 'user.active', 'set.locale'])->group(function () {
         ->name('parcels.placement');
     Route::get('/parcels/{parcel}', [ParcelController::class, 'show'])->name('parcels.show');
     Route::get('/parcels/{parcel}/twin', [ParcelController::class, 'twin'])->name('parcels.twin');
+    Route::get('/parcels/{parcel}/imagery', [ParcelController::class, 'imagery'])
+        ->middleware('can:parcels.view')->name('parcels.imagery');
+    Route::get('/parcels/{parcel}/imagery/timeline', [ParcelController::class, 'imageryTimeline'])
+        ->middleware(['can:parcels.view', 'throttle:20,1'])->name('parcels.imagery.timeline');
     Route::get('/parcels/{parcel}/print', [ParcelController::class, 'print'])
         ->middleware('report.locale')->name('parcels.print');
     Route::get('/parcels/{parcel}/documents', [ParcelController::class, 'documents'])->name('parcels.documents');

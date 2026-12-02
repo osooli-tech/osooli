@@ -44,6 +44,15 @@ return [
         ],
     ],
 
+    // Esri World Imagery Wayback: a parcel's satellite picture year by year.
+    // With ESRI_API_KEY set every request carries it; without one the
+    // archive's public endpoints are used.
+    'esri' => [
+        'api_key' => env('ESRI_API_KEY'),
+        'wayback_config' => env('ESRI_WAYBACK_CONFIG', 'https://s3-us-west-2.amazonaws.com/config.maptiles.arcgis.com/waybackconfig.json'),
+        'wayback_tiles' => env('ESRI_WAYBACK_TILES', 'https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile'),
+    ],
+
     'mapbox' => [
         'token' => env('MAPBOX_TOKEN', ''),
     ],

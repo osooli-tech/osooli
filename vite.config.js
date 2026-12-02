@@ -12,6 +12,7 @@ export default defineConfig({
                 'resources/js/map.js',
                 'resources/js/portal-map-3d.js',
                 'resources/js/landing.js',
+                'resources/js/parcel-imagery.js',
             ],
             refresh: true,
         }),

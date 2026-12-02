@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Portal;
 use App\Enums\ListingStatus;
 use App\Enums\PhotoType;
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\ParcelController as StaffParcelController;
 use App\Http\Requests\Api\StoreModificationRequest;
 use App\Models\ModificationRequest;
 use App\Models\Owner;
@@ -14,6 +15,7 @@ use App\Models\Parcel;
 use App\Models\ParcelListing;
 use App\Models\ParcelPhoto;
 use App\Queries\OwnerParcelQuery;
+use App\Services\Imagery\WaybackImagery;
 use App\Services\Owner\LinkedParcelsService;
 use App\Services\Owner\OwnerInsightsService;
 use App\Services\Owner\OwnerStatisticsService;
@@ -32,7 +34,9 @@ use App\Support\ParcelStory;
 use App\Support\Portal\PortalContext;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -120,6 +124,32 @@ class ParcelController extends Controller
     }
 
     /** The unified property file, read-only — same as the internal ParcelController::twin(). */
+    /** The parcel's satellite picture year by year; the pictures load only when asked for. */
+    public function imagery(int $parcel): View|RedirectResponse
+    {
+        if ($moved = $this->openAsHolder($parcel)) {
+            return $moved;
+        }
+
+        /** @var Parcel $found */
+        $found = (new OwnerParcelQuery($this->owner()))->base()->findOrFail($parcel);
+
+        return view('portal.parcels.imagery', [
+            'parcel' => $found,
+            'parcelGeojson' => $found->getAttribute('geom_json'),
+            'timelineUrl' => route('portal.parcels.imagery.timeline', $found->id),
+            'backUrl' => route('portal.parcels.show', $found->id),
+        ]);
+    }
+
+    public function imageryTimeline(Request $request, int $parcel, WaybackImagery $imagery): JsonResponse
+    {
+        /** @var Parcel $found */
+        $found = (new OwnerParcelQuery($this->owner()))->base()->findOrFail($parcel);
+
+        return StaffParcelController::timelineResponse($imagery, $found, $request->integer('years', WaybackImagery::RANGES[0]));
+    }
+
     public function twin(int $parcel, DigitalTwinService $twin, OwnerInsightsService $insights): View|RedirectResponse
     {
         if ($moved = $this->openAsHolder($parcel)) {

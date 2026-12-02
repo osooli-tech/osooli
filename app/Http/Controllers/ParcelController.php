@@ -8,6 +8,7 @@ use App\Enums\PhotoType;
 use App\Models\Parcel;
 use App\Models\ParcelPhoto;
 use App\Models\User;
+use App\Services\Imagery\WaybackImagery;
 use App\Services\Parcel\DigitalTwinService;
 use App\Services\Parcel\ParcelDocumentRenderService;
 use App\Services\Parcel\ParcelMapSvgService;
@@ -20,6 +21,7 @@ use App\Support\OwnerScope;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -219,6 +221,39 @@ class ParcelController extends Controller
     }
 
     /** A user restricted to specific owners cannot reach a parcel outside that set by URL. */
+    /** The parcel's satellite picture year by year; the pictures load only when asked for. */
+    public function imagery(Parcel $parcel): View
+    {
+        $this->authorizeVisible($parcel);
+
+        /** @var \stdClass|null $geoRow */
+        $geoRow = DB::selectOne('SELECT ST_AsGeoJSON(geom, 6) AS geom_json FROM parcels WHERE id = ?', [$parcel->id]);
+
+        return view('parcels.imagery', [
+            'parcel' => $parcel,
+            'parcelGeojson' => $geoRow?->geom_json,
+            'timelineUrl' => route('parcels.imagery.timeline', $parcel),
+            'backUrl' => route('parcels.show', $parcel),
+        ]);
+    }
+
+    public function imageryTimeline(Request $request, Parcel $parcel, WaybackImagery $imagery): JsonResponse
+    {
+        $this->authorizeVisible($parcel);
+
+        return self::timelineResponse($imagery, $parcel, $request->integer('years', WaybackImagery::RANGES[0]));
+    }
+
+    /** Shared with the owner portal: an unknown range falls back to the shortest. */
+    public static function timelineResponse(WaybackImagery $imagery, Parcel $parcel, int $years): JsonResponse
+    {
+        $timeline = $imagery->timeline($parcel, in_array($years, WaybackImagery::RANGES, true) ? $years : WaybackImagery::RANGES[0]);
+
+        return $timeline === null
+            ? response()->json(['message' => __('parcels.imagery_unavailable')], 503)
+            : response()->json($timeline);
+    }
+
     private function authorizeVisible(Parcel $parcel): void
     {
         /** @var User|null $user */

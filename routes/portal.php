@@ -52,6 +52,9 @@ Route::prefix('portal')->name('portal.')->middleware('set.locale')->group(functi
         Route::get('/parcels', [ParcelController::class, 'index'])->name('parcels.index');
         Route::get('/parcels/{parcel}', [ParcelController::class, 'show'])->name('parcels.show');
         Route::get('/parcels/{parcel}/twin', [ParcelController::class, 'twin'])->name('parcels.twin');
+        Route::get('/parcels/{parcel}/imagery', [ParcelController::class, 'imagery'])->name('parcels.imagery');
+        Route::get('/parcels/{parcel}/imagery/timeline', [ParcelController::class, 'imageryTimeline'])
+            ->middleware('throttle:20,1')->name('parcels.imagery.timeline');
         Route::get('/parcels/{parcel}/print', [ParcelController::class, 'print'])->name('parcels.print');
 
         Route::get('/geo/parcels', [GeoJsonController::class, 'parcels'])->name('geo.parcels');
