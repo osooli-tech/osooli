@@ -37,6 +37,7 @@ class RolesAndPermissionsSeeder extends Seeder
         'exports.create',
         'exports.bulk',
         'imports.run',
+        'valuations.manage',
         'owners.create',
         'owners.edit',
         'modification_requests.view',

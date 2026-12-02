@@ -36,4 +36,10 @@ class District extends Model
     {
         return $this->hasMany(Plan::class);
     }
+
+    /** @return HasMany<DistrictMarketLink, $this> the ministry's districts that stand for this one */
+    public function marketLinks(): HasMany
+    {
+        return $this->hasMany(DistrictMarketLink::class);
+    }
 }

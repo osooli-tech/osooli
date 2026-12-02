@@ -14,6 +14,7 @@ use App\Models\Owner;
 use App\Models\Parcel;
 use App\Models\ParcelListing;
 use App\Models\ParcelPhoto;
+use App\Models\PortalSetting;
 use App\Queries\OwnerParcelQuery;
 use App\Services\Imagery\WaybackImagery;
 use App\Services\Owner\LinkedParcelsService;
@@ -140,6 +141,21 @@ class ParcelController extends Controller
             'timelineUrl' => route('portal.parcels.imagery.timeline', $found->id),
             'backUrl' => route('portal.parcels.show', $found->id),
         ]);
+    }
+
+    /** The parcel's guiding price estimate, where values may be shown at all. */
+    public function valuation(int $parcel): View|RedirectResponse
+    {
+        abort_unless(PortalSetting::allows(PortalSetting::SHOW_VALUE), 404);
+
+        if ($moved = $this->openAsHolder($parcel)) {
+            return $moved;
+        }
+
+        /** @var Parcel $found */
+        $found = (new OwnerParcelQuery($this->owner()))->base()->findOrFail($parcel);
+
+        return view('portal.parcels.valuation', ['parcel' => $found]);
     }
 
     public function imageryTimeline(Request $request, int $parcel, WaybackImagery $imagery): JsonResponse

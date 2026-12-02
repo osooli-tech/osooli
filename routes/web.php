@@ -19,6 +19,7 @@ use App\Http\Controllers\ReferenceOptionsController;
 use App\Http\Controllers\ServiceController;
 use App\Models\MapAppearanceSetting;
 use App\Models\MapLayer;
+use App\Models\Parcel;
 use App\Support\Export\DeedGeoJsonExporter;
 use Illuminate\Support\Facades\Route;
 use Laravel\Fortify\Http\Controllers\AuthenticatedSessionController;
@@ -78,6 +79,10 @@ Route::middleware(['auth', 'user.active', 'set.locale'])->group(function () {
         ->name('parcels.placement');
     Route::get('/parcels/{parcel}', [ParcelController::class, 'show'])->name('parcels.show');
     Route::get('/parcels/{parcel}/twin', [ParcelController::class, 'twin'])->name('parcels.twin');
+    Route::get('/parcels/{parcel}/valuation', fn (Parcel $parcel) => view('parcels.valuation', ['parcel' => $parcel]))
+        ->middleware('can:parcels.view')->name('parcels.valuation');
+    Route::get('/valuation/settings', fn () => view('valuation.settings'))
+        ->middleware('can:valuations.manage')->name('valuation.settings');
     Route::get('/parcels/{parcel}/imagery', [ParcelController::class, 'imagery'])
         ->middleware('can:parcels.view')->name('parcels.imagery');
     Route::get('/parcels/{parcel}/imagery/timeline', [ParcelController::class, 'imageryTimeline'])

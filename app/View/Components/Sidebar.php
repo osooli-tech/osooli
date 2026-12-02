@@ -46,6 +46,7 @@ class Sidebar extends Component
                 ['route' => 'imports.index', 'label' => 'nav.import_geojson', 'hint' => 'nav.import_geojson_hint', 'icon' => 'upload_file', 'permission' => 'imports.run'],
                 ['route' => 'imports.gdb', 'label' => 'nav.import_gdb', 'hint' => 'nav.import_gdb_hint', 'icon' => 'database', 'permission' => 'imports.create'],
                 ['route' => 'documents.split', 'label' => 'nav.import_split_pdf', 'hint' => 'nav.import_split_pdf_hint', 'icon' => 'splitscreen', 'permission' => 'documents.split'],
+                ['route' => 'valuation.settings', 'label' => 'valuation.nav', 'icon' => 'price_check', 'permission' => 'valuations.manage'],
             ],
         ],
         [
