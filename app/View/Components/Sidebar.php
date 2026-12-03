@@ -46,7 +46,6 @@ class Sidebar extends Component
                 ['route' => 'imports.index', 'label' => 'nav.import_geojson', 'hint' => 'nav.import_geojson_hint', 'icon' => 'upload_file', 'permission' => 'imports.run'],
                 ['route' => 'imports.gdb', 'label' => 'nav.import_gdb', 'hint' => 'nav.import_gdb_hint', 'icon' => 'database', 'permission' => 'imports.create'],
                 ['route' => 'documents.split', 'label' => 'nav.import_split_pdf', 'hint' => 'nav.import_split_pdf_hint', 'icon' => 'splitscreen', 'permission' => 'documents.split'],
-                ['route' => 'valuation.settings', 'label' => 'valuation.nav', 'icon' => 'price_check', 'permission' => 'valuations.manage'],
             ],
         ],
         [
@@ -91,7 +90,7 @@ class Sidebar extends Component
         ['label' => 'nav.services_survey_request', 'icon' => 'straighten', 'route' => 'services.survey-request', 'soon' => false],
         ['label' => 'nav.services_engineering_design', 'icon' => 'architecture', 'route' => 'services.engineering-design', 'soon' => false],
         ['label' => 'nav.services_solar_energy', 'icon' => 'solar_power', 'route' => 'services.solar-energy', 'soon' => false],
-        ['label' => 'nav.services_valuation', 'icon' => 'assessment', 'route' => 'services.valuation', 'soon' => true],
+        ['label' => 'nav.services_valuation', 'icon' => 'assessment', 'route' => 'services.valuation', 'soon' => false],
         ['label' => 'nav.services_investment', 'icon' => 'trending_up', 'route' => 'services.investment', 'soon' => true],
         ['label' => 'nav.services_municipal', 'icon' => 'apartment', 'route' => 'services.municipal', 'soon' => false],
     ];

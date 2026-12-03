@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\Request;
 
 /**
- * The service catalogue pages under "الخدمات" in the sidebar. Every page here
- * is informational — none of them reads from the platform's own data — so
- * each view carries its own content rather than being driven by a database
- * table that would add nothing over a config array.
+ * The service catalogue pages under "الخدمات" in the sidebar. All but the
+ * valuation are informational, each view carrying its own content; the
+ * valuation opens the owner's calculator on our own parcels.
  */
 class ServiceController extends Controller
 {
@@ -34,12 +34,11 @@ class ServiceController extends Controller
         return view('services.municipal');
     }
 
-    public function valuation(): View
+    /** The owner's valuation calculator, on the parcels this person may see. */
+    public function valuation(Request $request): View
     {
-        return view('services.coming-soon', [
-            'icon' => 'assessment',
-            'title' => __('services.valuation_title'),
-            'description' => __('services.valuation_description'),
+        return view('services.valuation', [
+            'frame' => route('services.valuation.calculator', ['parcel' => $request->integer('parcel') ?: null]),
         ]);
     }
 

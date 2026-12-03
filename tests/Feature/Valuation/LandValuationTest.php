@@ -6,8 +6,6 @@ namespace Tests\Feature\Valuation;
 
 use App\Enums\DeedClass;
 use App\Enums\DeedStatus;
-use App\Livewire\Valuation\MarketSettings;
-use App\Livewire\Valuation\ParcelValuation;
 use App\Models\City;
 use App\Models\Country;
 use App\Models\Deed;
@@ -20,21 +18,20 @@ use App\Models\Plan;
 use App\Models\PortalSetting;
 use App\Models\Region;
 use App\Models\User;
-use App\Models\Valuation;
 use App\Services\Valuation\DistrictMarketLinker;
 use App\Services\Valuation\LandValuationService;
 use App\Services\Valuation\MojSalesImporter;
 use App\Support\Market\ArabicKey;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
-use Livewire\Livewire;
 use Spatie\Permission\Models\Permission;
 use Tests\TestCase;
 
 /**
- * Guiding land estimates from the Ministry of Justice's recorded sales:
- * importing them, tying our districts to theirs, and estimating — widening
- * from the district to the governorate, or giving no figure at all.
+ * The valuation calculator under "الخدمات": the ministry's recorded sales
+ * imported and tied to our districts, the district price worked out from
+ * them, and the calculator fed with the parcels each person may see.
  */
 class LandValuationTest extends TestCase
 {
@@ -158,48 +155,72 @@ class LandValuationTest extends TestCase
         $this->assertNull($r['value']);
     }
 
-    public function test_staff_add_listings_and_each_estimate_is_kept(): void
+    public function test_staff_open_the_calculator_under_services_and_pick_a_parcel(): void
+    {
+        $this->parcelShape();
+        $this->sales('الدرعيه', 'العمارية', 10, 1000);
+        $this->link();
+        $staff = User::factory()->create(['is_active' => true]);
+        $staff->givePermissionTo(Permission::findOrCreate('parcels.view', 'web'));
+        $this->actingAs($staff);
+
+        $this->get(route('services.valuation'))->assertOk()->assertSee(route('services.valuation.calculator'), false);
+        $this->get(route('services.valuation.calculator'))->assertOk()->assertSee('skParcel', false)->assertSee(route('services.valuation.parcels'), false);
+
+        $list = $this->getJson(route('services.valuation.parcels', ['q' => 'العمارية']))->assertOk()->json();
+        $this->assertSame([$this->parcel->id], array_column($list, 'id'));
+
+        $d = $this->getJson(route('services.valuation.parcel', $this->parcel))->assertOk()->json();
+        $this->assertSame('العمارية', $d['district']);
+        $this->assertCount(5, $d['ring']);   // closed; the calculator drops the repeat itself
+        $this->assertEqualsWithDelta(24.7501, $d['ring'][0][0], 0.001);   // [lat, lon], as the calculator reads it
+        $this->assertSame(10, $d['price']['n']);
+        $this->assertEqualsWithDelta(1000, $d['price']['p'], 80);
+    }
+
+    public function test_the_calculators_map_queries_run_from_our_server_and_are_kept(): void
     {
         $staff = User::factory()->create(['is_active' => true]);
         $staff->givePermissionTo(Permission::findOrCreate('parcels.view', 'web'));
+        $q = '[out:json][timeout:25];nwr["amenity"="hospital"](around:3000,24.75,46.44);out center;';
 
-        Livewire::actingAs($staff)->test(ParcelValuation::class, ['parcelId' => $this->parcel->id, 'mode' => 'staff'])
-            ->call('addListing')
-            ->set('listings.0.price', '1000000')
-            ->set('listings.0.area', '1000')
-            ->call('run')
-            ->assertHasNoErrors();
+        $this->actingAs($staff)->postJson(route('services.valuation.overpass'), ['q' => $q])->assertOk()->assertJsonPath('elements', []);
+        $sent = count(Http::recorded());
+        $this->assertGreaterThan(0, $sent);
 
-        $valuation = Valuation::query()->sole();
-        $this->assertSame($staff->id, $valuation->user_id);
-        // One listing alone, less the 5% negotiation discount.
-        $this->assertEquals(950, $valuation->result['base_ppm']);
+        // Asked again: answered from what was kept, nothing sent.
+        $this->postJson(route('services.valuation.overpass'), ['q' => $q])->assertOk();
+        $this->assertCount($sent, Http::recorded());
+
+        $this->postJson(route('services.valuation.overpass'), ['q' => 'not a query'])->assertStatus(422);
     }
 
-    public function test_an_owner_estimates_their_own_parcel_only_and_only_where_values_are_shown(): void
+    public function test_staff_without_parcel_access_get_no_parcels(): void
     {
-        $this->sales('الدرعيه', 'العمارية', 10);
-        $this->link();
+        $this->actingAs(User::factory()->create(['is_active' => true]))
+            ->getJson(route('services.valuation.parcels'))->assertForbidden();
+    }
 
-        $this->actingAsOwner($this->owner)->get(route('portal.parcels.valuation', $this->parcel->id))->assertOk()->assertSee(__('valuation.run'));
+    public function test_an_owner_values_their_own_parcels_only_and_only_where_values_are_shown(): void
+    {
+        $this->parcelShape();
+        $this->actingAsOwner($this->owner);
+        $this->get(route('portal.services.valuation'))->assertOk()->assertSee(route('portal.services.valuation.calculator'), false);
+        $this->assertSame([$this->parcel->id], array_column($this->getJson(route('portal.services.valuation.parcels'))->json(), 'id'));
+        $this->getJson(route('portal.services.valuation.parcel', $this->parcel->id))->assertOk()->assertJsonPath('price', null);
 
         $stranger = Owner::create(['name' => 'غريب', 'national_id' => '1000000052']);
-        $this->actingAsOwner($stranger)->get(route('portal.parcels.valuation', $this->parcel->id))->assertNotFound();
+        $this->actingAsOwner($stranger);
+        $this->getJson(route('portal.services.valuation.parcels'))->assertOk()->assertExactJson([]);
+        $this->getJson(route('portal.services.valuation.parcel', $this->parcel->id))->assertNotFound();
 
         PortalSetting::query()->create(['linked_parcels' => [PortalSetting::SHOW_VALUE => false]]);
-        $this->actingAsOwner($this->owner)->get(route('portal.parcels.valuation', $this->parcel->id))->assertNotFound();
+        $this->actingAsOwner($this->owner)->get(route('portal.services.valuation'))->assertNotFound();
     }
 
-    public function test_only_staff_who_manage_valuations_open_the_links_page(): void
+    private function parcelShape(): void
     {
-        $this->actingAs(User::factory()->create(['is_active' => true]))->get(route('valuation.settings'))->assertForbidden();
-
-        $manager = User::factory()->create(['is_active' => true]);
-        $manager->givePermissionTo(Permission::findOrCreate('valuations.manage', 'web'));
-        $this->sales('الدرعيه', 'العمارية', 3);
-
-        Livewire::actingAs($manager)->test(MarketSettings::class)->call('autoLinkAll');
-        $this->assertSame(1, DistrictMarketLink::query()->count());
+        DB::update("UPDATE parcels SET geom = ST_GeomFromText('MULTIPOLYGON(((46.44 24.75, 46.4402 24.75, 46.4402 24.7502, 46.44 24.7502, 46.44 24.75)))', 4326) WHERE id = ?", [$this->parcel->id]);
     }
 
     private function link(): void

@@ -137,6 +137,53 @@ class LandValuationService
         ];
     }
 
+    /**
+     * The reference price per m² of the parcel's district — for the valuation
+     * calculator's "district price" — from the same recorded sales as the
+     * estimate: each brought to today, the middle and the common range, and
+     * the typical plot size. Null when there are too few sales anywhere near.
+     *
+     * @return array{name: string, p: int, lo: int, hi: int, n: int, area: int, src: string, asOf: string|null, period: string, basis: string}|null
+     */
+    public function districtReference(Parcel $parcel): ?array
+    {
+        $c = ValuationSetting::current();
+        $parcel->loadMissing(['plan.district.city', 'heldDeed']);
+        $deedClass = $parcel->heldDeed?->deed_class;
+        $class = MarketClass::forDeedClass($deedClass instanceof \BackedEnum ? (string) $deedClass->value : $deedClass);
+        $today = CarbonImmutable::today();
+
+        [$basis, $sales] = $this->comparables($parcel, $class, $c, $today);
+        if ($sales === []) {
+            return null;
+        }
+
+        foreach ($sales as &$sale) {
+            $months = max(0, CarbonImmutable::parse($sale['date'])->diffInMonths($today));
+            $sale['adjusted'] = $sale['ppm'] * (1 + min(self::MAX_PER_SALE, $c['monthly_growth'] / 100 * $months));
+        }
+        unset($sale);
+
+        $kept = $this->trimmed($sales);
+        $values = array_column($kept, 'adjusted');
+        $areas = array_column($kept, 'area');
+        sort($values);
+        sort($areas);
+
+        return [
+            'name' => (string) $parcel->plan?->district?->name_ar,
+            'p' => (int) round(self::quantile($values, 0.5)),
+            'lo' => (int) round(self::quantile($values, 0.25)),
+            'hi' => (int) round(self::quantile($values, 0.75)),
+            'n' => count($kept),
+            'area' => (int) round(self::quantile($areas, 0.5)),
+            'src' => __('valuation.reference_source', ['class' => $class->value]),
+            'asOf' => substr((string) DB::table('market_transactions')->max('deal_date'), 0, 7) ?: null,
+            'period' => __('valuation.reference_period_'.$basis, ['months' => (int) ($basis === self::BASIS_DISTRICT_LONG ? $c['max_months'] : $c['recent_months'])]),
+            'basis' => $basis,
+        ];
+    }
+
     /** Runs an estimate and keeps it in the parcel's history. */
     public function record(Parcel $parcel, array $listings = [], ?int $userId = null, ?int $ownerId = null): Valuation
     {

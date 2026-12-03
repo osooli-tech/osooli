@@ -1,0 +1,1688 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>حاسبة التقييم العقاري بالمقارنة السوقية — صكوكي المكانية</title>
+<style>:root{--navy:#0b1f44;--navy2:#13306a;--gold:#c79a43;--green:#0f9d6b;--red:#c0392b;--amber:#d98a00;--bg:#f3f5f9;--card:#fff;--line:#dfe4ee;--ink:#1b2437;--mut:#667089;--soft:#eef2fa}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1220;--card:#121a2d;--line:#26314c;--ink:#e6ebf6;--mut:#9aa6c2;--soft:#18233d}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Segoe UI','Noto Sans Arabic','Tahoma','DejaVu Sans',system-ui,sans-serif;font-size:15px;line-height:1.65}
+header.top{background:linear-gradient(120deg,var(--navy),var(--navy2));color:#fff;padding:22px 20px 18px}
+header.top .wrap{max-width:1280px;margin:auto;display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+header.top h1{margin:0;font-size:24px;font-weight:800}
+header.top h1 small{display:block;font-size:13px;font-weight:500;color:#cfe0f5;margin-top:2px}
+.badge{display:inline-block;background:rgba(199,154,67,.18);border:1px solid var(--gold);color:#f1d79b;padding:3px 10px;border-radius:99px;font-size:12.5px}
+nav.tabs{position:sticky;top:0;z-index:50;background:var(--card);border-bottom:1px solid var(--line);box-shadow:0 2px 8px rgba(0,0,0,.05)}
+nav.tabs .wrap{max-width:1280px;margin:auto;display:flex;gap:2px;overflow-x:auto;padding:0 10px;align-items:center}
+nav.tabs a{padding:11px 14px;color:var(--mut);text-decoration:none;white-space:nowrap;font-weight:600;border-bottom:3px solid transparent;font-size:14px}
+nav.tabs a:hover,nav.tabs a.on{color:var(--navy2);border-bottom-color:var(--gold)}
+@media (prefers-color-scheme:dark){nav.tabs a:hover,nav.tabs a.on{color:#f1d79b}}
+nav.tabs .sum{margin-inline-start:auto;display:flex;gap:14px;font-size:13px;color:var(--mut);padding-inline:8px;white-space:nowrap}
+nav.tabs .sum b{color:var(--ink)}
+main{max-width:1280px;margin:20px auto;padding:0 14px 60px}
+section.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:18px}
+section.card>h2{margin:0 0 4px;font-size:19px;color:var(--navy2);display:flex;align-items:center;gap:10px}
+@media (prefers-color-scheme:dark){section.card>h2{color:#9cc0ff}}
+section.card>h2 .n{background:var(--gold);color:#fff;width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:14px;flex:none}
+.sub{color:var(--mut);margin:0 0 14px;font-size:13.5px}
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+label.f{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mut);font-weight:600}
+input,select,textarea,button{font:inherit}
+input[type=text],input[type=number],input[type=month],input[type=date],input[type=password],select,textarea{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px 10px;width:100%;min-width:0}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:-1px}
+textarea{min-height:90px;resize:vertical;direction:ltr;text-align:left;font-family:ui-monospace,Consolas,monospace;font-size:12.5px}
+button,.btn{background:var(--navy2);color:#fff;border:0;border-radius:9px;padding:8px 15px;cursor:pointer;font-weight:700;font-size:14px;display:inline-flex;gap:6px;align-items:center;text-decoration:none}
+button:hover{filter:brightness(1.12)}
+button.gold{background:var(--gold);color:#1b1405}
+button.ghost{background:transparent;color:var(--navy2);border:1px solid var(--line)}
+@media (prefers-color-scheme:dark){button.ghost{color:#9cc0ff}}
+button.sm{padding:4px 9px;font-size:12.5px;border-radius:7px}
+button.danger{background:var(--red)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.drop{border:2px dashed var(--gold);background:var(--soft);border-radius:12px;padding:20px;text-align:center;cursor:pointer;transition:.15s}
+.drop.over{background:rgba(199,154,67,.2)}
+.drop b{color:var(--navy2);font-size:16px}
+@media (prefers-color-scheme:dark){.drop b{color:#f1d79b}}
+.msg{padding:9px 13px;border-radius:9px;font-size:13.5px;margin:10px 0}
+.msg.ok{background:rgba(15,157,107,.12);border:1px solid var(--green)}
+.msg.warn{background:rgba(217,138,0,.12);border:1px solid var(--amber)}
+.msg.err{background:rgba(192,57,43,.12);border:1px solid var(--red)}
+.msg.info{background:var(--soft);border:1px solid var(--line)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.kpi{background:var(--soft);border:1px solid var(--line);border-radius:11px;padding:10px 12px}
+.kpi .k{font-size:12px;color:var(--mut);font-weight:600}
+.kpi .v{font-size:20px;font-weight:800;color:var(--navy2);direction:ltr;text-align:right;unicode-bidi:plaintext}
+@media (prefers-color-scheme:dark){.kpi .v{color:#9cc0ff}}
+.kpi .v small{font-size:12px;font-weight:600;color:var(--mut)}
+.kpi.big{background:linear-gradient(120deg,var(--navy),var(--navy2));border:0}
+.kpi.big .k{color:#cfe0f5}.kpi.big .v{color:#fff;font-size:26px}
+.kpi.gold{border-color:var(--gold)}
+.tblwrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:right;vertical-align:middle}
+th{background:var(--soft);font-weight:700;color:var(--navy2);white-space:nowrap;position:sticky;top:0}
+@media (prefers-color-scheme:dark){th{color:#9cc0ff}}
+tr:last-child td{border-bottom:0}
+td input,td select{padding:4px 6px;border-radius:6px;font-size:13px}
+td input.num{width:78px;direction:ltr;text-align:center}
+td input.wide{width:190px}
+td select{min-width:84px}
+.kpi .v.rtl{direction:rtl;text-align:right;unicode-bidi:isolate}
+.kpi .v .n{direction:ltr;unicode-bidi:isolate;display:inline-block}
+td.ltr,.ltr{direction:ltr;unicode-bidi:plaintext;text-align:right}
+.ov{background:rgba(199,154,67,.2)!important;border-color:var(--gold)!important}
+.pos{color:var(--green);font-weight:700}.neg{color:var(--red);font-weight:700}
+.flag{color:var(--red);font-weight:700}
+.tag{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:700;background:var(--soft);border:1px solid var(--line)}
+.tag.g{background:rgba(15,157,107,.14);border-color:var(--green)}
+.tag.a{background:rgba(217,138,0,.14);border-color:var(--amber)}
+.tag.r{background:rgba(192,57,43,.14);border-color:var(--red)}
+.mapbox{position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#e8edf5}
+.mapbox svg{display:block;width:100%;height:auto;touch-action:none;cursor:grab;user-select:none}
+.maptools{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0;font-size:13px;align-items:center}
+.maptools label{display:flex;gap:4px;align-items:center;cursor:pointer}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;margin-top:6px;color:var(--mut)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:4px;vertical-align:middle}
+details{margin:10px 0}
+summary{cursor:pointer;font-weight:700;color:var(--navy2)}
+@media (prefers-color-scheme:dark){summary{color:#9cc0ff}}
+pre.fx{direction:ltr;text-align:left;background:var(--soft);border:1px solid var(--line);border-radius:9px;padding:10px 12px;font-size:12.5px;overflow-x:auto;margin:6px 0;font-family:ui-monospace,Consolas,monospace;white-space:pre-wrap}
+.fxh{font-weight:800;margin:14px 0 2px;color:var(--navy2)}
+@media (prefers-color-scheme:dark){.fxh{color:#9cc0ff}}
+.disc{background:rgba(217,138,0,.1);border:1px solid var(--amber);border-radius:10px;padding:10px 14px;font-size:13px;margin-top:14px}
+.small{font-size:12.5px;color:var(--mut)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.hide{display:none!important}
+.sp{flex:1}
+footer{text-align:center;color:var(--mut);font-size:12.5px;padding:20px}
+.bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden;min-width:70px}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--green))}
+@media print{
+ nav.tabs,header.top .badge,.noprint,button,.drop,.maptools{display:none!important}
+ body{background:#fff;color:#000;font-size:12px}
+ section.card{break-inside:avoid;border:1px solid #ccc;margin-bottom:10px}
+ .tblwrap{overflow:visible}
+ :root{--card:#fff;--ink:#000;--line:#ccc;--soft:#f3f3f3;--bg:#fff}
+ input,select{border:0!important;background:transparent!important;appearance:none;padding:0!important}
+}
+</style></head><body>
+<header class="top"><div class="wrap">
+ <h1>حاسبة التقييم العقاري بالمقارنة السوقية<small>صكوكي المكانية — اختر قطعة من أراضيك وتُحسب الهندسة والواجهات والخدمات القريبة والقيمة</small></h1>
+ <div class="row noprint"><span class="badge">قيمة تقديرية استرشادية — ليست تقييماً معتمداً من «تقييم»</span></div>
+</div></header>
+
+<nav class="tabs"><div class="wrap">
+ <a href="#s1" class="on">١ القطعة</a><a href="#s2">٢ الهندسة والواجهات</a><a href="#s3">٣ الخدمات القريبة</a><a href="#s4">٤ المقارنات</a><a href="#s5">٥ النتيجة</a><a href="#s6">٦ المعادلات</a>
+ <div class="sum"><span>المساحة: <b id="sumArea">—</b></span><span>القيمة: <b id="sumVal">—</b></span></div>
+</div></nav>
+
+<main>
+<!-- ============ 1 ============ -->
+<section class="card" id="s1">
+ <h2><span class="n">1</span>موقع القطعة</h2>
+ <p class="sub">اختر قطعة من أراضيك المسجلة في صكوكي، فتُحمَّل حدودها وبياناتها ويُجلب سعر حيّها من صفقات وزارة العدل تلقائياً.</p>
+ <div class="grid g2">
+  <label class="f">ابحث عن القطعة (رقم القطعة أو المخطط أو الحي)<input type="text" id="skSearch" autocomplete="off" placeholder="مثال: 1066 أو العمارية"></label>
+  <label class="f">القطعة<select id="skParcel"><option value="">— اختر قطعة —</option></select></label>
+ </div>
+ <div class="drop hide" id="landDrop"><b>اسحب ملف الأرض هنا أو اضغط للاختيار</b><div class="small">KMZ • KML • GeoJSON</div><input type="file" id="landFile" accept=".kmz,.kml,.geojson,.json,.zip" class="hide"></div>
+ <div class="row" style="margin-top:10px">
+  <button class="ghost hide" id="btnDemo">تجربة بقطعة تجريبية (بدون إنترنت)</button>
+  <button class="ghost hide" id="btnPaste">إدخال إحداثيات يدوياً</button>
+  <span class="sp"></span>
+  <button class="ghost" id="btnLoadProj">فتح مشروع محفوظ</button><input type="file" id="projFile" accept=".json" class="hide">
+  <button class="ghost" id="btnSaveProj">حفظ المشروع (JSON)</button>
+ </div>
+ <div id="pasteBox" class="hide" style="margin-top:10px">
+  <label class="f">أدخل رؤوس المضلع، كل سطر: خط العرض,خط الطول (lat,lon)
+   <textarea id="pasteTxt" placeholder="24.713600,46.675300&#10;24.713600,46.675650&#10;24.713900,46.675650&#10;24.713900,46.675300"></textarea></label>
+  <div class="row" style="margin-top:6px"><button id="btnPasteOk">اعتماد المضلع</button></div>
+ </div>
+ <div id="landMsg"></div>
+ <div id="featPick" class="hide" style="margin-top:8px"><label class="f">يحتوي الملف على أكثر من عنصر — اختر القطعة:<select id="featSel"></select></label></div>
+ <div id="pointBox" class="hide msg warn">الملف يحتوي نقطة فقط (بدون حدود). حدّدي المساحة لتوليد قطعة مربعة افتراضية حول النقطة:
+  <div class="row" style="margin-top:6px"><input type="number" id="ptArea" value="600" style="width:120px"> م² <button id="btnPtMake" class="sm">توليد القطعة</button></div></div>
+
+ <h3 style="margin:18px 0 8px;font-size:15px">بيانات العقار (للتقرير والمقارنة)</h3>
+ <div class="grid g4">
+  <label class="f">المدينة<input type="text" id="aCity" list="cityList" autocomplete="off"></label>
+  <label class="f">الحي * (مهم لتحديد سعر المتر)<input type="text" id="aDistrict" list="distList" autocomplete="off" placeholder="اختاري أو اكتبي اسم الحي"></label><datalist id="distList"><option value="الورود"><option value="الملقا"><option value="حطين"><option value="النرجس"><option value="الياسمين"><option value="العارض"><option value="الصحافة"><option value="الربيع"><option value="المونسية"><option value="النخيل"><option value="الغدير"><option value="الفلاح"><option value="الندى"><option value="القيروان"><option value="الرمال"><option value="الحمراء"><option value="غرناطة"><option value="قرطبة"><option value="إشبيلية"><option value="الروابي"><option value="الرائد"><option value="العقيق"><option value="الوادي"><option value="الازدهار"><option value="السليمانية"><option value="الملز"><option value="المروج"><option value="التعاون"><option value="الواحة"><option value="الرحمانية"><option value="الشهداء"><option value="النزهة"><option value="الخليج"><option value="الجنادرية"><option value="طويق"><option value="ظهرة لبن"><option value="نمار"><option value="العزيزية"><option value="الدار البيضاء"><option value="المنصورة"><option value="السويدي"><option value="عرقة"><option value="لبن"><option value="الحزم"><option value="الحائر"><option value="البديعة"><option value="الشفا"><option value="الدرعية"><option value="المهدية"><option value="العليا"><option value="السفارات"><option value="المحمدية"><option value="الصفا"><option value="القدس"><option value="النفل"><option value="الخزامى"><option value="الأندلس"><option value="الرويس"><option value="المعذر"><option value="النسيم"><option value="الريان"><option value="اليرموك"><option value="الجزيرة"><option value="المصانع"><option value="الفيحاء"><option value="الشرق"><option value="الخالدية"><option value="بدر"><option value="المرسلات"><option value="الملك فهد"><option value="الملك عبدالله"><option value="الملك سلمان"><option value="الوسام"><option value="المعيزيلة"></datalist><datalist id="cityList"><option value="الرياض"><option value="جدة"><option value="مكة المكرمة"><option value="المدينة المنورة"><option value="الدمام"><option value="الخبر"><option value="الظهران"><option value="الطائف"><option value="بريدة"><option value="تبوك"><option value="أبها"><option value="خميس مشيط"><option value="حائل"><option value="الأحساء"><option value="نجران"><option value="جازان"><option value="ينبع"><option value="الجبيل"><option value="القطيف"><option value="الخرج"></datalist>
+  <label class="f">اسم المخطط / رقم القطعة<input type="text" id="aPlan"></label>
+  <label class="f">اسم القطعة<input type="text" id="aName"></label>
+  <label class="f">الاستخدام<select id="aUse"><option>سكني</option><option>تجاري</option><option>سكني تجاري</option><option>صناعي</option><option>زراعي</option></select></label>
+  <label class="f">تاريخ التقييم<input type="date" id="aDate"></label>
+  <label class="f">اسم المقيّم / العميل (اختياري)<input type="text" id="aClient"></label>
+  <label class="f">&nbsp;<button class="ghost" id="btnGeo">جلب المدينة والحي من الإنترنت</button></label>
+ </div>
+</section>
+
+<!-- ============ 2 ============ -->
+<section class="card" id="s2">
+ <h2><span class="n">2</span>الهندسة والواجهات</h2>
+ <p class="sub">كل الحسابات على مضلع الأرض: المساحة، المحيط، الأضلاع، الاتجاهات، الواجهات على الشوارع، الناصية، الشكل.</p>
+ <div id="geoEmpty" class="msg info">ارفع قطعة أولاً لتظهر النتائج.</div>
+ <div id="geoOut" class="hide">
+  <div class="kpis" id="geoKpis"></div>
+  <div class="maptools noprint">
+   <label>الخلفية: <select id="lyTiles" style="width:auto"><option value="esri">قمر صناعي (Esri)</option><option value="carto">خريطة شوارع (CARTO)</option><option value="osm">OpenStreetMap (قد تُحجب)</option><option value="none">بدون خلفية</option></select></label>
+   <label><input type="checkbox" id="lyStreets" checked> الشوارع</label>
+   <label><input type="checkbox" id="lyPois" checked> الخدمات</label>
+   <label><input type="checkbox" id="lyLines" checked> خطوط أقرب خدمة</label>
+   <label><input type="checkbox" id="lyEdges" checked> أرقام الأضلاع</label>
+   <button class="ghost sm" id="mapFit">ضبط العرض</button><button class="ghost sm" id="mapPlus">+</button><button class="ghost sm" id="mapMinus">−</button>
+   <span class="small">السحب والتكبير بالفأرة • <b>انقر رقم الضلع على الخريطة لتحديده/إلغائه كواجهة على شارع</b></span>
+  </div>
+  <div class="mapbox"><svg id="map" viewBox="0 0 1000 560" xmlns="http://www.w3.org/2000/svg"></svg></div>
+  <div class="legend" id="mapLegend"></div>
+  <div class="small" id="mapAttr" style="margin-top:4px"></div>
+
+  <h3 style="margin:16px 0 6px;font-size:15px">إعدادات اكتشاف الواجهات</h3>
+  <div class="grid g4">
+   <label class="f">زاوية دمج الأضلاع شبه المستقيمة (°)<input type="number" id="pMerge" value="8" min="0" max="30"></label>
+   <label class="f">أقصى فرق اتجاه بين الضلع والشارع (°)<input type="number" id="pAng" value="35" min="5" max="60"></label>
+   <label class="f">هامش المسافة للشارع (م) فوق نصف العرض<input type="number" id="pTol" value="25" min="2" max="60"></label>
+   <label class="f">عرض الشارع الافتراضي للواجهات اليدوية (م)<input type="number" id="pDefW" value="15" min="4" max="100"></label>
+   <label class="f">&nbsp;<button class="ghost" id="btnRecalcGeo">إعادة الحساب</button></label>
+  </div>
+  <h3 style="margin:16px 0 6px;font-size:15px">جدول الأضلاع والواجهات <span class="small">(يمكن تعديل الواجهة يدوياً)</span></h3>
+  <div class="tblwrap"><table id="edgeTbl"></table></div>
+  <div id="frontOut" style="margin-top:10px"></div>
+ </div>
+</section>
+
+<!-- ============ 3 ============ -->
+<section class="card" id="s3">
+ <h2><span class="n">3</span>الخدمات القريبة (الأقرب: مدرسة، مسجد، شارع، محل، مستشفى...)</h2>
+ <p class="sub">تُجلب تلقائياً بعد رفع القطعة من الإنترنت. المسافات تُقاس بالخط المستقيم من <b>حد القطعة</b> (وتُقدَّر بالطريق بمعامل تعرّج قابل للتعديل).</p>
+ <div class="grid g3">
+  <label class="f">مصدر البيانات
+   <select id="srcSel">
+    <option value="osm">OpenStreetMap (مجاني، بدون مفتاح) — موصى به</option>
+    <option value="google">Google Places (يتطلب مفتاح API خاصاً بك)</option>
+    <option value="kmz">ملف KMZ/KML للخدمات (بدون إنترنت)</option>
+   </select></label>
+  <label class="f">نصف قطر البحث (م)<input type="number" id="radius" value="3000" min="300" max="15000" step="100"></label>
+  <label class="f">معامل المسافة بالطريق ÷ المستقيمة<input type="number" id="detour" value="1.3" step="0.05" min="1" max="2.5"></label>
+ </div>
+ <div id="googleBox" class="hide msg info" style="margin-top:10px">
+  <label class="f">مفتاح Google Places API (Places API New)<input type="password" id="gKey" placeholder="AIza..." style="direction:ltr"></label>
+  <label class="small"><input type="checkbox" id="gRemember"> تذكّر المفتاح في هذا المتصفح فقط</label>
+  <div class="small">الشوارع والواجهات تبقى من OpenStreetMap لأن Google Places يعطي نقاطاً فقط. استخدام المفتاح يُحتسب على حسابك لدى Google.</div>
+ </div>
+ <div id="kmzBox" class="hide" style="margin-top:10px">
+  <div class="drop" id="svcDrop"><b>ارفع KMZ/KML للخدمات</b><div class="small">يُصنَّف كل معلم تلقائياً حسب اسمه ومجلده (مدرسة، مسجد، مستشفى، شارع...)</div><input type="file" id="svcFile" accept=".kmz,.kml,.geojson,.json" class="hide"></div>
+ </div>
+ <details style="margin-top:10px"><summary>لصق بيانات شوارع جاهزة (إذا تعذّر الجلب التلقائي)</summary>
+  <div class="small" style="margin:6px 0">الصقي هنا JSON للشوارع: إمّا ناتج Overpass (Raw data)، أو GeoJSON مُصدَّر من <b>overpass-turbo.eu</b>، أو JSON أعطاك إياه Claude بصيغة <code>{"streets":[{"name":"","type":"residential","width":15,"pts":[[lat,lon],[lat,lon]]}]}</code>.</div>
+  <textarea id="stPaste" placeholder='{"streets":[...]}'></textarea>
+  <div class="row" style="margin-top:6px"><button class="gold sm" id="btnStApply">تطبيق الشوارع</button></div></details>
+ <div class="row" style="margin-top:12px">
+  <button class="gold" id="btnFetch">جلب الخدمات القريبة الآن</button>
+  <button class="danger sm hide" id="btnCancel">إلغاء</button><button class="ghost sm" id="btnTest">فحص الاتصال</button>
+  <label class="small"><input type="checkbox" id="autoFetch" checked> جلب تلقائي عند رفع القطعة</label>
+ </div>
+ <div id="svcMsg"></div>
+ <div class="kpis" id="svcKpis"></div>
+ <div class="tblwrap"><table id="svcTbl"></table></div>
+ <p class="small">الدرجة = 100 إذا كانت المسافة ≤ المسافة المثالية، وتنخفض خطياً إلى 0 عند المسافة القصوى. «درجة الخدمات» = المتوسط المرجّح. عدّلي المسافات/الأوزان بحرية؛ تعديل المسافة يدوياً يظهر بلون ذهبي.</p>
+</section>
+
+<!-- ============ 4 ============ -->
+<section class="card" id="s4">
+ <h2><span class="n">4</span>المقارنات السوقية (المقارنة المباشرة)</h2>
+ <p class="sub">أدخل صفقات مماثلة. تُحسب التعديلات تلقائياً بين العقار محل التقييم وكل مقارن (قابلة للتعديل يدوياً بالضغط على الخلية). التعديل الموجب = المقارن أدنى من العقار فيرتفع سعره.</p>
+ <div class="msg info" style="margin-top:0"><b>الخطوة الأولى: سعر المتر المرجعي للحي.</b> الأداة لا تعرف أسعار السوق، فابدأي بتحديد سعر الحي من مصدر موثوق، ثم تُطبَّق المعادلات عليه وعلى المقارنات. <span class="small">(الملف يعمل دون ذكاء اصطناعي مدمج؛ الأرقام تأتي منك أو من مساعدي أثناء المحادثة.)</span>
+  <div class="grid g4" style="margin-top:10px">
+   <label class="f">سعر المتر المرجعي للحي (ر.س/م²)<input type="number" id="benchP" placeholder="مثال: 6500"></label>
+   <label class="f">مصدر السعر وتاريخه<input type="text" id="benchSrc" placeholder="مثال: المؤشر العقاري — أكتوبر 2026"></label>
+   <label class="f">مساحة القطعة النمطية في الحي (م²)<input type="number" id="refArea" value="600"></label>
+   <label class="f">عرض الشارع النمطي (م)<input type="number" id="refSw" value="15"></label>
+  </div>
+  <div class="row noprint" style="margin-top:10px">
+   <a class="btn" id="lnkSearch" target="_blank" rel="noopener">ابحث عن سعر الحي (Google)</a>
+   <a class="btn" id="lnkMoj" target="_blank" rel="noopener" href="https://srem.moj.gov.sa/">المؤشر العقاري — وزارة العدل</a>
+   <button id="btnDistPrice">جلب سعر الحي تلقائياً</button>
+   <button class="gold" id="btnRefComp">اعتماد سعر الحي كمقارن أساسي</button>
+  </div>
+  <div class="small" style="margin-top:6px">الزر يضيف «قطعة نمطية» بسعر الحي (واجهة واحدة، غير ناصية، شكل منتظم)، فتُعدَّل نحو أرضك بحسب مساحتها وواجهاتها وناصيتها وعرض شارعها وخدماتها. يُفضَّل إضافة صفقات فعلية معه.</div><div id="refMsg"></div>
+  <div id="distWarn"></div>
+  <details style="margin-top:10px"><summary>مساعد الذكاء الاصطناعي — جلب سعر الحي والصفقات (يتم عبر المحادثة مع Claude)</summary>
+   <div class="small" style="margin:6px 0">الملف نفسه لا يتصل بالذكاء الاصطناعي. الطريقة: (١) انسخي الطلب أدناه وأرسليه لـ Claude في المحادثة، فيبحث في الإنترنت ويعطيك نتيجة بصيغة JSON. (٢) الصقي النتيجة في الصندوق واضغطي «تطبيق»، فيُملأ سعر الحي والمقارنات تلقائياً.</div>
+   <div class="row"><button class="ghost sm" id="btnAiCopy">١) انسخ طلب الذكاء الاصطناعي</button></div>
+   <textarea id="aiPrompt" readonly style="min-height:70px;direction:rtl;text-align:right;font-family:inherit;margin-top:6px" placeholder="سيظهر الطلب هنا"></textarea>
+   <label class="f" style="margin-top:8px">٢) الصقي رد Claude (JSON)<textarea id="aiJson" placeholder='{"ref_price_per_m2": 6500, ...}'></textarea></label>
+   <div class="row" style="margin-top:6px"><button class="gold sm" id="btnAiApply">تطبيق</button><span id="aiMsg"></span></div>
+  </details></div>
+ <div class="row noprint">
+  <button id="btnAddComp">+ إضافة مقارن</button>
+  <button class="ghost" id="btnSampleComps">بيانات مقارنات تجريبية</button>
+  <button class="ghost" id="btnCsvTpl">تحميل قالب CSV</button>
+  <button class="ghost" id="btnCsvUp">استيراد CSV</button><input type="file" id="csvFile" accept=".csv,.txt" class="hide">
+  <button class="ghost" id="btnResetAdj">إعادة التعديلات للتلقائي</button>
+ </div>
+ <h3 style="margin:14px 0 6px;font-size:15px">العقار محل التقييم (قيم المقارنة — تُؤخذ تلقائياً ويمكن تجاوزها)</h3>
+ <div class="grid g4" id="subjGrid"></div>
+ <h3 style="margin:14px 0 6px;font-size:15px">بيانات الصفقات المقارنة</h3>
+ <div class="tblwrap"><table id="compTbl"></table></div>
+ <h3 style="margin:14px 0 6px;font-size:15px">التعديلات (٪) — اضغط أي خلية لتجاوز القيمة التلقائية</h3>
+ <div class="tblwrap"><table id="adjTbl"></table></div>
+ <details open><summary>معاملات التعديل (قابلة للتغيير)</summary>
+  <div class="grid g4" style="margin-top:8px" id="coefGrid"></div>
+ </details>
+</section>
+
+<!-- ============ 5 ============ -->
+<section class="card" id="s5">
+ <h2><span class="n">5</span>النتيجة والتقرير</h2>
+ <div id="resEmpty" class="msg info">أضف مقارنات وقطعة لتظهر القيمة.</div>
+ <div id="resOut" class="hide">
+  <div id="demoWarn"></div>
+  <div id="benchWarn"></div>
+  <div class="kpis" id="resKpis"></div>
+  <div id="resBadge"></div>
+  <h3 style="margin:14px 0 6px;font-size:15px">تفصيل المقارنات بعد التعديل</h3>
+  <div class="tblwrap"><table id="resTbl"></table></div>
+  <h3 style="margin:14px 0 6px;font-size:15px">السعر المعدّل لكل مقارن</h3>
+  <div class="mapbox" style="background:var(--card)"><svg id="chart" viewBox="0 0 1000 300" style="direction:ltr;width:100%"></svg></div>
+  <h3 style="margin:14px 0 6px;font-size:15px">تحليل الحساسية</h3>
+  <div class="tblwrap"><table id="sensTbl"></table></div>
+  <div class="row noprint" style="margin-top:14px">
+   <button class="gold" id="btnPrint">طباعة / PDF</button>
+   <button class="ghost" id="btnJson">تصدير النتائج JSON</button>
+   <button class="ghost" id="btnCsv">تصدير المقارنات CSV</button>
+  </div>
+ </div>
+ <div class="disc"><b>تنبيه:</b> هذه النتيجة <b>قيمة تقديرية استرشادية</b> ناتجة عن أداة حسابية بالمقارنة السوقية اعتماداً على بيانات يُدخلها المستخدم ومصادر خرائط مفتوحة قد تكون ناقصة. ليست تقييماً معتمداً من الهيئة السعودية للمقيمين المعتمدين «تقييم»، ولا تغني عن تقرير مقيّم مرخّص.</div>
+</section>
+
+<!-- ============ 6 ============ -->
+<section class="card" id="s6">
+ <h2><span class="n">6</span>دليل المعادلات المستخدمة</h2>
+ <p class="sub">كل معادلة تستخدمها الأداة بالترتيب نفسه الذي تُحسب به.</p>
+ <div id="fxDoc"></div>
+</section>
+</main>
+<footer>صكوكي المكانية • أداة تقدير عقاري استرشادية • بيانات الخرائط © مساهمو OpenStreetMap (ODbL) عند استخدامها</footer>
+
+<script>
+'use strict';
+/* ===================== أدوات عامة ===================== */
+const $ = id => document.getElementById(id);
+const R_E = 6371008.8, D2R = Math.PI / 180;
+const fmt = (n, d = 0) => (n == null || !isFinite(n)) ? '—' : Number(n).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const num = v => { const x = parseFloat(String(v).replace(/,/g, '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))); return isFinite(x) ? x : null; };
+const todayStr = () => new Date().toISOString().slice(0, 10);
+function msg(id, kind, html) { $(id).innerHTML = html ? `<div class="msg ${kind}">${html}</div>` : ''; }
+function tryLS(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { } return null; }
+
+/* ===================== الحالة ===================== */
+const S = {
+  land: null,              // {name, ring:[[lat,lon]...]} حلقة مفتوحة وعكس عقارب الساعة
+  origin: null, xy: [],    // إسقاط محلي بالمتر
+  feats: [], featIdx: 0,
+  pointOnly: null,
+  geo: null, edgeOv: {},
+  streets: [],             // {name,type,width,main,pts:[[lat,lon]],xy:[[x,y]]}
+  pois: [],                // {cat,name,lat,lon,x,y,d,dc,q}
+  src: 'osm', srcNote: '',
+  catCfg: {}, distOv: {},
+  svc: null,
+  comps: [], coef: null, subjOv: {},
+  view: null, uid: 1
+};
+
+/* ===================== الإسقاط ===================== */
+function projXY(lat, lon, o) { return [(lon - o.lon) * D2R * R_E * Math.cos(o.lat * D2R), (lat - o.lat) * D2R * R_E]; }
+function unprojXY(x, y, o) { return [o.lat + y / (D2R * R_E), o.lon + x / (D2R * R_E * Math.cos(o.lat * D2R))]; }
+function haversine(a, b) {
+  const dLat = (b[0] - a[0]) * D2R, dLon = (b[1] - a[1]) * D2R;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a[0] * D2R) * Math.cos(b[0] * D2R) * Math.sin(dLon / 2) ** 2;
+  return 2 * R_E * Math.asin(Math.sqrt(h));
+}
+
+/* ===================== فك ضغط KMZ ===================== */
+async function inflateRaw(u8) {
+  if (typeof DecompressionStream === 'undefined') throw new Error('المتصفح لا يدعم فك ضغط KMZ. حوّل الملف إلى KML أو استخدم Chrome/Edge/Safari حديث.');
+  const ds = new DecompressionStream('deflate-raw');
+  const stream = new Blob([u8]).stream().pipeThrough(ds);
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+async function unzipKml(buf) {
+  const dv = new DataView(buf), u8 = new Uint8Array(buf);
+  let eocd = -1;
+  for (let i = buf.byteLength - 22; i >= Math.max(0, buf.byteLength - 66000); i--) { if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; } }
+  if (eocd < 0) throw new Error('ملف KMZ غير صالح (لم يُعثر على فهرس الضغط).');
+  const cnt = dv.getUint16(eocd + 10, true); let p = dv.getUint32(eocd + 16, true);
+  const entries = [];
+  for (let k = 0; k < cnt; k++) {
+    if (dv.getUint32(p, true) !== 0x02014b50) break;
+    const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true), nl = dv.getUint16(p + 28, true), el = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), off = dv.getUint32(p + 42, true);
+    const name = new TextDecoder('utf-8').decode(u8.subarray(p + 46, p + 46 + nl));
+    entries.push({ name, method, csize, off }); p += 46 + nl + el + cl;
+  }
+  const kmls = entries.filter(e => /\.kml$/i.test(e.name));
+  if (!kmls.length) throw new Error('لا يحتوي KMZ على ملف KML.');
+  const e = kmls.find(x => /(^|\/)doc\.kml$/i.test(x.name)) || kmls[0];
+  const ln = dv.getUint16(e.off + 26, true), le = dv.getUint16(e.off + 28, true), st = e.off + 30 + ln + le;
+  const data = u8.subarray(st, st + e.csize);
+  const raw = e.method === 0 ? data : e.method === 8 ? await inflateRaw(data) : null;
+  if (!raw) throw new Error('طريقة ضغط غير مدعومة داخل KMZ.');
+  return new TextDecoder('utf-8').decode(raw);
+}
+
+/* ===================== قراءة KML / GeoJSON ===================== */
+function parseCoordList(txt) {
+  return txt.trim().split(/\s+/).map(s => s.split(',').map(Number)).filter(a => a.length >= 2 && isFinite(a[0]) && isFinite(a[1])).map(a => [a[1], a[0]]);
+}
+function parseKml(txt) {
+  const doc = new DOMParser().parseFromString(txt, 'text/xml');
+  if (doc.getElementsByTagName('parsererror').length) throw new Error('تعذّرت قراءة ملف KML (صيغة غير صحيحة).');
+  const L = (el, n) => Array.from(el.getElementsByTagNameNS('*', n));
+  const childText = (el, n) => { for (const c of el.children) if (c.localName === n) return c.textContent.trim(); return ''; };
+  const out = [];
+  for (const pm of L(doc, 'Placemark')) {
+    const name = childText(pm, 'name'), desc = childText(pm, 'description');
+    let folder = [], n = pm.parentNode;
+    while (n && n.nodeType === 1) { if (n.localName === 'Folder' || n.localName === 'Document') { const t = childText(n, 'name'); if (t) folder.unshift(t); } n = n.parentNode; }
+    const ext = L(pm, 'Data').map(d => d.textContent.trim()).join(' ');
+    const base = { name, folder: folder.join(' / '), desc: (desc + ' ' + ext).trim() };
+    for (const g of L(pm, 'Polygon')) {
+      const ob = L(g, 'outerBoundaryIs')[0]; const ce = ob ? L(ob, 'coordinates')[0] : L(g, 'coordinates')[0];
+      if (ce) out.push({ ...base, type: 'Polygon', coords: parseCoordList(ce.textContent) });
+    }
+    for (const g of L(pm, 'LineString')) { const ce = L(g, 'coordinates')[0]; if (ce) out.push({ ...base, type: 'Line', coords: parseCoordList(ce.textContent) }); }
+    for (const g of L(pm, 'Point')) { const ce = L(g, 'coordinates')[0]; if (ce) { const c = parseCoordList(ce.textContent); if (c.length) out.push({ ...base, type: 'Point', coords: [c[0]] }); } }
+  }
+  return normFeats(out);
+}
+function parseGeoJSON(j) {
+  const out = [];
+  const propsText = p => p ? Object.entries(p).filter(([k, v]) => typeof v === 'string' || typeof v === 'number').map(([k, v]) => k + ' ' + v).join(' ') : '';
+  function geom(g, base) {
+    if (!g) return;
+    const sw = c => [c[1], c[0]];
+    switch (g.type) {
+      case 'Point': out.push({ ...base, type: 'Point', coords: [sw(g.coordinates)] }); break;
+      case 'MultiPoint': g.coordinates.forEach(c => out.push({ ...base, type: 'Point', coords: [sw(c)] })); break;
+      case 'LineString': out.push({ ...base, type: 'Line', coords: g.coordinates.map(sw) }); break;
+      case 'MultiLineString': g.coordinates.forEach(l => out.push({ ...base, type: 'Line', coords: l.map(sw) })); break;
+      case 'Polygon': out.push({ ...base, type: 'Polygon', coords: g.coordinates[0].map(sw) }); break;
+      case 'MultiPolygon': g.coordinates.forEach(pl => out.push({ ...base, type: 'Polygon', coords: pl[0].map(sw) })); break;
+      case 'GeometryCollection': (g.geometries || []).forEach(x => geom(x, base)); break;
+    }
+  }
+  const feats = j.type === 'FeatureCollection' ? j.features : j.type === 'Feature' ? [j] : [{ type: 'Feature', properties: {}, geometry: j }];
+  for (const f of feats) {
+    const p = f.properties || {};
+    geom(f.geometry, { name: String(p.name || p.Name || p.title || p.NAME || p.id || ''), folder: String(p.folder || p.layer || p.category || p.type || ''), desc: propsText(p) });
+  }
+  return normFeats(out);
+}
+function normFeats(arr) {
+  // خطوط مغلقة => مضلعات
+  for (const f of arr) {
+    if (f.type === 'Line' && f.coords.length >= 4) { const a = f.coords[0], b = f.coords[f.coords.length - 1]; if (Math.abs(a[0] - b[0]) < 1e-9 && Math.abs(a[1] - b[1]) < 1e-9 && /أرض|قطعة|land|plot|parcel|حدود/i.test(f.name + f.folder)) f.type = 'Polygon'; }
+  }
+  return arr;
+}
+async function readFileAny(file) {
+  const buf = await file.arrayBuffer(); const u8 = new Uint8Array(buf);
+  if (u8[0] === 0x50 && u8[1] === 0x4B) return parseKml(await unzipKml(buf));
+  const txt = new TextDecoder('utf-8').decode(buf).replace(/^﻿/, '');
+  if (txt.trim().startsWith('{')) return parseGeoJSON(JSON.parse(txt));
+  return parseKml(txt);
+}
+
+/* ===================== هندسة أساسية ===================== */
+function signedArea(p) { let s = 0; for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length]; s += a[0] * b[1] - b[0] * a[1]; } return s / 2; }
+function centroidXY(p) {
+  const A = signedArea(p); if (Math.abs(A) < 1e-9) return [p[0][0], p[0][1]];
+  let cx = 0, cy = 0;
+  for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length], c = a[0] * b[1] - b[0] * a[1]; cx += (a[0] + b[0]) * c; cy += (a[1] + b[1]) * c; }
+  return [cx / (6 * A), cy / (6 * A)];
+}
+function pip(p, pt) { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { if (((p[i][1] > pt[1]) !== (p[j][1] > pt[1])) && (pt[0] < (p[j][0] - p[i][0]) * (pt[1] - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0])) c = !c; } return c; }
+function distPtSeg(p, a, b) {
+  const dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy;
+  let t = l2 ? ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l2 : 0; t = clamp(t, 0, 1);
+  const q = [a[0] + t * dx, a[1] + t * dy];
+  return { d: Math.hypot(p[0] - q[0], p[1] - q[1]), q, t };
+}
+function segInt(a, b, c, d) {
+  const o = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
+  return (o(a, b, c) * o(a, b, d) < 0) && (o(c, d, a) * o(c, d, b) < 0);
+}
+function distPolyPt(poly, pt) { // مسافة من حد المضلع (0 إن كانت النقطة بداخله)
+  let best = { d: Infinity, q: null };
+  for (let i = 0; i < poly.length; i++) { const r = distPtSeg(pt, poly[i], poly[(i + 1) % poly.length]); if (r.d < best.d) best = r; }
+  if (pip(poly, pt)) return { d: 0, q: pt.slice() };
+  return best;
+}
+function distPolyLine(poly, line) {
+  let best = { d: Infinity, q: null, r: null };
+  for (const v of line) { const r = distPolyPt(poly, v); if (r.d < best.d) best = { d: r.d, q: r.q, r: v }; }
+  for (const v of poly) for (let i = 0; i < line.length - 1; i++) { const r = distPtSeg(v, line[i], line[i + 1]); if (r.d < best.d) best = { d: r.d, q: v, r: r.q }; }
+  for (let i = 0; i < poly.length; i++) for (let j = 0; j < line.length - 1; j++) if (segInt(poly[i], poly[(i + 1) % poly.length], line[j], line[j + 1])) return { d: 0, q: line[j], r: line[j] };
+  return best;
+}
+const DIRS = ['شمال', 'شمال شرق', 'شرق', 'جنوب شرق', 'جنوب', 'جنوب غرب', 'غرب', 'شمال غرب'];
+const dirName = az => DIRS[Math.round(((az % 360) + 360) % 360 / 45) % 8];
+const azOf = (dx, dy) => (Math.atan2(dx, dy) / D2R + 360) % 360;
+const angDiff180 = (a, b) => { let d = Math.abs(a - b) % 180; return d > 90 ? 180 - d : d; };
+const angDiff360 = (a, b) => { let d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; };
+
+function simplifyRing(p, thr) {
+  let pts = p.slice(); let ch = true;
+  while (ch && pts.length > 3) {
+    ch = false;
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[(i - 1 + pts.length) % pts.length], b = pts[i], c = pts[(i + 1) % pts.length];
+      const ab = [b[0] - a[0], b[1] - a[1]], bc = [c[0] - b[0], c[1] - b[1]];
+      const l1 = Math.hypot(...ab), l2 = Math.hypot(...bc);
+      const turn = Math.abs(Math.atan2(ab[0] * bc[1] - ab[1] * bc[0], ab[0] * bc[0] + ab[1] * bc[1]) / D2R);
+      if (l1 < 0.5 || l2 < 0.5 || turn < thr) { pts.splice(i, 1); ch = true; break; }
+    }
+  }
+  return pts;
+}
+function mbr(p) {
+  let best = null;
+  for (let i = 0; i < p.length; i++) {
+    const a = p[i], b = p[(i + 1) % p.length]; const th = Math.atan2(b[1] - a[1], b[0] - a[0]), c = Math.cos(-th), s = Math.sin(-th);
+    let x0 = 1e18, x1 = -1e18, y0 = 1e18, y1 = -1e18;
+    for (const v of p) { const x = v[0] * c - v[1] * s, y = v[0] * s + v[1] * c; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    const w = x1 - x0, h = y1 - y0, ar = w * h;
+    if (!best || ar < best.area) best = { area: ar, a: Math.min(w, h), b: Math.max(w, h) };
+  }
+  return best;
+}
+
+/* ===================== تحميل القطعة ===================== */
+function openRing(coords) {
+  const r = [];
+  for (const c of coords) { const l = r[r.length - 1]; if (!l || Math.abs(l[0] - c[0]) > 1e-10 || Math.abs(l[1] - c[1]) > 1e-10) r.push(c); }
+  if (r.length > 1) { const a = r[0], b = r[r.length - 1]; if (Math.abs(a[0] - b[0]) < 1e-10 && Math.abs(a[1] - b[1]) < 1e-10) r.pop(); }
+  return r;
+}
+function setLand(coords, name) {
+  let ring = openRing(coords);
+  if (ring.length < 3) throw new Error('المضلع يحتاج 3 رؤوس على الأقل.');
+  const lats = ring.map(c => c[0]), lons = ring.map(c => c[1]);
+  if (lats.some(v => Math.abs(v) > 90) || lons.some(v => Math.abs(v) > 180)) throw new Error('الإحداثيات خارج النطاق — تأكد من الترتيب (خط العرض ثم الطول).');
+  const o = { lat: (Math.min(...lats) + Math.max(...lats)) / 2, lon: (Math.min(...lons) + Math.max(...lons)) / 2 };
+  let xy = ring.map(c => projXY(c[0], c[1], o));
+  if (signedArea(xy) < 0) { ring.reverse(); xy.reverse(); }
+  S.origin = o; S.land = { name: name || '', ring }; S.xy = xy; S.edgeOv = {}; S.streets = []; S.pois = []; S.svc = null; S.distOv = {}; S.view = null;
+  if (name && !$('aName').value) $('aName').value = name;
+}
+
+/* ===================== حساب الهندسة ===================== */
+function computeGeo() {
+  if (!S.land) { S.geo = null; return; }
+  const thr = num($('pMerge').value) ?? 8;
+  const xy = S.xy, A = Math.abs(signedArea(xy)), cen = centroidXY(xy);
+  let P = 0; for (let i = 0; i < xy.length; i++) { const a = xy[i], b = xy[(i + 1) % xy.length]; P += Math.hypot(b[0] - a[0], b[1] - a[1]); }
+  const simp = simplifyRing(xy, thr);
+  const n = simp.length;
+  const edges = [];
+  for (let i = 0; i < n; i++) {
+    const a = simp[i], b = simp[(i + 1) % n], dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy);
+    const brg = azOf(dx, dy), nAz = azOf(dy, -dx); // العمودي للخارج (مضلع عكس عقارب الساعة)
+    edges.push({ i, a, b, len, brg, nAz, dir: dirName(nAz), auto: { front: false, street: null, width: null, dist: null } });
+  }
+  const angles = simp.map((v, i) => {
+    const p = simp[(i - 1 + n) % n], q = simp[(i + 1) % n];
+    const e1 = [v[0] - p[0], v[1] - p[1]], e2 = [q[0] - v[0], q[1] - v[1]];
+    return 180 - Math.atan2(e1[0] * e2[1] - e1[1] * e2[0], e1[0] * e2[0] + e1[1] * e2[1]) / D2R;
+  });
+  const M = mbr(simp.length >= 3 ? simp : xy);
+  const comp = 4 * Math.PI * A / (P * P);
+  const rect = M ? A / M.area : null;
+  const shape = (rect >= 0.93 && n <= 6) ? 'reg' : rect >= 0.8 ? 'semi' : 'irr';
+  S.geo = { area: A, perim: P, cen, cenLL: unprojXY(cen[0], cen[1], S.origin), simp, edges, angles, mbr: M, comp, rect, shape, nV: xy.length, nE: n };
+  detectFronts();
+}
+const SHAPE_AR = { reg: 'منتظمة', semi: 'شبه منتظمة', irr: 'غير منتظمة' };
+
+function detectFronts() {
+  const g = S.geo; if (!g) return;
+  const angTol = num($('pAng').value) ?? 35, margin = num($('pTol').value) ?? 25, defW = num($('pDefW') && $('pDefW').value) || 15;
+  for (const e of g.edges) {
+    e.auto = { front: false, street: null, width: null, dist: null };
+    if (e.len < 3) continue;
+    const samples = [0.2, 0.5, 0.8].map(t => [e.a[0] + (e.b[0] - e.a[0]) * t, e.a[1] + (e.b[1] - e.a[1]) * t]);
+    const hits = {};
+    for (const s of S.streets) {
+      if (!s.xy || s.xy.length < 2) continue;
+      let cnt = 0, bestD = Infinity;
+      for (const sm of samples) {
+        let ok = false;
+        for (let k = 0; k < s.xy.length - 1; k++) {
+          const sa = s.xy[k], sb = s.xy[k + 1], sbrg = azOf(sb[0] - sa[0], sb[1] - sa[1]);
+          if (angDiff180(sbrg, e.brg) > angTol) continue;
+          const r = distPtSeg(sm, sa, sb);
+          if (r.d <= (s.width || 15) / 2 + margin) {
+            const out = (r.q[0] - sm[0]) * Math.sin(e.nAz * D2R) + (r.q[1] - sm[1]) * Math.cos(e.nAz * D2R);
+            if (out >= -3) { ok = true; bestD = Math.min(bestD, r.d); }
+          }
+        }
+        if (ok) cnt++;
+      }
+      if (cnt >= 1 && (!hits.best || bestD < hits.best.d)) hits.best = { s, d: bestD };
+    }
+    if (hits.best) { e.auto = { front: true, street: hits.best.s.name || ('شارع ' + (hits.best.s.typeAr || '')), width: hits.best.s.width, dist: hits.best.d, type: hits.best.s.typeAr }; }
+  }
+  // ضمان: إن وُجدت شوارع ولم تُكتشف أي واجهة، اعتمد أقرب ضلع لأقرب شارع (ضمن 150 م)
+  if (S.streets.length && !g.edges.some(e => e.auto.front)) {
+    let best = null;
+    for (const e of g.edges) { const mid = [(e.a[0] + e.b[0]) / 2, (e.a[1] + e.b[1]) / 2]; for (const s of S.streets) { if (!s.xy || s.xy.length < 2) continue; for (let k = 0; k < s.xy.length - 1; k++) { const r = distPtSeg(mid, s.xy[k], s.xy[k + 1]); if (!best || r.d < best.d) best = { e, s, d: r.d }; } } }
+    if (best && best.d <= 150) best.e.auto = { front: true, street: best.s.name || ('شارع ' + (best.s.typeAr || '')), width: best.s.width, dist: best.d, type: best.s.typeAr, approx: true };
+  }
+  // تطبيق التعديل اليدوي
+  for (const e of g.edges) {
+    const m = S.edgeOv[e.i] || {};
+    e.front = m.front != null ? m.front : e.auto.front;
+    e.street = m.street != null && m.street !== '' ? m.street : e.auto.street;
+    e.width = m.width != null ? m.width : (e.auto.width != null ? e.auto.width : (e.front ? defW : null));
+    if (e.front && !e.street) e.street = 'شارع (محدد يدوياً)';
+  }
+  // تجميع الواجهات
+  const E = g.edges, n = E.length; const groups = [];
+  if (E.some(e => e.front)) {
+    let start = E.findIndex((e, i) => !E[(i - 1 + n) % n].front && e.front); if (start < 0) start = 0;
+    let cur = null;
+    for (let k = 0; k < n; k++) {
+      const e = E[(start + k) % n];
+      if (!e.front) { cur = null; continue; }
+      const key = (e.street || '#').toString();
+      if (cur && cur.key === key && angDiff360(cur.lastAz, e.nAz) < 60) { cur.edges.push(e); cur.len += e.len; cur.vx += Math.sin(e.nAz * D2R) * e.len; cur.vy += Math.cos(e.nAz * D2R) * e.len; cur.lastAz = e.nAz; cur.width = Math.max(cur.width || 0, e.width || 0) || null; }
+      else { cur = { key, name: e.street, edges: [e], len: e.len, width: e.width || null, vx: Math.sin(e.nAz * D2R) * e.len, vy: Math.cos(e.nAz * D2R) * e.len, lastAz: e.nAz }; groups.push(cur); }
+    }
+    // دمج المجموعة الأخيرة بالأولى إن كانتا متصلتين
+    if (groups.length > 1) { const f = groups[0], l = groups[groups.length - 1]; if (f.key === l.key && f.edges[0].i === (l.edges[l.edges.length - 1].i + 1) % n && angDiff360(f.lastAz, l.lastAz) < 60) { l.edges.push(...f.edges); l.len += f.len; l.vx += f.vx; l.vy += f.vy; l.width = Math.max(l.width || 0, f.width || 0) || null; groups.shift(); } }
+  }
+  groups.forEach(gr => { gr.az = (azOf(gr.vx, gr.vy)); gr.dir = dirName(gr.az); });
+  let corner = false;
+  for (let i = 0; i < groups.length; i++) for (let j = i + 1; j < groups.length; j++) if (angDiff360(groups[i].az, groups[j].az) >= 45) corner = true;
+  const main = groups.slice().sort((a, b) => b.len - a.len)[0] || null;
+  const totalF = groups.reduce((s, x) => s + x.len, 0);
+  g.groups = groups; g.nF = groups.length; g.corner = corner; g.mainFront = main;
+  g.totalFront = totalF; g.frontRatio = totalF / g.perim;
+  g.avgDepth = main ? g.area / main.len : (g.mbr ? g.area / g.mbr.b : null);
+  g.sw = main && main.width ? main.width : null;
+}
+
+/* ===================== فئات الخدمات ===================== */
+const CATS = [
+  { id: 'school', ar: 'مدرسة / روضة', color: '#2563eb', d0: 250, dmax: 1500, w: 10, g: ['school', 'primary_school', 'secondary_school'] },
+  { id: 'univ', ar: 'جامعة / كلية', color: '#7c3aed', d0: 1000, dmax: 6000, w: 2, g: ['university'] },
+  { id: 'mosque', ar: 'مسجد / جامع', color: '#059669', d0: 150, dmax: 800, w: 12, g: ['mosque'] },
+  { id: 'street', ar: 'أقرب شارع', color: '#64748b', d0: 25, dmax: 150, w: 4, virtual: true },
+  { id: 'mainroad', ar: 'شارع رئيسي / سريع', color: '#334155', d0: 100, dmax: 1500, w: 14, virtual: true },
+  { id: 'shop', ar: 'محل تجاري', color: '#d97706', d0: 150, dmax: 1200, w: 8, g: ['store', 'clothing_store'] },
+  { id: 'market', ar: 'سوبرماركت / بقالة', color: '#ea580c', d0: 200, dmax: 1200, w: 9, g: ['supermarket', 'grocery_store', 'convenience_store'] },
+  { id: 'mall', ar: 'مجمع / مول', color: '#db2777', d0: 800, dmax: 5000, w: 5, g: ['shopping_mall'] },
+  { id: 'hospital', ar: 'مستشفى', color: '#dc2626', d0: 1000, dmax: 6000, w: 7, g: ['hospital'] },
+  { id: 'clinic', ar: 'مركز صحي / عيادة', color: '#e11d48', d0: 400, dmax: 2500, w: 5, g: ['doctor', 'dental_clinic'] },
+  { id: 'pharmacy', ar: 'صيدلية', color: '#0891b2', d0: 300, dmax: 1500, w: 4, g: ['pharmacy'] },
+  { id: 'park', ar: 'حديقة / ملعب', color: '#16a34a', d0: 300, dmax: 1800, w: 5, g: ['park'] },
+  { id: 'bank', ar: 'بنك / صراف', color: '#0d9488', d0: 500, dmax: 3000, w: 3, g: ['bank', 'atm'] },
+  { id: 'fuel', ar: 'محطة وقود', color: '#a16207', d0: 500, dmax: 3000, w: 3, g: ['gas_station'] },
+  { id: 'transit', ar: 'محطة نقل عام', color: '#4f46e5', d0: 300, dmax: 2000, w: 3, g: ['transit_station', 'bus_station', 'subway_station'] }
+];
+const CAT = Object.fromEntries(CATS.map(c => [c.id, c]));
+function resetCatCfg() { S.catCfg = {}; CATS.forEach(c => S.catCfg[c.id] = { d0: c.d0, dmax: c.dmax, w: c.w }); }
+resetCatCfg();
+
+/* ===================== تصنيف النصوص (KMZ) ===================== */
+function classifyText(t) {
+  t = (t || '').toLowerCase();
+  const T = [
+    ['fuel', /محطة\s*(وقود|بنزين)|وقود|بنزين|fuel|petrol|gas\s*station|ساسكو|أدنوك|ارامكو\s*محطة/],
+    ['mosque', /مسجد|جامع|mosque|masjid/],
+    ['univ', /جامعة|كلية|university|college|معهد/],
+    ['school', /مدرسة|مدارس|روضة|حضانة|ثانوية|متوسطة|ابتدائية|school|kindergarten|nursery/],
+    ['hospital', /مستشفى|hospital|مجمع\s*طبي/],
+    ['clinic', /مركز\s*صحي|عيادة|عيادات|مستوصف|clinic|dispensary|doctor/],
+    ['pharmacy', /صيدلية|صيدليات|pharmacy|drugstore/],
+    ['bank', /بنك|مصرف|صراف|bank|atm/],
+    ['mall', /مول|مجمع\s*تجاري|مركز\s*تجاري|mall|shopping\s*cent/],
+    ['market', /سوبرماركت|سوبر\s*ماركت|بقالة|هايبر|تموينات|ميني\s*ماركت|supermarket|grocery|hypermarket|convenience|الدانوب|بنده|التميمي|panda|danube|lulu|لولو/],
+    ['park', /حديقة|منتزه|ملعب|park|garden|playground/],
+    ['transit', /محطة\s*(قطار|مترو|حافلات|باص)|مترو|bus\s*stop|metro|station|موقف\s*حافلات/],
+    ['shop', /محل|محلات|معرض|متجر|سوق|مطعم|مقهى|كافيه|تجاري|shop|store|market|restaurant|cafe|retail|commercial/]
+  ];
+  for (const [id, re] of T) if (re.test(t)) return id;
+  return null;
+}
+const MAIN_RE = /طريق\s*(الملك|الأمير|الامير|الدائري|السريع|الرئيسي)|الدائري|سريع|محور|expressway|ring\s*road|highway\s+(primary|trunk|motorway|secondary)|primary|trunk|motorway|secondary|الملك\s+(فهد|عبدالله|عبدالعزيز|سلمان|خالد)/i;
+const ROAD_W = { motorway: 60, trunk: 50, primary: 40, secondary: 30, tertiary: 24, unclassified: 15, residential: 15, living_street: 10, service: 10, other: 15 };
+const ROAD_AR = { motorway: 'سريع', trunk: 'سريع', primary: 'رئيسي', secondary: 'رئيسي ثانوي', tertiary: 'تجميعي', unclassified: 'فرعي', residential: 'سكني', living_street: 'سكني', service: 'خدمة', other: 'غير محدد' };
+
+function addStreet(s) {
+  s.typeAr = ROAD_AR[s.type] || ROAD_AR.other;
+  s.xy = s.pts.map(p => projXY(p[0], p[1], S.origin));
+  S.streets.push(s);
+}
+function addPoi(cat, name, lat, lon) {
+  const xy = projXY(lat, lon, S.origin);
+  S.pois.push({ cat, name: name || '(بدون اسم)', lat, lon, x: xy[0], y: xy[1] });
+}
+
+/* ===================== OpenStreetMap (Overpass) ===================== */
+const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter'];
+S.ctls = [];
+function cancelFetch() { S.cancel = true; S.ctls.forEach(c => { try { c.abort(); } catch (e) { } }); S.ctls = []; }
+function overpass(q, diag, ms = 25000) { // سباق بين الخوادم: أول رد ناجح يُعتمد
+  if (typeof SK !== 'undefined' && SK && SK.overpass) return overpassViaSukooki(q, diag);
+  return new Promise(resolve => {
+    let left = OVERPASS.length, done = false; const mine = [];
+    OVERPASS.forEach(u => {
+      const host = u.split('/')[2], ctl = new AbortController(); mine.push(ctl); S.ctls.push(ctl);
+      const to = setTimeout(() => ctl.abort(), ms);
+      fetch(u, { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, signal: ctl.signal })
+        .then(async r => {
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          const txt = await r.text(); let j; try { j = JSON.parse(txt); } catch (e) { throw new Error('رد غير صالح (الخادم مشغول)'); }
+          if (j.remark && /runtime error|timed out|out of memory/i.test(j.remark) && !(j.elements || []).length) throw new Error('انتهت مهلة الاستعلام في الخادم');
+          if (!done) { done = true; mine.forEach(c => c.abort()); resolve(j); }
+        })
+        .catch(e => { if (!done) diag.push(host + ': ' + (e.name === 'AbortError' ? (S.cancel ? 'أُلغي' : 'انتهت المهلة') : e.message)); })
+        .finally(() => { clearTimeout(to); if (--left === 0 && !done) resolve(null); });
+    });
+  });
+}
+// داخل صكوكي: الاستعلام يمر عبر الخادم، فيجرّب كل الخوادم ويعيد المحاولة ويحفظ النتيجة لكل موقع.
+async function overpassViaSukooki(q, diag) {
+  const ctl = new AbortController(); S.ctls.push(ctl);
+  try {
+    const r = await fetch(SK.overpass, { method: 'POST', credentials: 'same-origin', signal: ctl.signal,
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': SK.csrf }, body: JSON.stringify({ q }) });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return await r.json();
+  } catch (e) { diag.push('خادم صكوكي: ' + (e.name === 'AbortError' ? 'أُلغي' : e.message)); return null; }
+}
+async function testConnections() {
+  const T = OVERPASS.map(u => [u.split('/')[2], u.replace('/interpreter', '/status')]).concat([['nominatim.openstreetmap.org', 'https://nominatim.openstreetmap.org/status.php?format=json']]);
+  const res = await Promise.all(T.map(async ([h, u]) => {
+    const t0 = performance.now(), ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 10000);
+    try { const r = await fetch(u, { signal: ctl.signal }); clearTimeout(to); return `<li>${h}: ${r.ok ? '✔ يعمل' : '✘ HTTP ' + r.status} (${Math.round(performance.now() - t0)} ms)</li>`; }
+    catch (e) { clearTimeout(to); return `<li>${h}: ✘ ${e.name === 'AbortError' ? 'لا يستجيب (10 ثوانٍ)' : 'محجوب / لا اتصال'}</li>`; }
+  }));
+  return res.join('');
+}
+function osmCat(t) {
+  const a = t.amenity, s = t.shop;
+  if (a === 'school' || a === 'kindergarten') return 'school';
+  if (a === 'college' || a === 'university') return 'univ';
+  if (a === 'place_of_worship') { const nm = (t.name || '') + (t['name:ar'] || ''); if ((t.religion || 'muslim') === 'muslim' || /مسجد|جامع/.test(nm)) return 'mosque'; return null; }
+  if (t.building === 'mosque') return 'mosque';
+  if (a === 'hospital') return 'hospital';
+  if (a === 'clinic' || a === 'doctors') return 'clinic';
+  if (a === 'pharmacy') return 'pharmacy';
+  if (a === 'bank' || a === 'atm') return 'bank';
+  if (a === 'fuel') return 'fuel';
+  if (a === 'marketplace') return 'market';
+  if (a === 'bus_station') return 'transit';
+  if (s) { if (/^(supermarket|convenience|greengrocer|butcher|grocery)$/.test(s)) return 'market'; if (/^(mall|department_store)$/.test(s)) return 'mall'; return 'shop'; }
+  if (/^(park|garden|playground|pitch)$/.test(t.leisure || '')) return 'park';
+  if (t.public_transport === 'station' || /^(station|subway_entrance|tram_stop)$/.test(t.railway || '') || t.highway === 'bus_stop') return 'transit';
+  return null;
+}
+async function fetchOSM(c, R, diag, onPart) {
+  const la = c[0].toFixed(6), lo = c[1].toFixed(6), Rs = Math.min(R, 1500), Rm = Math.min(R, 2500), a = (r) => `(around:${r},${la},${lo})`;
+  const parts = [
+    ['الشوارع', `[out:json][timeout:30];(way["highway"~"^(motorway|trunk|primary|secondary|tertiary|residential|unclassified|living_street|service|motorway_link|trunk_link|primary_link|secondary_link)$"]${a(450)};way["highway"~"^(motorway|trunk|primary|secondary)$"]${a(Rm)};);out geom tags qt;`, 'street'],
+    ['الخدمات العامة', `[out:json][timeout:30];(nwr["amenity"~"^(school|kindergarten|college|university|place_of_worship|hospital|clinic|doctors|pharmacy|bank|atm|fuel|marketplace|bus_station)$"]${a(R)};nwr["building"="mosque"]${a(R)};);out center tags qt;`, 'poi'],
+    ['المحلات', `[out:json][timeout:30];nwr["shop"]${a(Rs)};out center tags qt;`, 'poi'],
+    ['الحدائق والنقل', `[out:json][timeout:30];(nwr["leisure"~"^(park|garden|playground)$"]${a(R)};nwr["public_transport"="station"]${a(R)};nwr["railway"~"^(station|subway_entrance|tram_stop)$"]${a(R)};node["highway"="bus_stop"]${a(Rm)};);out center tags qt;`, 'poi']
+  ];
+  let np = 0, ns = 0, okParts = 0;
+  S.cancel = false;
+  for (let pi = 0; pi < parts.length; pi++) {
+    const [label, q, kind] = parts[pi];
+    if (S.cancel) break;
+    if (onPart) onPart('جارٍ جلب «' + label + '» (' + (pi + 1) + ' من ' + parts.length + ')…', false);
+    const j = await overpass(q, diag);
+    if (!j) { diag.push('⟵ تعذّر جزء: ' + label); continue; }
+    okParts++;
+    if (kind === 'poi') {
+      for (const el of j.elements || []) {
+        const t = el.tags || {}, cat = osmCat(t); if (!cat) continue;
+        const lat = el.lat != null ? el.lat : (el.center && el.center.lat), lon = el.lon != null ? el.lon : (el.center && el.center.lon); if (lat == null) continue;
+        addPoi(cat, t['name:ar'] || t.name || t['name:en'] || t.brand, lat, lon); np++;
+      }
+    } else {
+      for (const el of j.elements || []) {
+        if (!el.geometry || el.geometry.length < 2) continue;
+        const t = el.tags || {}; let type = (t.highway || 'other').replace(/_link$/, '');
+        let w = num(t.width); if (!w && t.lanes) w = num(t.lanes) * 3.6 + (t.oneway === 'yes' ? 4 : 6); if (!w || w < 4 || w > 120) w = ROAD_W[type] || ROAD_W.other;
+        addStreet({ name: t['name:ar'] || t.name || '', type, width: Math.round(w), main: /^(motorway|trunk|primary|secondary)$/.test(type), pts: el.geometry.map(g => [g.lat, g.lon]), src: 'osm' }); ns++;
+      }
+    }
+    if (onPart) onPart(label + ': تم', true);
+  }
+  if (S.cancel) throw new Error('أُلغي الجلب');
+  if (!okParts) throw new Error('تعذّر الاتصال بكل خوادم OpenStreetMap');
+  return { np, ns, okParts, total: parts.length };
+}
+
+/* ===================== Google Places (New) ===================== */
+async function fetchGoogle(c, R, key) {
+  const cats = CATS.filter(x => x.g), errs = []; let np = 0;
+  await Promise.all(cats.map(async cat => {
+    try {
+      const r = await fetch('https://places.googleapis.com/v1/places:searchNearby', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Goog-Api-Key': key, 'X-Goog-FieldMask': 'places.displayName,places.location' },
+        body: JSON.stringify({ includedTypes: cat.g, maxResultCount: 20, rankPreference: 'DISTANCE', languageCode: 'ar', locationRestriction: { circle: { center: { latitude: c[0], longitude: c[1] }, radius: Math.min(R, 50000) } } })
+      });
+      const j = await r.json();
+      if (!r.ok) throw new Error((j.error && j.error.message) || ('HTTP ' + r.status));
+      (j.places || []).forEach(p => { addPoi(cat.id, p.displayName && p.displayName.text, p.location.latitude, p.location.longitude); np++; });
+    } catch (e) { errs.push(cat.ar + ': ' + e.message); }
+  }));
+  return { np, errs };
+}
+
+/* ===================== لصق بيانات شوارع (Overpass JSON / GeoJSON) ===================== */
+function ingestPastedStreets(txt) {
+  const m = txt.match(/[\[{][\s\S]*[\]}]/); if (!m) throw new Error('لم أجد JSON في النص');
+  const j = JSON.parse(m[0]); let ns = 0;
+  if (j.elements) {
+    for (const el of j.elements) {
+      if (!el.geometry || el.geometry.length < 2) continue; const t = el.tags || {}; if (!t.highway) continue;
+      const type = String(t.highway).replace(/_link$/, ''); let w = num(t.width); if (!w || w < 4 || w > 120) w = ROAD_W[type] || ROAD_W.other;
+      addStreet({ name: t['name:ar'] || t.name || '', type, width: Math.round(w), main: /^(motorway|trunk|primary|secondary)$/.test(type), pts: el.geometry.map(g => [g.lat, g.lon]), src: 'paste' }); ns++;
+    }
+  } else if (j.streets) {
+    for (const s of j.streets) { if (!s.pts || s.pts.length < 2) continue; const type = s.type || 'residential'; addStreet({ name: s.name || '', type, width: num(s.width) || ROAD_W[type] || 15, main: /^(motorway|trunk|primary|secondary)$/.test(type), pts: s.pts, src: 'paste' }); ns++; }
+  } else { const r = ingestServiceFeats(parseGeoJSON(j)); ns = r.ns; }
+  return ns;
+}
+
+/* ===================== ملف KMZ للخدمات ===================== */
+function ingestServiceFeats(feats) {
+  let np = 0, ns = 0, un = 0;
+  for (const f of feats) {
+    const txt = [f.name, f.folder, f.desc].join(' ');
+    if (f.type === 'Line') {
+      const w = (txt.match(/(?:عرض|width)\D{0,6}(\d{1,3})/i) || [])[1];
+      const main = MAIN_RE.test(txt); const type = main ? 'primary' : 'residential';
+      addStreet({ name: f.name, type, width: w ? +w : (main ? 40 : 15), main, pts: f.coords, src: 'kmz' }); ns++;
+    } else {
+      const cat = classifyText(txt); if (!cat) { un++; continue; }
+      let lat, lon;
+      if (f.type === 'Point') { lat = f.coords[0][0]; lon = f.coords[0][1]; }
+      else { lat = f.coords.reduce((s, x) => s + x[0], 0) / f.coords.length; lon = f.coords.reduce((s, x) => s + x[1], 0) / f.coords.length; }
+      addPoi(cat, f.name, lat, lon); np++;
+    }
+  }
+  return { np, ns, un };
+}
+
+/* ===================== عنوان من الإنترنت (Nominatim) ===================== */
+async function reverseGeo(force) {
+  if (!S.land) return;
+  const c = S.geo.cenLL;
+  const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=17&accept-language=ar&lat=${c[0].toFixed(6)}&lon=${c[1].toFixed(6)}`);
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  const j = await r.json(), a = j.address || {};
+  const city = a.city || a.town || a.village || a.municipality || a.state_district || a.county || '';
+  const dist = a.suburb || a.neighbourhood || a.quarter || a.city_district || a.residential || '';
+  if (force || !$('aCity').value) $('aCity').value = city;
+  if (force || !$('aDistrict').value) $('aDistrict').value = dist;
+  return { city, dist, road: a.road };
+}
+
+/* ===================== حساب المسافات والدرجات ===================== */
+function computeSvc() {
+  if (!S.geo) { S.svc = null; return; }
+  const poly = S.xy, cen = S.geo.cen, svc = {};
+  for (const p of S.pois) { const r = distPolyPt(poly, [p.x, p.y]); p.d = r.d; p.q = r.q; p.dc = Math.hypot(p.x - cen[0], p.y - cen[1]); }
+  for (const c of CATS) {
+    let best = null, cnt1k = 0, cnt = 0;
+    if (c.id === 'street' || c.id === 'mainroad') {
+      for (const s of S.streets) {
+        if (c.id === 'mainroad' && !s.main) continue;
+        if (!s.xy || s.xy.length < 2) continue;
+        const r = distPolyLine(poly, s.xy); cnt++;
+        if (r.d <= 1000) cnt1k++;
+        if (!best || r.d < best.d) best = { d: r.d, name: (s.name || ('شارع ' + (s.typeAr || ''))) + (s.width ? ` (عرض ≈ ${s.width} م)` : ''), q: r.q, r: r.r };
+      }
+    } else {
+      for (const p of S.pois) if (p.cat === c.id) {
+        cnt++; if (p.d <= 1000) cnt1k++;
+        if (!best || p.d < best.d) best = { d: p.d, name: p.name, q: p.q, r: [p.x, p.y], dc: p.dc };
+      }
+    }
+    const cfg = S.catCfg[c.id], ov = S.distOv[c.id];
+    const dEff = ov != null ? ov : (best ? best.d : null);
+    let score = 0;
+    if (dEff != null) score = dEff <= cfg.d0 ? 100 : dEff >= cfg.dmax ? 0 : 100 * (1 - (dEff - cfg.d0) / (cfg.dmax - cfg.d0));
+    svc[c.id] = { best, cnt, cnt1k, d: dEff, ov: ov != null, score, found: !!best };
+  }
+  const detour = num($('detour').value) || 1.3;
+  let sw = 0, ss = 0;
+  for (const c of CATS) { const w = S.catCfg[c.id].w; sw += w; ss += w * svc[c.id].score; svc[c.id].road = svc[c.id].d != null ? svc[c.id].d * detour : null; }
+  svc._score = sw ? ss / sw : 0;
+  S.svc = svc;
+}
+
+/* ===================== الخريطة (SVG + بلاطات OSM اختيارية) ===================== */
+const MW = 1000, MH = 560;
+function merc(lat, lon) { const s = Math.sin(clamp(lat, -85, 85) * D2R); return [(lon + 180) / 360, 0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)]; }
+function fitView() {
+  if (!S.land) return;
+  const m = S.land.ring.map(c => merc(c[0], c[1]));
+  const x0 = Math.min(...m.map(a => a[0])), x1 = Math.max(...m.map(a => a[0])), y0 = Math.min(...m.map(a => a[1])), y1 = Math.max(...m.map(a => a[1]));
+  const dx = Math.max(x1 - x0, 1e-9), dy = Math.max(y1 - y0, 1e-9);
+  const z = clamp(Math.min(Math.log2(0.17 * MW / (256 * dx)), Math.log2(0.17 * MH / (256 * dy))), 10, 18.5);
+  S.view = { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, z };
+}
+function renderMap() {
+  const svg = $('map'); if (!S.land) { svg.innerHTML = ''; return; }
+  if (!S.view) fitView();
+  const v = S.view, k = 256 * Math.pow(2, v.z), o = S.origin;
+  const toS = (lat, lon) => { const m = merc(lat, lon); return [MW / 2 + (m[0] - v.cx) * k, MH / 2 + (m[1] - v.cy) * k]; };
+  const xyS = (x, y) => { const ll = unprojXY(x, y, o); return toS(ll[0], ll[1]); };
+  const mpp = 40075016.686 * Math.cos(S.land.ring[0][0] * D2R) / k;
+  const inV = p => p[0] > -40 && p[0] < MW + 40 && p[1] > -40 && p[1] < MH + 40;
+  let h = '<rect width="1000" height="560" fill="#eef1f6"/>';
+  const TP = {
+    esri: { u: (z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`, max: 19, at: 'صور الأقمار الصناعية © Esri، Maxar، Earthstar Geographics' },
+    carto: { u: (z, x, y) => `https://${'abcd'[(x + y) % 4]}.basemaps.cartocdn.com/rastertiles/voyager/${z}/${x}/${y}.png`, max: 19, at: 'خريطة © مساهمو OpenStreetMap © CARTO' },
+    osm: { u: (z, x, y) => `https://tile.openstreetmap.org/${z}/${x}/${y}.png`, max: 19, at: 'خريطة © مساهمو OpenStreetMap' }
+  }[$('lyTiles').value];
+  if (TP) {
+    const zt = clamp(Math.round(v.z), 0, TP.max), n = Math.pow(2, zt), ts = k / n;
+    const ix0 = Math.floor((v.cx - MW / 2 / k) * n), ix1 = Math.floor((v.cx + MW / 2 / k) * n), iy0 = Math.max(0, Math.floor((v.cy - MH / 2 / k) * n)), iy1 = Math.min(n - 1, Math.floor((v.cy + MH / 2 / k) * n));
+    if ((ix1 - ix0 + 1) * (iy1 - iy0 + 1) <= 64)
+      for (let ix = ix0; ix <= ix1; ix++) for (let iy = iy0; iy <= iy1; iy++) {
+        const x = MW / 2 + (ix / n - v.cx) * k, y = MH / 2 + (iy / n - v.cy) * k, wx = ((ix % n) + n) % n;
+        h += `<image href="${TP.u(zt, wx, iy)}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(ts + 0.6).toFixed(1)}" height="${(ts + 0.6).toFixed(1)}" opacity=".92"/>`;
+      }
+  }
+  if ($('lyStreets').checked) {
+    let lab = 0;
+    for (const s of S.streets) {
+      const pts = s.xy.map(p => xyS(p[0], p[1]));
+      if (!pts.some(inV)) continue;
+      const wpx = Math.max(2, Math.min(60, (s.width || 12) / mpp));
+      h += `<polyline points="${pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ')}" fill="none" stroke="${s.main ? '#475569' : '#94a3b8'}" stroke-opacity=".5" stroke-width="${wpx.toFixed(1)}" stroke-linecap="round" stroke-linejoin="round"/>`;
+      if (s.name && v.z >= 15.5 && lab < 40) { const m = pts[Math.floor(pts.length / 2)]; if (inV(m)) { lab++; h += `<text x="${m[0].toFixed(0)}" y="${m[1].toFixed(0)}" font-size="11" text-anchor="middle" fill="#1e293b" style="paint-order:stroke;stroke:#fff;stroke-width:3px">${esc(s.name)}</text>`; } }
+    }
+  }
+  // مضلع الأرض
+  const ps = S.xy.map(p => xyS(p[0], p[1]));
+  h += `<polygon points="${ps.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ')}" fill="#c79a43" fill-opacity=".38" stroke="#a87a1e" stroke-width="2.5" stroke-linejoin="round"/>`;
+  if (S.geo) {
+    for (const e of S.geo.edges) {
+      const a = xyS(e.a[0], e.a[1]), b = xyS(e.b[0], e.b[1]);
+      if (e.front) h += `<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="#1d4ed8" stroke-width="5" stroke-linecap="round"/>`;
+      if ($('lyEdges').checked) {
+        const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, nx = Math.sin(e.nAz * D2R), ny = -Math.cos(e.nAz * D2R);
+        const tx = mx + nx * 14, ty = my + ny * 14;
+        h += `<circle data-edge="${e.i}" style="cursor:pointer" cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="11" fill="${e.front ? '#1d4ed8' : '#fff'}" stroke="#1d4ed8" stroke-width="2"><title>انقر لتحديد/إلغاء الضلع كواجهة على شارع</title></circle><text style="pointer-events:none" x="${tx.toFixed(1)}" y="${(ty + 4).toFixed(1)}" font-size="11" font-weight="700" text-anchor="middle" fill="${e.front ? '#fff' : '#1d4ed8'}">${e.i + 1}</text>`;
+        if (k > 256 * Math.pow(2, 16.5)) h += `<text x="${(mx - nx * 12).toFixed(1)}" y="${(my - ny * 12 + 4).toFixed(1)}" font-size="11" text-anchor="middle" fill="#111" style="paint-order:stroke;stroke:#fff;stroke-width:3px">${fmt(e.len, 1)} م</text>`;
+      }
+    }
+    const c = xyS(S.geo.cen[0], S.geo.cen[1]);
+    h += `<path d="M${c[0] - 6},${c[1]} h12 M${c[0]},${c[1] - 6} v12" stroke="#7c2d12" stroke-width="2"/>`;
+  }
+  // الخطوط لأقرب خدمة
+  if (S.svc && $('lyLines').checked) {
+    for (const c of CATS) {
+      const r = S.svc[c.id]; if (!r.best || r.ov || !r.best.q || !r.best.r) continue;
+      const a = xyS(r.best.q[0], r.best.q[1]), b = xyS(r.best.r[0], r.best.r[1]);
+      if (!inV(a) && !inV(b)) continue;
+      h += `<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="${c.color}" stroke-width="1.6" stroke-dasharray="5 4"/>`;
+      if (c.id !== 'street') { const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2; h += `<text x="${mx.toFixed(0)}" y="${my.toFixed(0)}" font-size="10.5" font-weight="700" text-anchor="middle" fill="${c.color}" style="paint-order:stroke;stroke:#fff;stroke-width:3px">${c.ar.split(' ')[0]} ${fmt(r.best.d)} م</text>`; }
+    }
+  }
+  if ($('lyPois').checked) {
+    for (const p of S.pois) {
+      const s = xyS(p.x, p.y); if (!inV(s)) continue;
+      h += `<circle cx="${s[0].toFixed(1)}" cy="${s[1].toFixed(1)}" r="5.5" fill="${CAT[p.cat].color}" stroke="#fff" stroke-width="1.5"><title>${esc(CAT[p.cat].ar + ': ' + p.name + ' — ' + fmt(p.d) + ' م')}</title></circle>`;
+    }
+  }
+  // مقياس رسم وشمال
+  const nice = [5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000]; let L = nice[0]; for (const n of nice) if (n / mpp <= 170) L = n;
+  const bw = L / mpp; h += `<g transform="translate(24,530)"><rect x="-8" y="-20" width="${(bw + 16).toFixed(0)}" height="34" fill="#fff" opacity=".8" rx="5"/><path d="M0,0 h${bw.toFixed(1)} M0,-5 v10 M${bw.toFixed(1)},-5 v10" stroke="#111" stroke-width="2"/><text x="${(bw / 2).toFixed(0)}" y="-8" font-size="11" text-anchor="middle" fill="#111">${L >= 1000 ? (L / 1000) + ' كم' : L + ' م'}</text></g>`;
+  h += `<g transform="translate(960,40)"><circle r="20" fill="#fff" opacity=".85"/><path d="M0,-15 L6,8 L0,3 L-6,8 Z" fill="#b91c1c"/><text y="-22" font-size="11" font-weight="700" text-anchor="middle" fill="#111">ش</text></g>`;
+  svg.innerHTML = h;
+  $('mapAttr').textContent = TP ? TP.at + ' — الخلفية تحتاج إنترنت، والأبعاد المحسوبة لا تعتمد عليها. إن لم تظهر الخلفية اختر خلفية أخرى أو «بدون خلفية».' : '';
+  const used = CATS.filter(c => S.pois.some(p => p.cat === c.id));
+  $('mapLegend').innerHTML = '<span><i style="background:#c79a43"></i>الأرض</span><span><i style="background:#1d4ed8"></i>ضلع على شارع</span><span><i style="background:#94a3b8"></i>شارع</span>' + used.map(c => `<span><i style="background:${c.color}"></i>${c.ar}</span>`).join('');
+}
+(function mapEvents() {
+  const svg = $('map'); let drag = null;
+  const pt = e => { const r = svg.getBoundingClientRect(); return [(e.clientX - r.left) * MW / r.width, (e.clientY - r.top) * MH / r.height]; };
+  svg.addEventListener('pointerdown', e => { if (!S.view) return; if (!(e.target.closest && e.target.closest('[data-edge]'))) svg.setPointerCapture(e.pointerId); drag = { p: pt(e), cx: S.view.cx, cy: S.view.cy }; svg.style.cursor = 'grabbing'; });
+  svg.addEventListener('pointermove', e => { if (!drag) return; const p = pt(e), k = 256 * Math.pow(2, S.view.z); S.view.cx = drag.cx - (p[0] - drag.p[0]) / k; S.view.cy = drag.cy - (p[1] - drag.p[1]) / k; renderMap(); });
+  svg.addEventListener('pointerup', e => {
+    const moved = drag && Math.hypot(pt(e)[0] - drag.p[0], pt(e)[1] - drag.p[1]) > 4; drag = null; svg.style.cursor = 'grab';
+    const el = e.target.closest && e.target.closest('[data-edge]');
+    if (el && !moved && S.geo) { const i = +el.dataset.edge, ed = S.geo.edges[i], m = S.edgeOv[i] = S.edgeOv[i] || {}; m.front = !ed.front; if (window.onEdgeToggled) window.onEdgeToggled(); }
+  });
+  svg.addEventListener('wheel', e => { if (!S.view) return; e.preventDefault(); zoomAt(pt(e), e.deltaY < 0 ? 0.5 : -0.5); }, { passive: false });
+})();
+function zoomAt(p, dz) {
+  const v = S.view; if (!v) return; const k0 = 256 * Math.pow(2, v.z), nz = clamp(v.z + dz, 8, 20);
+  const wx = v.cx + (p[0] - MW / 2) / k0, wy = v.cy + (p[1] - MH / 2) / k0; v.z = nz; const k1 = 256 * Math.pow(2, nz);
+  v.cx = wx - (p[0] - MW / 2) / k1; v.cy = wy - (p[1] - MH / 2) / k1; renderMap();
+}
+
+/* ===================== عرض الهندسة ===================== */
+function kpi(k, v, cls = '', sub = '') { const r = cls.includes('rtl'); return `<div class="kpi ${cls.replace('rtl', '')}"><div class="k">${k}</div><div class="v ${r ? 'rtl' : ''}">${v}${sub ? ' <small>' + sub + '</small>' : ''}</div></div>`; }
+function renderGeo() {
+  const g = S.geo;
+  $('geoEmpty').classList.toggle('hide', !!g); $('geoOut').classList.toggle('hide', !g);
+  if (!g) return;
+  const c = g.cenLL;
+  $('geoKpis').innerHTML =
+    kpi('المساحة', fmt(g.area, 2), 'big', 'م²') + kpi('المحيط', fmt(g.perim, 1), '', 'م') +
+    kpi('عدد الأضلاع (فعلية / أصلية)', `${g.nE} / ${g.nV}`) +
+    kpi('البُعد الأصغر × الأكبر (أصغر مستطيل محيط)', `${fmt(g.mbr.a, 1)} × ${fmt(g.mbr.b, 1)}`, '', 'م') +
+    kpi('متوسط العمق التقريبي', fmt(g.avgDepth, 1), '', 'م') +
+    kpi('عدد الواجهات على شوارع', g.nF) + kpi('ناصية', g.corner ? 'نعم' : 'لا', g.corner ? 'gold' : '') +
+    kpi('طول الواجهة الرئيسية', g.mainFront ? fmt(g.mainFront.len, 1) : '—', '', 'م') +
+    kpi('إجمالي أطوال الواجهات', fmt(g.totalFront, 1), '', 'م') + kpi('نسبة الواجهات للمحيط', fmt(g.frontRatio * 100, 0), '', '%') +
+    kpi('عرض الشارع الرئيسي', g.sw ? fmt(g.sw, 0) : '—', '', 'م') +
+    kpi('الشكل', SHAPE_AR[g.shape]) + kpi('معامل الاستدارة 4πA/P²', fmt(g.comp, 3)) + kpi('نسبة الانتظام (مساحة/أصغر مستطيل)', fmt(g.rect, 3)) +
+    kpi('الإحداثي المركزي (عرض، طول)', `<span style="font-size:14px;white-space:nowrap">${c[0].toFixed(6)}, ${c[1].toFixed(6)}</span>`);
+  // جدول الأضلاع
+  let t = '<tr><th>#</th><th>الطول (م)</th><th>الاتجاه (Azimuth°)</th><th>الجهة التي يواجهها</th><th>الزاوية الداخلية</th><th>واجهة على شارع؟</th><th>اسم الشارع</th><th>عرضه (م)</th><th>مسافة المحور (م)</th></tr>';
+  for (const e of g.edges) {
+    const m = S.edgeOv[e.i] || {}, sel = m.front == null ? 'auto' : m.front ? 'yes' : 'no';
+    t += `<tr><td><b>${e.i + 1}</b></td><td class="ltr">${fmt(e.len, 2)}</td><td class="ltr">${fmt(e.brg, 1)}°</td><td>${e.dir}</td><td class="ltr">${fmt(g.angles[e.i], 1)}°</td>
+     <td><select data-e="${e.i}" data-k="front" class="${m.front != null ? 'ov' : ''}"><option value="auto" ${sel === 'auto' ? 'selected' : ''}>تلقائي (${e.auto.front ? 'نعم' : 'لا'})</option><option value="yes" ${sel === 'yes' ? 'selected' : ''}>نعم</option><option value="no" ${sel === 'no' ? 'selected' : ''}>لا</option></select></td>
+     <td><input type="text" class="wide ${m.street ? 'ov' : ''}" data-e="${e.i}" data-k="street" value="${esc(e.front ? (e.street || '') : '')}" ${e.front ? '' : 'disabled'}></td>
+     <td><input type="number" class="num ${m.width != null ? 'ov' : ''}" data-e="${e.i}" data-k="width" value="${e.front && e.width ? e.width : ''}" ${e.front ? '' : 'disabled'}></td>
+     <td class="ltr">${e.auto.dist != null ? fmt(e.auto.dist, 1) : '—'}</td></tr>`;
+  }
+  $('edgeTbl').innerHTML = t;
+  let f = '';
+  if (g.groups.length) {
+    f = '<div class="tblwrap"><table><tr><th>الواجهة</th><th>الشارع</th><th>الاتجاه</th><th>الطول (م)</th><th>عرض الشارع (م)</th><th>الأضلاع</th></tr>' +
+      g.groups.map((x, i) => `<tr><td><b>واجهة ${i + 1}</b>${x === g.mainFront ? ' <span class="tag g">رئيسية</span>' : ''}</td><td>${esc(x.name || '—')}</td><td>${x.dir}</td><td class="ltr">${fmt(x.len, 1)}</td><td class="ltr">${x.width ? fmt(x.width, 0) : '—'}</td><td class="ltr">${x.edges.map(e => e.i + 1).join('، ')}</td></tr>`).join('') + '</table></div>';
+  } else f = '<div class="msg warn">لم تُكتشف واجهات على شوارع بعد' + (S.streets.length ? ' (حدّد الواجهات يدوياً بالنقر على أرقام الأضلاع في الخريطة).' : ' — <b>لا توجد بيانات شوارع</b> (فشل الجلب من الإنترنت أو لم يُنفَّذ). الحل: حدّد الأضلاع المطلة على شارع <b>بالنقر على رقم الضلع في الخريطة</b> أو من الجدول، أو اجلب الخدمات من القسم ٣، أو ارفع KMZ فيه خط الشارع.') + '</div>';
+  $('frontOut').innerHTML = f;
+  renderMap();
+}
+
+/* ===================== عرض الخدمات ===================== */
+function renderSvc() {
+  const el = $('svcTbl'); if (!S.svc) { el.innerHTML = ''; $('svcKpis').innerHTML = ''; return; }
+  const sv = S.svc, found = CATS.filter(c => sv[c.id].found).length;
+  $('svcKpis').innerHTML = kpi('درجة الخدمات (0–100)', fmt(sv._score, 1), 'big') + kpi('معالم مجلوبة', S.pois.length) + kpi('شوارع مجلوبة', S.streets.length) + kpi('فئات وُجد فيها أقرب خدمة', `${found} / ${CATS.length}`);
+  let t = '<tr><th>الفئة</th><th>الأقرب</th><th>المسافة من حد القطعة (م)</th><th>بالطريق ≈ (م)</th><th>العدد (≤ 1 كم)</th><th>المسافة المثالية د₀</th><th>المسافة القصوى</th><th>الوزن</th><th>الدرجة</th></tr>';
+  for (const c of CATS) {
+    const r = sv[c.id], cfg = S.catCfg[c.id];
+    t += `<tr><td><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${c.color};margin-inline-end:6px"></i><b>${c.ar}</b></td>
+     <td>${r.best ? esc(r.best.name) : '<span class="small">لم يُعثر عليه ضمن نصف القطر</span>'}</td>
+     <td><input type="number" class="num ${r.ov ? 'ov' : ''}" data-c="${c.id}" data-k="dist" value="${r.d != null ? Math.round(r.d) : ''}" placeholder="—"></td>
+     <td class="ltr">${r.road != null ? fmt(r.road) : '—'}</td><td class="ltr">${r.cnt1k}${r.cnt ? ' <span class="small">(من ' + r.cnt + ')</span>' : ''}</td>
+     <td><input type="number" class="num" data-c="${c.id}" data-k="d0" value="${cfg.d0}"></td><td><input type="number" class="num" data-c="${c.id}" data-k="dmax" value="${cfg.dmax}"></td><td><input type="number" class="num" data-c="${c.id}" data-k="w" value="${cfg.w}"></td>
+     <td><div class="row" style="flex-wrap:nowrap;gap:6px"><b class="ltr" style="min-width:34px">${fmt(r.score, 0)}</b><div class="bar" style="flex:1"><i style="width:${r.score}%"></i></div></div></td></tr>`;
+  }
+  el.innerHTML = t;
+}
+
+/* ===================== المقارنة السوقية ===================== */
+const COEF_DEF = [
+  { k: 'timeRate', l: 'نمو الأسعار الشهري (٪ / شهر)', d: 0.3, s: 0.05 },
+  { k: 'offer', l: 'خصم التفاوض على الأسعار المعروضة (٪)', d: 5, s: 0.5 },
+  { k: 'areaE', l: 'مرونة المساحة (٪ لكل وحدة ln نسبة المساحتين)', d: 8, s: 0.5 },
+  { k: 'front', l: 'تعديل كل واجهة إضافية (٪)', d: 4, s: 0.5 },
+  { k: 'streetPerM', l: 'تعديل كل متر فرق في عرض الشارع (٪)', d: 0.5, s: 0.05 },
+  { k: 'corner', l: 'علاوة الناصية (٪)', d: 7, s: 0.5 },
+  { k: 'shapeSemi', l: 'خصم الشكل شبه المنتظم (٪)', d: 4, s: 0.5 },
+  { k: 'shapeIrr', l: 'خصم الشكل غير المنتظم (٪)', d: 10, s: 0.5 },
+  { k: 'svcPoint', l: 'تعديل كل نقطة فرق في درجة الخدمات (٪)', d: 0.1, s: 0.01 },
+  { k: 'locStep', l: 'خطوة تعديل الموقع / الحي (٪ لكل درجة)', d: 5, s: 0.5 },
+  { k: 'netMax', l: 'الحد الأقصى للتعديل الصافي (٪)', d: 15, s: 1 },
+  { k: 'grossMax', l: 'الحد الأقصى للتعديل الإجمالي (٪)', d: 25, s: 1 },
+  { k: 'roundV', l: 'تقريب القيمة النهائية إلى أقرب (ر.س)', d: 1000, s: 500 },
+  { k: 'roundP', l: 'تقريب سعر المتر إلى أقرب (ر.س)', d: 10, s: 5 }
+];
+S.coef = Object.fromEntries(COEF_DEF.map(c => [c.k, c.d]));
+const ADJ = [['time', 'زمن'], ['offer', 'تفاوض'], ['loc', 'موقع'], ['area', 'مساحة'], ['front', 'واجهات'], ['sw', 'عرض شارع'], ['corner', 'ناصية'], ['shape', 'شكل'], ['svc', 'خدمات'], ['other', 'أخرى']];
+const LOC_OPT = [[-2, 'أفضل بكثير من الأرض'], [-1, 'أفضل قليلاً'], [0, 'مماثل'], [1, 'أدنى قليلاً'], [2, 'أدنى بكثير']];
+const nowYM = () => todayStr().slice(0, 7);
+
+function newComp(o = {}) { return Object.assign({ id: S.uid++, name: '', price: null, area: null, date: nowYM(), type: 'sale', fronts: 1, sw: 15, corner: 0, shape: 'reg', svc: null, loc: 0, w: 1, excl: false, ov: {} }, o); }
+
+function subject() {
+  const g = S.geo, auto = { area: g ? g.area : null, fronts: g ? g.nF : null, sw: g ? g.sw : null, corner: g ? (g.corner ? 1 : 0) : null, shape: g ? g.shape : null, svc: S.svc ? S.svc._score : null };
+  const v = {}, ov = {};
+  for (const k in auto) { ov[k] = S.subjOv[k] != null; v[k] = S.subjOv[k] != null ? S.subjOv[k] : auto[k]; }
+  return { v, auto, ov };
+}
+function renderSubj() {
+  const s = subject(); const o = (k) => s.ov[k] ? 'ov' : '';
+  const val = k => s.v[k] == null ? '' : (k === 'area' || k === 'svc' ? Math.round(s.v[k] * 10) / 10 : s.v[k]);
+  $('subjGrid').innerHTML =
+    `<label class="f">المساحة (م²)<input type="number" class="${o('area')}" data-s="area" value="${val('area')}"></label>
+     <label class="f">عدد الواجهات<input type="number" class="${o('fronts')}" data-s="fronts" value="${val('fronts')}"></label>
+     <label class="f">عرض الشارع الرئيسي (م)<input type="number" class="${o('sw')}" data-s="sw" value="${val('sw')}"></label>
+     <label class="f">ناصية<select data-s="corner" class="${o('corner')}"><option value="0" ${s.v.corner == 0 ? 'selected' : ''}>لا</option><option value="1" ${s.v.corner == 1 ? 'selected' : ''}>نعم</option></select></label>
+     <label class="f">الشكل<select data-s="shape" class="${o('shape')}">${Object.entries(SHAPE_AR).map(([k, l]) => `<option value="${k}" ${s.v.shape === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+     <label class="f">درجة الخدمات (0–100)<input type="number" class="${o('svc')}" data-s="svc" value="${val('svc')}"></label>
+     <label class="f">&nbsp;<button class="ghost sm" id="btnSubjReset">رجوع للقيم التلقائية</button></label>`;
+}
+
+function renderCoef() {
+  $('coefGrid').innerHTML = COEF_DEF.map(c => `<label class="f">${c.l}<input type="number" step="${c.s}" data-coef="${c.k}" value="${S.coef[c.k]}"></label>`).join('');
+}
+
+function renderComps() {
+  let t = '<tr><th>#</th><th>الوصف / الموقع</th><th>السعر الإجمالي (ر.س)</th><th>المساحة (م²)</th><th>سعر المتر</th><th>تاريخ الصفقة</th><th>النوع</th><th>واجهات</th><th>عرض الشارع</th><th>ناصية</th><th>الشكل</th><th>درجة الخدمات</th><th>الموقع مقارنة بالأرض</th><th>وزن يدوي</th><th>استبعاد</th><th></th></tr>';
+  S.comps.forEach((c, i) => {
+    t += `<tr><td><b>${i + 1}</b></td>
+    <td><input type="text" class="wide" data-i="${i}" data-k="name" value="${esc(c.name)}" placeholder="مثال: حي ... شارع ..."></td>
+    <td><input type="number" class="num" style="width:110px" data-i="${i}" data-k="price" value="${c.price ?? ''}"></td>
+    <td><input type="number" class="num" data-i="${i}" data-k="area" value="${c.area ?? ''}"></td>
+    <td class="ltr" id="ppm_${i}">${c.price && c.area ? fmt(c.price / c.area, 0) : '—'}</td>
+    <td><input type="month" data-i="${i}" data-k="date" value="${c.date}" style="width:140px"></td>
+    <td><select data-i="${i}" data-k="type"><option value="sale" ${c.type === 'sale' ? 'selected' : ''}>صفقة منفذة</option><option value="offer" ${c.type === 'offer' ? 'selected' : ''}>سعر معروض</option></select></td>
+    <td><input type="number" class="num" style="width:56px" data-i="${i}" data-k="fronts" value="${c.fronts ?? ''}"></td>
+    <td><input type="number" class="num" style="width:62px" data-i="${i}" data-k="sw" value="${c.sw ?? ''}"></td>
+    <td><select data-i="${i}" data-k="corner"><option value="0" ${!c.corner ? 'selected' : ''}>لا</option><option value="1" ${c.corner ? 'selected' : ''}>نعم</option></select></td>
+    <td><select data-i="${i}" data-k="shape">${Object.entries(SHAPE_AR).map(([k, l]) => `<option value="${k}" ${c.shape === k ? 'selected' : ''}>${l}</option>`).join('')}</select></td>
+    <td><input type="number" class="num" style="width:62px" data-i="${i}" data-k="svc" value="${c.svc ?? ''}" placeholder="="></td>
+    <td><select data-i="${i}" data-k="loc">${LOC_OPT.map(([v, l]) => `<option value="${v}" ${c.loc === v ? 'selected' : ''}>${l}</option>`).join('')}</select></td>
+    <td><input type="number" class="num" style="width:56px" step="0.1" data-i="${i}" data-k="w" value="${c.w}"></td>
+    <td><input type="checkbox" data-i="${i}" data-k="excl" ${c.excl ? 'checked' : ''}></td>
+    <td><button class="danger sm" data-del="${i}">حذف</button></td></tr>`;
+  });
+  if (!S.comps.length) t += '<tr><td colspan="16" class="small" style="text-align:center;padding:16px">لا توجد مقارنات بعد — أضف مقارناً أو استورد CSV أو جرّب البيانات التجريبية.</td></tr>';
+  $('compTbl').innerHTML = t;
+}
+
+function monthsBetween(ym, valDate) {
+  const a = (ym || '').split('-').map(Number), b = (valDate || todayStr()).split('-').map(Number);
+  if (a.length < 2 || !isFinite(a[0]) || !isFinite(a[1])) return 0;
+  return (b[0] * 12 + b[1]) - (a[0] * 12 + a[1]);
+}
+const SHAPE_LVL = k => k === 'semi' ? -S.coef.shapeSemi : k === 'irr' ? -S.coef.shapeIrr : 0;
+
+function calcAll() {
+  const sj = subject().v, C = S.coef, vd = $('aDate').value || todayStr();
+  const rows = [];
+  for (const c of S.comps) {
+    const r = { c, ok: !!(c.price > 0 && c.area > 0) };
+    if (!r.ok) { rows.push(r); continue; }
+    const p0 = c.price / c.area, m = monthsBetween(c.date, vd);
+    const auto = {
+      time: (Math.pow(1 + C.timeRate / 100, m) - 1) * 100,
+      offer: c.type === 'offer' ? -C.offer : 0,
+      loc: (c.loc || 0) * C.locStep,
+      area: (sj.area > 0) ? clamp(-C.areaE * Math.log(sj.area / c.area), -15, 15) : 0,
+      front: (sj.fronts != null && c.fronts != null) ? clamp(C.front * (sj.fronts - c.fronts), -12, 12) : 0,
+      sw: (sj.sw != null && c.sw != null) ? clamp(C.streetPerM * (sj.sw - c.sw), -12, 12) : 0,
+      corner: (sj.corner != null) ? C.corner * ((+sj.corner) - (+c.corner)) : 0,
+      shape: (sj.shape ? SHAPE_LVL(sj.shape) : 0) - SHAPE_LVL(c.shape),
+      svc: (sj.svc != null && c.svc != null) ? clamp(C.svcPoint * (sj.svc - c.svc), -10, 10) : 0,
+      other: 0
+    };
+    const val = {}; for (const [k] of ADJ) val[k] = c.ov[k] != null ? c.ov[k] : auto[k];
+    const p1 = p0 * (1 + val.time / 100);
+    let others = 0, gross = Math.abs(val.time); for (const [k] of ADJ) if (k !== 'time') { others += val[k]; gross += Math.abs(val[k]); }
+    const padj = p1 * (1 + others / 100), net = (padj / p0 - 1) * 100;
+    const w = c.excl ? 0 : (c.w > 0 ? c.w : 1) / Math.max(gross, 5);
+    Object.assign(r, { p0, auto, val, p1, padj, net, gross, w, months: m, flagNet: Math.abs(net) > C.netMax, flagGross: gross > C.grossMax });
+    rows.push(r);
+  }
+  const use = rows.filter(r => r.ok && !r.c.excl);
+  let res = null;
+  if (use.length && sj.area > 0) {
+    const sw = use.reduce((s, r) => s + r.w, 0);
+    use.forEach(r => r.wn = r.w / sw);
+    const mean = use.reduce((s, r) => s + r.wn * r.padj, 0);
+    const sd = Math.sqrt(use.reduce((s, r) => s + r.wn * (r.padj - mean) ** 2, 0));
+    const sorted = use.map(r => r.padj).sort((a, b) => a - b), n = sorted.length;
+    const median = n % 2 ? sorted[(n - 1) / 2] : (sorted[n / 2 - 1] + sorted[n / 2]) / 2;
+    const avgGross = use.reduce((s, r) => s + r.wn * r.gross, 0);
+    const cv = mean ? sd / mean : 0;
+    const pr = Math.round(mean / S.coef.roundP) * S.coef.roundP, V = Math.round(pr * sj.area / S.coef.roundV) * S.coef.roundV;
+    let score = 0; const why = [];
+    if (n >= 5) score += 2; else if (n >= 3) { score += 1; } else why.push('عدد المقارنات أقل من 3');
+    if (avgGross <= 15) score += 2; else if (avgGross <= 25) score += 1; else why.push('التعديلات الإجمالية مرتفعة');
+    if (cv <= 0.1) score += 2; else if (cv <= 0.2) score += 1; else why.push('تشتت الأسعار المعدّلة مرتفع');
+    if (use.some(r => r.flagNet || r.flagGross)) why.push('بعض المقارنات تجاوزت حدود التعديل');
+    const level = score >= 5 && !why.length ? 'عالية' : score >= 3 ? 'متوسطة' : 'منخفضة';
+    res = { n, mean, sd, median, min: sorted[0], max: sorted[n - 1], avgGross, cv, pr, V, area: sj.area, level, why, rawV: mean * sj.area };
+  }
+  S.calc = { rows, res, sj };
+  return S.calc;
+}
+
+function renderAdj() {
+  const { rows } = S.calc;
+  let t = '<tr><th>#</th>' + ADJ.map(a => `<th>${a[1]} ٪</th>`).join('') + '<th>صافي ٪</th><th>إجمالي ٪</th><th>سعر المتر الأصلي</th><th>بعد الزمن</th><th>السعر المعدّل</th><th>الوزن ٪</th></tr>';
+  rows.forEach((r, i) => {
+    if (!r.ok) { t += `<tr><td><b>${i + 1}</b></td><td colspan="15" class="small">أدخل السعر والمساحة لحساب التعديلات</td></tr>`; return; }
+    t += `<tr style="${r.c.excl ? 'opacity:.45' : ''}"><td><b>${i + 1}</b></td>` + ADJ.map(([k]) => {
+      const o = r.c.ov[k] != null;
+      return `<td><input type="number" class="num ${o ? 'ov' : ''}" step="0.1" style="width:64px" data-i="${i}" data-a="${k}" value="${fmt(r.val[k], 1).replace(/,/g, '')}" title="التلقائي: ${fmt(r.auto[k], 2)}٪"></td>`;
+    }).join('') +
+      `<td class="ltr ${r.flagNet ? 'flag' : ''}">${fmt(r.net, 1)}</td><td class="ltr ${r.flagGross ? 'flag' : ''}">${fmt(r.gross, 1)}</td><td class="ltr">${fmt(r.p0, 0)}</td><td class="ltr">${fmt(r.p1, 0)}</td><td class="ltr"><b>${fmt(r.padj, 0)}</b></td><td class="ltr">${r.c.excl ? '—' : fmt(r.wn * 100, 1)}</td></tr>`;
+  });
+  $('adjTbl').innerHTML = t;
+}
+
+function renderResult() {
+  const { rows, res } = S.calc;
+  $('resEmpty').classList.toggle('hide', !!res); $('resOut').classList.toggle('hide', !res);
+  $('sumArea').textContent = S.calc.sj.area ? fmt(S.calc.sj.area, 1) + ' م²' : '—';
+  $('sumVal').textContent = res ? fmt(res.V) + ' ر.س' : '—';
+  if (!res) {
+    $('resEmpty').textContent = !S.calc.sj.area ? 'حمّل قطعة (أو أدخل المساحة في قسم المقارنات) ثم أضف مقارنات.' : 'أضف مقارنة واحدة على الأقل بسعر ومساحة.';
+    return;
+  }
+  const nd = rows.filter(r => r.ok && !r.c.excl && r.c.demo).length;
+  $('demoWarn').innerHTML = nd ? `<div class="msg err"><b>تنبيه:</b> ${nd} من المقارنات المستخدمة <b>بيانات تجريبية وهمية</b> (من زر «بيانات مقارنات تجريبية»). النتيجة أدناه غير حقيقية — احذفها وأدخل صفقات فعلية من نفس الحي.</div>` : '';
+  const bp = num($('benchP').value);
+  $('benchWarn').innerHTML = (bp && bp > 0) ? (() => { const d = (res.pr / bp - 1) * 100, big = Math.abs(d) > 25; return `<div class="msg ${big ? 'warn' : 'ok'}">السعر الناتج <b>${fmt(res.pr)}</b> مقابل المرجع <b>${fmt(bp)}</b> ر.س/م² — الفرق <b class="ltr">${d >= 0 ? '+' : ''}${fmt(d, 1)}%</b>.${big ? ' الفرق كبير: تأكد أن المقارنات من نفس الحي والنوع وأن «السعر الإجمالي» و«المساحة» مدخلان بشكل صحيح (أخطاء الأصفار شائعة).' : ''}</div>`; })() : '';
+  const cls = { 'عالية': 'g', 'متوسطة': 'a', 'منخفضة': 'r' }[res.level];
+  $('resKpis').innerHTML =
+    kpi('القيمة التقديرية للأرض', fmt(res.V), 'big', 'ر.س') + kpi('سعر المتر المرجّح', fmt(res.pr), 'gold', 'ر.س/م²') +
+    kpi('نطاق القيمة (أدنى – أعلى مقارن)', `<span style="font-size:14px">من <span class="n">${fmt(res.min * res.area)}</span><br>إلى <span class="n">${fmt(res.max * res.area)}</span></span>`, 'rtl', 'ر.س') +
+    kpi('نطاق ±1 انحراف معياري', `<span style="font-size:14px">من <span class="n">${fmt((res.mean - res.sd) * res.area)}</span><br>إلى <span class="n">${fmt((res.mean + res.sd) * res.area)}</span></span>`, 'rtl', 'ر.س') +
+    kpi('الوسيط (سعر م²)', fmt(res.median, 0)) + kpi('عدد المقارنات المستخدمة', res.n) +
+    kpi('متوسط التعديل الإجمالي', fmt(res.avgGross, 1), '', '%') + kpi('معامل الاختلاف CV', fmt(res.cv * 100, 1), '', '%') +
+    kpi('المساحة المعتمدة', fmt(res.area, 1), '', 'م²');
+  $('resBadge').innerHTML = `<div class="msg ${cls === 'g' ? 'ok' : cls === 'a' ? 'warn' : 'err'}">درجة الثقة في النتيجة: <b>${res.level}</b>${res.why.length ? ' — ' + res.why.join('، ') + '.' : '.'}</div>`;
+  let t = '<tr><th>#</th><th>الوصف</th><th>سعر م² الأصلي</th><th>الصافي ٪</th><th>الإجمالي ٪</th><th>السعر المعدّل</th><th>الوزن ٪</th><th>الحالة</th></tr>';
+  rows.forEach((r, i) => {
+    if (!r.ok) return;
+    const st = r.c.excl ? '<span class="tag">مستبعد</span>' : (r.flagNet || r.flagGross) ? '<span class="tag r">تجاوز حدود التعديل</span>' : '<span class="tag g">ضمن الحدود</span>';
+    t += `<tr><td>${i + 1}</td><td>${esc(r.c.name || '—')}</td><td class="ltr">${fmt(r.p0, 0)}</td><td class="ltr ${r.net >= 0 ? 'pos' : 'neg'}">${r.net >= 0 ? '+' : ''}${fmt(r.net, 1)}</td><td class="ltr">${fmt(r.gross, 1)}</td><td class="ltr"><b>${fmt(r.padj, 0)}</b></td><td class="ltr">${r.c.excl ? '—' : fmt(r.wn * 100, 1)}</td><td>${st}</td></tr>`;
+  });
+  t += `<tr style="background:var(--soft);font-weight:700"><td colspan="5">المتوسط المرجّح</td><td class="ltr">${fmt(res.mean, 0)}</td><td class="ltr">100</td><td></td></tr>`;
+  $('resTbl').innerHTML = t;
+  $('sensTbl').innerHTML = '<tr><th>التغير في سعر المتر</th>' + [-10, -5, 0, 5, 10].map(d => `<th class="ltr">${d > 0 ? '+' : ''}${d}%</th>`).join('') + '</tr>' +
+    '<tr><td>سعر المتر (ر.س)</td>' + [-10, -5, 0, 5, 10].map(d => `<td class="ltr">${fmt(res.pr * (1 + d / 100))}</td>`).join('') + '</tr>' +
+    '<tr><td>قيمة الأرض (ر.س)</td>' + [-10, -5, 0, 5, 10].map(d => `<td class="ltr"><b>${fmt(Math.round(res.pr * (1 + d / 100) * res.area / S.coef.roundV) * S.coef.roundV)}</b></td>`).join('') + '</tr>';
+  drawChart();
+}
+function drawChart() {
+  const { rows, res } = S.calc; const use = rows.map((r, i) => ({ r, i })).filter(x => x.r.ok);
+  const W = 1000, H = 300, x0 = 70, x1 = 850, yb = 255, yt = 30;
+  const ymax = Math.max(...use.map(x => Math.max(x.r.padj, x.r.p0)), res.mean) * 1.15;
+  const y = v => yb - v / ymax * (yb - yt), band = (x1 - x0) / use.length, bw = Math.min(64, band * 0.5);
+  let h = '<g style="color:var(--ink)" font-size="12" fill="currentColor" direction="ltr">';
+  for (let g = 0; g <= 4; g++) { const v = ymax * g / 4, yy = y(v); h += `<line x1="${x0}" x2="${x1}" y1="${yy}" y2="${yy}" stroke="currentColor" opacity=".12"/><text x="${x0 - 8}" y="${yy + 4}" text-anchor="end" opacity=".7">${fmt(v)}</text>`; }
+  use.forEach((x, k) => {
+    const cx = x0 + band * (k + .5), r = x.r;
+    h += `<rect x="${cx - bw / 2}" y="${y(r.padj)}" width="${bw}" height="${yb - y(r.padj)}" rx="4" fill="#13306a" opacity="${r.c.excl ? .25 : .9}"/>`;
+    h += `<text x="${cx}" y="${y(r.padj) - 6}" text-anchor="middle" font-weight="700">${fmt(r.padj)}</text>`;
+    h += `<path d="M${cx},${y(r.p0) - 7} l7,7 l-7,7 l-7,-7 Z" fill="#c79a43" stroke="#fff"/>`;
+    h += `<text x="${cx}" y="${yb + 18}" text-anchor="middle">${'مقارن ' + (x.i + 1)}</text>`;
+  });
+  h += `<line x1="${x0}" x2="${x1}" y1="${y(res.mean)}" y2="${y(res.mean)}" stroke="#0f9d6b" stroke-width="2.5" stroke-dasharray="7 5"/><text x="${x1 + 10}" y="${y(res.mean) - 3}" text-anchor="start" fill="#0f9d6b" font-weight="700">المتوسط المرجّح</text><text x="${x1 + 10}" y="${y(res.mean) + 14}" text-anchor="start" fill="#0f9d6b" font-weight="700">${fmt(res.mean)}</text>`;
+  h += `<path d="M${x1 - 190},12 l7,7 l-7,7 l-7,-7 Z" fill="#c79a43"/><text x="${x1 - 178}" y="24">السعر الأصلي</text><rect x="${x1 - 80}" y="12" width="14" height="14" fill="#13306a" rx="3"/><text x="${x1 - 60}" y="24">السعر المعدّل (ر.س/م²)</text></g>`;
+  $('chart').innerHTML = h;
+}
+function recalc() { calcAll(); renderAdj(); renderResult(); }
+
+/* ===================== CSV ===================== */
+const CSV_HEAD = ['name', 'price', 'area', 'date', 'type', 'fronts', 'street_width', 'corner', 'shape', 'services', 'location'];
+function splitCsv(line) { const o = []; let cur = '', q = false; for (const ch of line) { if (ch === '"') q = !q; else if (ch === ',' && !q) { o.push(cur); cur = ''; } else cur += ch; } o.push(cur); return o.map(s => s.trim()); }
+function parseCsvComps(txt) {
+  const lines = txt.replace(/^﻿/, '').split(/\r?\n/).filter(l => l.trim()); if (!lines.length) return [];
+  let head = CSV_HEAD, start = 0;
+  if (/[a-zA-Z؀-ۿ]/.test(lines[0].split(',')[1] || '')) { head = splitCsv(lines[0]).map(h => h.toLowerCase()); start = 1; }
+  const alias = { 'الاسم': 'name', 'الوصف': 'name', 'السعر': 'price', 'السعر الإجمالي': 'price', 'المساحة': 'area', 'التاريخ': 'date', 'النوع': 'type', 'الواجهات': 'fronts', 'عرض الشارع': 'street_width', 'ناصية': 'corner', 'الشكل': 'shape', 'الخدمات': 'services', 'الموقع': 'location' };
+  head = head.map(h => alias[h] || h);
+  return lines.slice(start).map(l => {
+    const a = splitCsv(l), g = k => { const i = head.indexOf(k); return i >= 0 ? a[i] : undefined; };
+    const ty = (g('type') || '').toLowerCase(), sh = (g('shape') || '').toLowerCase(), co = (g('corner') || '').toLowerCase();
+    return newComp({
+      name: g('name') || '', price: num(g('price') || ''), area: num(g('area') || ''), date: /^\d{4}-\d{2}/.test(g('date') || '') ? g('date').slice(0, 7) : nowYM(),
+      type: /offer|عرض|معروض/.test(ty) ? 'offer' : 'sale', fronts: num(g('fronts') || '') ?? 1, sw: num(g('street_width') || '') ?? 15,
+      corner: /^(1|yes|y|نعم|true)$/.test(co) ? 1 : 0, shape: /semi|شبه/.test(sh) ? 'semi' : /irr|غير/.test(sh) ? 'irr' : 'reg',
+      svc: num(g('services') || ''), loc: clamp(Math.round(num(g('location') || '') ?? 0), -2, 2)
+    });
+  }).filter(c => c.price || c.area || c.name);
+}
+function download(name, content, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([content], { type })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
+
+/* ===================== التقرير والتصدير ===================== */
+function resultJson() {
+  const g = S.geo, r = S.calc && S.calc.res;
+  return {
+    tool: 'Sakuki valuation helper', generated: new Date().toISOString(), disclaimer: 'قيمة تقديرية استرشادية وليست تقييماً معتمداً',
+    property: { city: $('aCity').value, district: $('aDistrict').value, plan: $('aPlan').value, name: $('aName').value, use: $('aUse').value, valuationDate: $('aDate').value },
+    geometry: g && { areaM2: g.area, perimeterM: g.perim, centroid: g.cenLL, vertices: S.land.ring, frontages: g.groups.map(x => ({ street: x.name, dir: x.dir, lengthM: x.len, widthM: x.width })), corner: g.corner, shape: g.shape, compactness: g.comp, rectangularity: g.rect },
+    services: S.svc && Object.fromEntries(CATS.map(c => [c.id, { name: S.svc[c.id].best && S.svc[c.id].best.name, distanceM: S.svc[c.id].d, score: S.svc[c.id].score }])),
+    servicesScore: S.svc && S.svc._score, coefficients: S.coef,
+    comparables: S.calc.rows.filter(x => x.ok).map(x => ({ name: x.c.name, pricePerM2: x.p0, adjustments: x.val, netPct: x.net, grossPct: x.gross, adjustedPerM2: x.padj, weight: x.wn })),
+    result: r
+  };
+}
+function csvOut() {
+  const rows = [['name', 'price', 'area', 'price_per_m2', 'date', ...ADJ.map(a => 'adj_' + a[0]), 'net_pct', 'gross_pct', 'adjusted_per_m2', 'weight']];
+  S.calc.rows.forEach(r => { if (r.ok) rows.push([`"${(r.c.name || '').replace(/"/g, '""')}"`, r.c.price, r.c.area, r.p0.toFixed(2), r.c.date, ...ADJ.map(a => r.val[a[0]].toFixed(2)), r.net.toFixed(2), r.gross.toFixed(2), r.padj.toFixed(2), r.wn != null ? r.wn.toFixed(4) : 0]); });
+  return '﻿' + rows.map(r => r.join(',')).join('\n');
+}
+function projectJson() {
+  return {
+    v: 1, land: S.land, attrs: Object.fromEntries(['aCity', 'aDistrict', 'aPlan', 'aName', 'aUse', 'aDate', 'aClient'].map(k => [k, $(k).value])),
+    params: Object.fromEntries(['pMerge', 'pAng', 'pTol', 'detour', 'radius', 'srcSel', 'benchP', 'benchSrc', 'refArea', 'refSw'].map(k => [k, $(k).value])),
+    edgeOv: S.edgeOv, streets: S.streets.map(s => ({ name: s.name, type: s.type, width: s.width, main: s.main, pts: s.pts })), pois: S.pois.map(p => ({ cat: p.cat, name: p.name, lat: p.lat, lon: p.lon })),
+    catCfg: S.catCfg, distOv: S.distOv, comps: S.comps, coef: S.coef, subjOv: S.subjOv, srcNote: S.srcNote
+  };
+}
+function loadProject(j) {
+  Object.entries(j.attrs || {}).forEach(([k, v]) => { if ($(k)) $(k).value = v; });
+  Object.entries(j.params || {}).forEach(([k, v]) => { if ($(k)) $(k).value = v; });
+  S.streets = []; S.pois = [];
+  if (j.land) { setLand(j.land.ring, j.land.name); }
+  S.edgeOv = j.edgeOv || {}; (j.streets || []).forEach(s => addStreet(Object.assign({}, s))); (j.pois || []).forEach(p => addPoi(p.cat, p.name, p.lat, p.lon));
+  S.catCfg = Object.assign(S.catCfg, j.catCfg || {}); S.distOv = j.distOv || {}; S.comps = (j.comps || []).map(c => newComp(c)); S.coef = Object.assign(S.coef, j.coef || {}); S.subjOv = j.subjOv || {}; S.srcNote = j.srcNote || '';
+  renderCoef(); refreshAll(); toggleSrc();
+}
+
+/* ===================== دليل المعادلات ===================== */
+function renderFx() {
+  const F = [
+    ['أولاً — هندسة القطعة', [
+      ['الإسقاط المحلي (من خط عرض/طول إلى متر)', 'x = (λ − λ₀) · cos φ₀ · R ,  y = (φ − φ₀) · R      (R = 6,371,008.8 م، الزوايا بالراديان)'],
+      ['المساحة — معادلة الحذاء (Shoelace)', 'A = ½ · | Σ ( xᵢ · yᵢ₊₁ − xᵢ₊₁ · yᵢ ) |'],
+      ['المحيط وأطوال الأضلاع', 'Lᵢ = √( Δx² + Δy² ) ,   P = Σ Lᵢ'],
+      ['مركز المضلع (Centroid)', 'Cx = Σ (xᵢ + xᵢ₊₁)(xᵢyᵢ₊₁ − xᵢ₊₁yᵢ) / 6A ,  Cy = Σ (yᵢ + yᵢ₊₁)(xᵢyᵢ₊₁ − xᵢ₊₁yᵢ) / 6A'],
+      ['اتجاه الضلع (Azimuth) والجهة التي يواجهها', 'Az = atan2(Δx, Δy) (من الشمال مع عقارب الساعة)  ,  اتجاه الواجهة = Az_الضلع − 90°  (العمودي للخارج)'],
+      ['الزاوية الداخلية عند الرأس', 'θ = 180° − atan2( e₁ × e₂ , e₁ · e₂ )'],
+      ['دمج الأضلاع شبه المستقيمة', 'يُحذف الرأس إذا كان انحراف الاتجاه عنده < زاوية الدمج (افتراضياً 8°) أو كان أحد ضلعيه < 0.5 م'],
+      ['أصغر مستطيل محيط (Min-Area Bounding Rectangle)', 'تدوير المضلع بزاوية كل ضلع واختيار أصغر مساحة مستطيل  ⇒  البعد الأصغر × الأكبر'],
+      ['العمق التقريبي', 'العمق = المساحة ÷ طول الواجهة الرئيسية'],
+      ['معامل الاستدارة (Polsby–Popper)', 'K = 4π · A / P²      (1 = دائرة، ≈ 0.785 = مربع)'],
+      ['نسبة الانتظام', 'Rect = A / مساحة أصغر مستطيل محيط  ⇒  ≥ 0.93 منتظمة | ≥ 0.80 شبه منتظمة | غير ذلك غير منتظمة']
+    ]],
+    ['ثانياً — الواجهات والناصية', [
+      ['ضلع على شارع', 'يُعدّ الضلع واجهة إذا: (١) فرق الاتجاه بينه وبين محور الشارع ≤ الحد (25°) ، (٢) عند ٢ على الأقل من نقاط 20% و50% و80% من طوله: المسافة لمحور الشارع ≤ عرض الشارع ÷ 2 + الهامش (14 م) ، (٣) الشارع في الجهة الخارجية للضلع'],
+      ['تجميع الواجهات', 'الأضلاع المتتالية على الشارع نفسه (وفرق اتجاه < 60°) تُدمج في واجهة واحدة؛ الطول = Σ أطوال أضلاعها'],
+      ['الناصية', 'ناصية = وجود واجهتين على الأقل بينهما فرق اتجاه ≥ 45°'],
+      ['نسبة الواجهات', 'إجمالي أطوال الواجهات ÷ المحيط']
+    ]],
+    ['ثالثاً — المسافات والخدمات القريبة', [
+      ['المسافة بين نقطتين (Haversine)', 'd = 2R · asin √( sin²(Δφ/2) + cos φ₁ · cos φ₂ · sin²(Δλ/2) )'],
+      ['أقرب خدمة (نقطة) إلى حد القطعة', 'd = 0 إذا كانت النقطة داخل المضلع ، وإلا  d = min over edges [ مسافة النقطة إلى القطعة المستقيمة ]'],
+      ['أقرب شارع (خط)', 'd = min( مسافة رؤوس الشارع إلى المضلع ، مسافة رؤوس المضلع إلى مقاطع الشارع ) ، و d = 0 إذا تقاطعا'],
+      ['المسافة بالطريق التقديرية', 'd_road ≈ d · معامل التعرّج (افتراضي 1.3)'],
+      ['درجة القرب لكل فئة (0–100)', 'S = 100                      إذا d ≤ d₀\nS = 100 · (1 − (d − d₀)/(d_max − d₀))   إذا d₀ < d < d_max\nS = 0                        إذا d ≥ d_max'],
+      ['درجة الخدمات الكلية', 'Score = Σ ( wᵢ · Sᵢ ) / Σ wᵢ']
+    ]],
+    ['رابعاً — المقارنة السوقية', [
+      ['سعر المتر للمقارن', 'P₀ = السعر الإجمالي ÷ المساحة'],
+      ['تعديل الزمن (مركّب)', 'Adj_time = ( (1 + r)^m − 1 ) × 100      r = النمو الشهري ، m = عدد الأشهر بين الصفقة وتاريخ التقييم\nP₁ = P₀ × (1 + Adj_time/100)'],
+      ['تعديل التفاوض (للأسعار المعروضة)', 'Adj_offer = − خصم التفاوض (افتراضي 5%) إذا كان السعر معروضاً لا صفقة منفذة'],
+      ['تعديل الموقع / الحي', 'Adj_loc = درجة (−2..+2) × خطوة التعديل    (المقارن أفضل ⇒ سالب ، أدنى ⇒ موجب)'],
+      ['تعديل المساحة', 'Adj_area = − E · ln( A_الأرض / A_المقارن )   [محصور ±15%]   (الأرض الأكبر يقل سعر مترها)'],
+      ['تعديل الواجهات', 'Adj_front = معامل · ( F_الأرض − F_المقارن )   [محصور ±12%]'],
+      ['تعديل عرض الشارع', 'Adj_sw = معامل · ( SW_الأرض − SW_المقارن )   [محصور ±12%]'],
+      ['تعديل الناصية', 'Adj_corner = علاوة الناصية · ( ناصية_الأرض − ناصية_المقارن )     (0 أو 1)'],
+      ['تعديل الشكل', 'Adj_shape = Lvl(شكل الأرض) − Lvl(شكل المقارن)     Lvl: منتظم 0 ، شبه منتظم −4 ، غير منتظم −10'],
+      ['تعديل الخدمات', 'Adj_svc = معامل · ( Score_الأرض − Score_المقارن )   [محصور ±10%]'],
+      ['السعر المعدّل', 'P_adj = P₁ × ( 1 + Σ Adj_أخرى / 100 )'],
+      ['التعديل الصافي والإجمالي', 'Net = ( P_adj / P₀ − 1 ) × 100      Gross = Σ | Adjᵢ |     (يُنبَّه إذا |Net| > 15% أو Gross > 25%)'],
+      ['وزن المقارن', 'wᵢ = وزن_يدوي / max( Gross_i , 5 )   ثم   wᵢ ← wᵢ / Σ w   (الأقل تعديلاً أثقل وزناً)'],
+      ['سعر المتر المرجّح', 'P* = Σ ( wᵢ · P_adjᵢ )'],
+      ['الانحراف المعياري المرجّح ومعامل الاختلاف', 'σ = √( Σ wᵢ (P_adjᵢ − P*)² )   ,   CV = σ / P*'],
+      ['قيمة الأرض', 'V = P* × A_الأرض      (مع التقريب لأقرب 10 ر.س للمتر و 1,000 ر.س للقيمة)'],
+      ['نطاق القيمة', 'من min(P_adj) × A إلى max(P_adj) × A ، ونطاق ±1σ'],
+      ['الحساسية', 'V(δ) = P* · (1 + δ) · A     δ = ±5% ، ±10%']
+    ]]
+  ];
+  $('fxDoc').innerHTML = F.map(([h, items]) => `<div class="fxh">${h}</div>` + items.map(([t, f]) => `<div style="margin-top:8px"><b>${t}</b></div><pre class="fx">${esc(f)}</pre>`).join('')).join('');
+}
+
+/* ===================== التنسيق والتشغيل ===================== */
+function updateDistWarn() { const d = $('aDistrict').value.trim(); $('distWarn').innerHTML = d ? '' : '<div class="msg warn"><b>لم يُحدَّد الحي.</b> اختاري الحي من القسم ١ (الحقل «الحي») ليعمل البحث عن السعر وتُحدَّد المقارنات. تعبئة الحي تلقائياً تحتاج اتصالاً بالإنترنت (زر «جلب المدينة والحي»).</div>'; }
+function refreshAll() {
+  updateDistWarn();
+  computeGeo(); computeSvc(); renderGeo(); renderSvc(); renderSubj(); renderComps(); recalc();
+}
+function toggleSrc() {
+  const s = $('srcSel').value;
+  $('googleBox').classList.toggle('hide', s !== 'google'); $('kmzBox').classList.toggle('hide', s !== 'kmz');
+  $('btnFetch').classList.toggle('hide', s === 'kmz');
+}
+function quickArea(coords) {
+  const lat0 = coords.reduce((s, c) => s + c[0], 0) / coords.length, lon0 = coords.reduce((s, c) => s + c[1], 0) / coords.length;
+  return Math.abs(signedArea(coords.map(c => projXY(c[0], c[1], { lat: lat0, lon: lon0 }))));
+}
+const isClosed = f => f.type === 'Line' && f.coords.length >= 4 && Math.abs(f.coords[0][0] - f.coords[f.coords.length - 1][0]) < 1e-9 && Math.abs(f.coords[0][1] - f.coords[f.coords.length - 1][1]) < 1e-9;
+
+async function handleLandFile(file) {
+  try {
+    msg('landMsg', 'info', 'جارٍ قراءة الملف…');
+    const feats = await readFileAny(file);
+    const polys = feats.filter(f => f.type === 'Polygon' || isClosed(f));
+    $('pointBox').classList.add('hide'); $('featPick').classList.add('hide');
+    if (polys.length) {
+      S.feats = polys;
+      $('featSel').innerHTML = polys.map((f, i) => `<option value="${i}">${esc(f.name || ('مضلع ' + (i + 1)))} — ${fmt(quickArea(f.coords), 0)} م²</option>`).join('');
+      if (polys.length > 1) $('featPick').classList.remove('hide');
+      // الأكبر مساحة غير مفترض؛ نبدأ بأول عنصر
+      await chooseFeat(0);
+    } else {
+      const pts = feats.filter(f => f.type === 'Point');
+      if (pts.length) { S.pointOnly = pts[0]; $('pointBox').classList.remove('hide'); msg('landMsg', 'warn', `الملف يحتوي موقعاً (نقطة) فقط: ${esc(pts[0].name || '')}. حدّد المساحة لتوليد قطعة افتراضية.`); }
+      else msg('landMsg', 'err', 'لم أجد مضلعاً ولا نقطة داخل الملف.');
+    }
+  } catch (e) { msg('landMsg', 'err', 'تعذّر تحميل الملف: ' + esc(e.message)); }
+}
+async function chooseFeat(i) {
+  const f = S.feats[i]; S.featIdx = i;
+  setLand(f.coords, f.name); S.srcNote = '';
+  const ex = [f.folder, f.desc].filter(Boolean).join(' ');
+  const dm = ex.match(/(?:حي|district)\s*[:：]?\s*([^\n,،;|]{2,30})/i); if (dm && !$('aDistrict').value) $('aDistrict').value = dm[1].trim();
+  const dd = detectDistrict([f.name, f.folder, f.desc].join(' '));
+  if (dd) $('aDistrict').value = dd;
+  refreshAll();
+  msg('landMsg', 'ok', `تم تحميل القطعة${f.name ? ' «' + esc(f.name) + '»' : ''}: المساحة <b>${fmt(S.geo.area, 2)} م²</b> — المحيط ${fmt(S.geo.perim, 1)} م — عدد الرؤوس ${S.geo.nV}.${dd ? ' <b>الحي المستخرج من الملف: ' + esc(dd) + '</b>' : ''}`);
+  autoAfterLoad();
+}
+function autoAfterLoad() {
+  if ($('aDistrict').value.trim()) applyDistrictPrice(false);
+  $('geoOut') && document.getElementById('s2').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if ($('autoFetch').checked && !S.srcNote) {
+    const s = $('srcSel').value;
+    if (s === 'osm' || (s === 'google' && $('gKey').value.trim())) loadServices();
+  }
+  if (navigator.onLine !== false && !S.srcNote) reverseGeo(false).then(() => { }).catch(() => { });
+}
+
+async function loadServices() {
+  if (!S.land) { msg('svcMsg', 'warn', 'ارفع القطعة أولاً.'); return; }
+  const src = $('srcSel').value, R = clamp(num($('radius').value) || 3000, 300, 15000), c = S.geo.cenLL;
+  if (src === 'kmz') { msg('svcMsg', 'info', 'ارفع ملف KMZ/KML للخدمات من المربع أعلاه.'); return; }
+  const key = $('gKey').value.trim();
+  if (src === 'google' && !key) { msg('svcMsg', 'warn', 'أدخل مفتاح Google Places API أولاً، أو اختر OpenStreetMap.'); return; }
+  $('btnFetch').disabled = true; $('btnCancel').classList.remove('hide'); msg('svcMsg', 'info', 'جارٍ جلب الشوارع والخدمات من الإنترنت…');
+  S.pois = []; S.streets = []; S.distOv = {}; S.srcNote = '';
+  try {
+    const diag = []; const o = await fetchOSM(c, R, diag, (txt, done) => {
+      if (done) { computeGeo(); computeSvc(); renderGeo(); renderSvc(); renderSubj(); recalc(); }
+      msg('svcMsg', 'info', esc(txt) + ` <span class="small">(الشوارع أولاً لاكتشاف الواجهات، ثم الخدمات — النتائج تظهر تدريجياً)</span>`);
+    }); let note = `OpenStreetMap: ${o.np} معلماً و${o.ns} مقطع شارع`; let warn = '';
+    if (o.okParts < o.total) warn += '<br>تعذّر جلب جزء من البيانات (' + (o.total - o.okParts) + ' من ' + o.total + ') — اضغط «جلب» مرة أخرى بعد قليل. التفاصيل: ' + esc(diag.slice(-4).join(' | '));
+    if (src === 'google') {
+      S.pois = []; if (key && $('gRemember').checked) tryLS('sk_gkey', key);
+      const g = await fetchGoogle(c, R, key); note = `Google Places: ${g.np} معلماً (+ ${o.ns} مقطع شارع من OpenStreetMap)`;
+      if (g.errs.length) warn += '<br>تعذّر بعض الفئات: ' + esc(g.errs.slice(0, 3).join(' | '));
+    }
+    S.srcNote = note;
+    computeGeo(); computeSvc(); renderGeo(); renderSvc(); renderSubj(); renderComps(); recalc();
+    const kind = (S.pois.length || S.streets.length) ? (warn ? 'warn' : 'ok') : 'warn';
+    msg('svcMsg', kind, (S.pois.length || S.streets.length) ? `تم الجلب — ${note}. ${S.geo.nF ? `اكتُشفت <b>${S.geo.nF}</b> واجهة على شوارع.` : 'لم تُكتشف واجهات تلقائياً؛ يمكنك تحديدها من جدول الأضلاع.'}${warn}` : 'لم تُرجِع الخدمة بيانات لهذا الموقع (قد تكون التغطية ضعيفة). جرّب نصف قطر أكبر أو ارفع KMZ للخدمات أو عدّل المسافات يدوياً.');
+  } catch (e) {
+    msg('svcMsg', 'err', 'تعذّر جلب البيانات: ' + esc(e.message) + '.<br><b>جرّب:</b> (١) افتح الملف في Chrome أو Edge مباشرة (انقر مرتين على الملف بعد تنزيله) وليس من نافذة المعاينة داخل التطبيق لأنها قد تمنع الاتصال بالإنترنت. (٢) أعد المحاولة بعد دقيقة (خوادم OpenStreetMap المجانية قد تكون مشغولة). (٣) إن استمر الفشل: ارفع KMZ للخدمات أو أدخل المسافات يدوياً في الجدول.');
+  } finally { $('btnFetch').disabled = false; $('btnCancel').classList.add('hide'); }
+}
+async function handleSvcFile(file) {
+  if (!S.land) { msg('svcMsg', 'warn', 'ارفع القطعة أولاً.'); return; }
+  try {
+    const feats = await readFileAny(file); S.pois = []; S.streets = []; S.distOv = {};
+    const r = ingestServiceFeats(feats); S.srcNote = `ملف الخدمات: ${file.name}`;
+    computeGeo(); computeSvc(); renderGeo(); renderSvc(); renderSubj(); renderComps(); recalc();
+    if (!r.np && !r.ns) { msg('svcMsg', 'warn', `لم أجد في هذا الملف معالم أو شوارع قابلة للتصنيف (${feats.length} عنصر: ${feats.filter(f => f.type === 'Polygon').length} مضلع، ${feats.filter(f => f.type === 'Point').length} نقطة، ${feats.filter(f => f.type === 'Line').length} خط). هذا الصندوق مخصص لملف <b>الخدمات</b> وليس ملف الأرض — ملف الأرض يُرفع من القسم ١. وللتصنيف يجب أن يحتوي اسم المعلم أو اسم المجلد على كلمة مثل: مدرسة، مسجد، مستشفى، صيدلية، بقالة…`); return; }
+    msg('svcMsg', r.np + r.ns ? 'ok' : 'warn', `تمت قراءة ${feats.length} عنصراً: ${r.np} معلماً مصنّفاً، ${r.ns} شارعاً${r.un ? '، و' + r.un + ' عنصراً لم يُتعرَّف على نوعه (سمِّه بكلمة مثل مدرسة/مسجد/مستشفى أو ضعه في مجلد بهذا الاسم)' : ''}.`);
+  } catch (e) { msg('svcMsg', 'err', 'تعذّر قراءة ملف الخدمات: ' + esc(e.message)); }
+}
+
+/* ---------- قطعة تجريبية ---------- */
+function loadDemo() {
+  const o0 = { lat: 24.7500, lon: 46.6900 }, ll = (x, y) => unprojXY(x, y, o0);
+  setLand([[0, 0], [24, 1.5], [25, 34], [-1, 32]].map(p => ll(p[0], p[1])), 'قطعة تجريبية');
+  S.srcNote = 'بيانات تجريبية';
+  const st = [
+    ['شارع تجريبي الجنوبي', 'residential', 20, false, [[-300, -11], [300, -11]]],
+    ['طريق تجريبي الغربي', 'secondary', 30, true, [[-12, -300], [-12, 300]]],
+    ['شارع تجريبي الشمالي', 'residential', 15, false, [[-300, 150], [300, 150]]],
+    ['طريق الملك التجريبي', 'primary', 60, true, [[420, -600], [420, 600]]]
+  ];
+  st.forEach(s => addStreet({ name: s[0], type: s[1], width: s[2], main: s[3], pts: s[4].map(p => ll(p[0], p[1])), src: 'demo' }));
+  const P = [['school', 'مدرسة تجريبية', 310, 180], ['school', 'روضة تجريبية', -640, 420], ['univ', 'جامعة تجريبية', 3500, 1500], ['mosque', 'مسجد تجريبي', 150, 60], ['mosque', 'جامع تجريبي ٢', -420, -220],
+    ['shop', 'محل تجريبي', 60, -60], ['shop', 'معرض تجريبي', -90, -40], ['market', 'سوبرماركت تجريبي', 230, -180], ['mall', 'مجمع تجاري تجريبي', 1700, 600], ['hospital', 'مستشفى تجريبي', 2100, -900],
+    ['clinic', 'مركز صحي تجريبي', 700, 300], ['pharmacy', 'صيدلية تجريبية', 350, -120], ['park', 'حديقة تجريبية', -400, 260], ['bank', 'بنك تجريبي', 900, -400], ['fuel', 'محطة وقود تجريبية', 1100, 200], ['transit', 'محطة نقل تجريبية', 600, -350]];
+  P.forEach(p => { const q = ll(p[2], p[3]); addPoi(p[0], p[1], q[0], q[1]); });
+  $('aCity').value = $('aCity').value || 'الرياض'; $('aDistrict').value = $('aDistrict').value || 'حي تجريبي'; $('aName').value = 'قطعة تجريبية';
+  refreshAll();
+  msg('landMsg', 'ok', `تم تحميل قطعة تجريبية بمساحة <b>${fmt(S.geo.area, 1)} م²</b> مع شوارع ومعالم وهمية لتجربة الأداة. ارفع ملفك الحقيقي لاستبدالها.`);
+  msg('svcMsg', 'info', 'الخدمات هنا بيانات تجريبية وهمية.');
+}
+function sampleComps() {
+  const d = n => { const t = new Date(); t.setMonth(t.getMonth() - n); return t.toISOString().slice(0, 7); };
+  S.comps = [
+    newComp({ demo: true, name: 'مقارن 1 — نفس الحي، شارع 20م', price: 1450000, area: 650, date: d(3), fronts: 1, sw: 20, corner: 0, shape: 'reg', svc: null, loc: 0 }),
+    newComp({ demo: true, name: 'مقارن 2 — ناصية', price: 1980000, area: 750, date: d(5), fronts: 2, sw: 25, corner: 1, shape: 'reg', svc: 70, loc: 0 }),
+    newComp({ demo: true, name: 'مقارن 3 — حي مجاور أدنى', price: 1180000, area: 600, date: d(8), fronts: 1, sw: 15, corner: 0, shape: 'semi', svc: 55, loc: 1 }),
+    newComp({ demo: true, name: 'مقارن 4 — سعر معروض', price: 1700000, area: 700, date: d(1), type: 'offer', fronts: 1, sw: 20, corner: 0, shape: 'reg', svc: 65, loc: 0 }),
+    newComp({ demo: true, name: 'مقارن 5 — حي أفضل', price: 2300000, area: 800, date: d(10), fronts: 2, sw: 30, corner: 1, shape: 'reg', svc: 80, loc: -1 })
+  ];
+  renderComps(); recalc();
+}
+
+
+/* ===================== أسعار الأحياء المضمّنة + اكتشاف الحي من اسم القطعة ===================== */
+// المصدر: raghdan.sa — وسيط سعر المتر لصفقات الفئة السكنية في الحي (مؤشر الصفقات المنفذة)، تحديث 7 أغسطس 2026. ليس سعر أرض فضاء فقط.
+// p = الوسيط ، lo/hi = النطاق الشائع (نصف الصفقات) ، n = صفقات آخر 12 شهراً
+const DISTRICT_DB = {
+  'الورود': { p: 6500, lo: 6125, hi: 8979, n: 11 }, 'الملقا': { p: 9000, lo: 6509, hi: 11464, n: 107 }, 'حطين': { p: 10536, lo: 8232, hi: 13781, n: 67 },
+  'النرجس': { p: 8478, lo: 7720, hi: 9617, n: 350 }, 'الياسمين': { p: 7101, lo: 4150, hi: 9276, n: 205 }, 'العارض': { p: 5900, lo: 4237, hi: 8178, n: 121 },
+  'الصحافة': { p: 12691, lo: 7938, hi: 16084, n: 72 }, 'المونسية': { p: 5532, lo: 4249, hi: 6754, n: 75 }
+};
+const DB_META = { src: 'raghdan.sa — وسيط صفقات الفئة السكنية', asOf: '2026-08' };
+const DISTRICT_ALIASES = { worood: 'الورود', wurud: 'الورود', alworood: 'الورود', alwurud: 'الورود', alwrood: 'الورود', wrood: 'الورود', malqa: 'الملقا', almalqa: 'الملقا', hittin: 'حطين', hitteen: 'حطين', hiteen: 'حطين', narjis: 'النرجس', nargis: 'النرجس', narjes: 'النرجس', yasmin: 'الياسمين', yasmeen: 'الياسمين', arid: 'العارض', alarid: 'العارض', sahafa: 'الصحافة', sahafah: 'الصحافة', monsiyah: 'المونسية', munsiyah: 'المونسية', monsiya: 'المونسية', rabi: 'الربيع', rabie: 'الربيع', qirawan: 'القيروان', qayrawan: 'القيروان', ghadir: 'الغدير', nakheel: 'النخيل', nakhil: 'النخيل', rawabi: 'الروابي', ramal: 'الرمال', ndha: 'الندى', nada: 'الندى' };
+const nAr = s => String(s || '').replace(/[ً-ٟـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/^حي\s+/, '').trim().replace(/^ال/, '');
+function lookupDistrict(name) { const k = nAr(name); if (!k) return null; for (const d in DISTRICT_DB) if (nAr(d) === k) return Object.assign({ name: d }, DISTRICT_DB[d]); return null; }
+function detectDistrict(text) {
+  text = String(text || ''); if (!text.trim()) return null;
+  const toks = text.toLowerCase().split(/[^a-z؀-ۿ0-9]+/).filter(Boolean);
+  for (const t of toks) if (DISTRICT_ALIASES[t]) return DISTRICT_ALIASES[t];
+  const names = new Set(Array.from(document.querySelectorAll('#distList option')).map(o => o.value).concat(Object.keys(DISTRICT_DB)));
+  const norm = toks.map(nAr); let best = null;
+  for (const n of names) { const k = nAr(n); if (!k) continue; const parts = k.split(/\s+/); const hit = parts.length === 1 ? norm.includes(k) : nAr(text).includes(k); if (hit && (!best || k.length > nAr(best).length)) best = n; }
+  return best;
+}
+function applyDistrictPrice(userClick) {
+  const d = $('aDistrict').value.trim();
+  if (!d) { if (userClick) msg('refMsg', 'warn', 'حدّدي الحي أولاً في القسم ١.'); return false; }
+  const rec = (S.skPrice && nAr(S.skPrice.name) === nAr(d)) ? S.skPrice : lookupDistrict(d);
+  if (!rec) {
+    msg('refMsg', userClick ? 'warn' : 'info', `لا يوجد سعر مضمّن لحي «${esc(d)}» حالياً. افتحي «مساعد الذكاء الاصطناعي» أدناه وأرسلي الطلب لـ Claude ليجلب السعر والمصادر، أو اكتبي السعر يدوياً.`);
+    if (userClick) { const dt = document.querySelector('#s4 details'); if (dt) dt.open = true; }
+    return false;
+  }
+  if (!userClick && $('benchP').value && !S.benchAuto) return false;
+  $('benchP').value = rec.p; S.benchAuto = true;
+  $('benchSrc').value = `${rec.src || DB_META.src} — ${rec.asOf || DB_META.asOf}`;
+  if (rec.area) $('refArea').value = Math.round(rec.area);
+  S.comps = S.comps.filter(c => !c.demo);
+  $('btnRefComp').click();
+  msg('refMsg', rec.n < 30 ? 'warn' : 'ok', `تم جلب سعر حي «${esc(rec.name)}» تلقائياً: وسيط <b>${fmt(rec.p)}</b> ر.س/م² (النطاق الشائع ${fmt(rec.lo)}–${fmt(rec.hi)}) — المصدر ${esc(rec.src || DB_META.src)}، ${rec.asOf || DB_META.asOf}، ${rec.n} صفقة${rec.period ? ' ' + esc(rec.period) : ' في آخر 12 شهراً'}.${rec.n < 30 ? ' <b>العينة صغيرة — خذي الرقم بحذر.</b>' : ''}${rec.src ? ' الأسعار مرفوعة لتاريخ اليوم بمعامل النمو الشهري، وقد تشمل صفقات مبانٍ في الحي؛ أضيفي مقارنات فعلية للدقة.' : ' هذا مؤشر لصفقات الفئة السكنية وليس سعر أرض فضاء فقط؛ أضيفي صفقات أراضٍ فعلية للدقة.'}`);
+  return true;
+}
+
+/* ---------- ربط الأحداث ---------- */
+function bind() {
+  window.onEdgeToggled = () => { detectFronts(); computeSvc(); renderGeo(); renderSvc(); renderSubj(); recalc(); };
+  // رفع القطعة
+  const drop = $('landDrop'), inp = $('landFile');
+  drop.addEventListener('click', () => inp.click());
+  inp.addEventListener('change', () => { if (inp.files[0]) handleLandFile(inp.files[0]); inp.value = ''; });
+  ['dragover', 'dragenter'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+  drop.addEventListener('drop', e => { if (e.dataTransfer.files[0]) handleLandFile(e.dataTransfer.files[0]); });
+  $('featSel').addEventListener('change', e => chooseFeat(+e.target.value));
+  $('btnDemo').onclick = loadDemo;
+  $('btnPaste').onclick = () => $('pasteBox').classList.toggle('hide');
+  $('btnPasteOk').onclick = () => {
+    try {
+      const pts = $('pasteTxt').value.split(/\n/).map(l => l.trim()).filter(Boolean).map(l => l.split(/[,\s;]+/).map(Number)).filter(a => a.length >= 2 && isFinite(a[0]) && isFinite(a[1])).map(a => Math.abs(a[0]) > 90 ? [a[1], a[0]] : [a[0], a[1]]);
+      setLand(pts, ''); refreshAll(); msg('landMsg', 'ok', `تم اعتماد المضلع: ${fmt(S.geo.area, 2)} م²`); autoAfterLoad();
+    } catch (e) { msg('landMsg', 'err', esc(e.message)); }
+  };
+  $('btnPtMake').onclick = () => {
+    const A = num($('ptArea').value) || 600, p = S.pointOnly; if (!p) return; const h = Math.sqrt(A) / 2, c = p.coords[0], o = { lat: c[0], lon: c[1] };
+    setLand([[-h, -h], [h, -h], [h, h], [-h, h]].map(q => unprojXY(q[0], q[1], o)), p.name); refreshAll();
+    $('pointBox').classList.add('hide'); msg('landMsg', 'warn', `تم توليد قطعة مربعة افتراضية ${fmt(A)} م² حول النقطة — الواجهات والأبعاد تقريبية؛ ارفع حدود الأرض الفعلية لنتائج دقيقة.`); autoAfterLoad();
+  };
+  $('btnGeo').onclick = async () => { if (!S.land) return; $('btnGeo').disabled = true; try { const r = await reverseGeo(true); msg('landMsg', 'ok', `من الإنترنت: ${esc(r.city || '—')} / ${esc(r.dist || '—')}${r.road ? ' / ' + esc(r.road) : ''} — راجعها وعدّلها إن لزم.`); } catch (e) { msg('landMsg', 'err', 'تعذّر جلب العنوان: ' + esc(e.message)); } $('btnGeo').disabled = false; };
+  // خصائص
+  $('aDate').value = todayStr();
+  $('aDate').addEventListener('change', recalc); $('benchP').addEventListener('input', recalc);
+  ['aCity', 'aDistrict', 'aPlan', 'aName', 'aUse', 'aClient'].forEach(k => $(k).addEventListener('input', () => { }));
+  // الهندسة
+  $('btnRecalcGeo').onclick = () => { const m = $('pMerge').value; if (bind.lastMerge !== m) { S.edgeOv = {}; bind.lastMerge = m; } refreshAll(); };
+  bind.lastMerge = $('pMerge').value;
+  $('edgeTbl').addEventListener('change', e => {
+    const t = e.target, i = t.dataset.e; if (i == null) return; const m = S.edgeOv[i] = S.edgeOv[i] || {};
+    if (t.dataset.k === 'front') { if (t.value === 'auto') delete m.front; else m.front = t.value === 'yes'; }
+    else if (t.dataset.k === 'street') { m.street = t.value.trim() || undefined; }
+    else if (t.dataset.k === 'width') { const w = num(t.value); if (w == null) delete m.width; else m.width = w; }
+    detectFronts(); computeSvc(); renderGeo(); renderSvc(); renderSubj(); recalc();
+  });
+  ['lyTiles', 'lyStreets', 'lyPois', 'lyLines', 'lyEdges'].forEach(k => $(k).addEventListener('change', renderMap));
+  $('mapFit').onclick = () => { fitView(); renderMap(); };
+  $('mapPlus').onclick = () => zoomAt([500, 280], 0.5); $('mapMinus').onclick = () => zoomAt([500, 280], -0.5);
+  // الخدمات
+  $('srcSel').addEventListener('change', toggleSrc);
+  $('btnFetch').onclick = loadServices;
+  $('btnStApply').onclick = () => {
+    if (!S.land) { msg('svcMsg', 'warn', 'ارفع القطعة أولاً.'); return; }
+    try { const n = ingestPastedStreets($('stPaste').value); S.srcNote = (S.srcNote ? S.srcNote + ' + ' : '') + 'شوارع ملصقة'; computeGeo(); computeSvc(); renderGeo(); renderSvc(); renderSubj(); recalc(); msg('svcMsg', n ? 'ok' : 'warn', n ? `تمت إضافة <b>${n}</b> شارعاً. اكتُشفت <b>${S.geo.nF}</b> واجهة.` : 'لم أجد شوارع صالحة في النص.'); }
+    catch (e) { msg('svcMsg', 'err', 'تعذّر قراءة النص: ' + esc(e.message)); }
+  };
+  $('btnCancel').onclick = cancelFetch;
+  $('btnTest').onclick = async () => { $('btnTest').disabled = true; msg('svcMsg', 'info', 'جارٍ فحص الاتصال بالخوادم…'); const r = await testConnections(); msg('svcMsg', 'info', '<b>نتيجة فحص الاتصال:</b><ul style="margin:6px 0">' + r + '</ul>إذا ظهرت كلها ✘ فالمشكلة في اتصالك/جدار الحماية أو أن الملف يُفتح داخل نافذة تمنع الإنترنت — افتحه في Chrome مباشرة، أو استخدم رفع KMZ للخدمات.'); $('btnTest').disabled = false; };
+  const sd = $('svcDrop'); sd.addEventListener('click', () => $('svcFile').click());
+  $('svcFile').addEventListener('change', () => { if ($('svcFile').files[0]) handleSvcFile($('svcFile').files[0]); $('svcFile').value = ''; });
+  ['dragover', 'dragenter'].forEach(ev => sd.addEventListener(ev, e => { e.preventDefault(); sd.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach(ev => sd.addEventListener(ev, e => { e.preventDefault(); sd.classList.remove('over'); }));
+  sd.addEventListener('drop', e => { if (e.dataTransfer.files[0]) handleSvcFile(e.dataTransfer.files[0]); });
+  $('detour').addEventListener('change', () => { computeSvc(); renderSvc(); });
+  $('svcTbl').addEventListener('change', e => {
+    const t = e.target, c = t.dataset.c; if (!c) return; const k = t.dataset.k, v = num(t.value);
+    if (k === 'dist') { if (v == null) delete S.distOv[c]; else S.distOv[c] = v; }
+    else if (v != null) S.catCfg[c][k] = v;
+    computeSvc(); renderSvc(); renderSubj(); recalc(); renderMap();
+  });
+  const k0 = tryLS('sk_gkey'); if (k0) { $('gKey').value = k0; $('gRemember').checked = true; }
+  // العقار محل التقييم
+  $('subjGrid').addEventListener('change', e => {
+    const t = e.target; if (t.id === 'btnSubjReset') return; const k = t.dataset.s; if (!k) return;
+    const v = (k === 'shape') ? t.value : num(t.value);
+    if (v == null || v === '') delete S.subjOv[k]; else S.subjOv[k] = k === 'corner' ? +v : v;
+    renderSubj(); recalc();
+  });
+  $('subjGrid').addEventListener('click', e => { if (e.target.id === 'btnSubjReset') { S.subjOv = {}; renderSubj(); recalc(); } });
+  // المقارنات
+  $('compTbl').addEventListener('input', e => {
+    const t = e.target, i = t.dataset.i; if (i == null) return; const c = S.comps[i], k = t.dataset.k;
+    if (['price', 'area', 'fronts', 'sw', 'svc', 'w'].includes(k)) { c[k] = num(t.value); if (k === 'price' || k === 'area') c.demo = false; }
+    else if (k === 'excl') c.excl = t.checked; else if (k === 'loc') c.loc = +t.value; else if (k === 'corner') c.corner = +t.value; else c[k] = t.value;
+    if (k === 'w' && !(c.w > 0)) c.w = 1;
+    const p = $('ppm_' + i); if (p) p.textContent = c.price && c.area ? fmt(c.price / c.area, 0) : '—';
+    recalc();
+  });
+  $('compTbl').addEventListener('change', e => { if (e.target.tagName === 'SELECT' || e.target.type === 'checkbox') recalc(); });
+  $('compTbl').addEventListener('click', e => { const d = e.target.dataset.del; if (d != null) { S.comps.splice(+d, 1); renderComps(); recalc(); } });
+  $('adjTbl').addEventListener('change', e => {
+    const t = e.target, i = t.dataset.i, a = t.dataset.a; if (i == null || !a) return; const c = S.comps[i], v = num(t.value);
+    if (v == null) delete c.ov[a]; else c.ov[a] = v; recalc();
+  });
+  const upLinks = () => { const q = `سعر متر الأرض في حي ${$('aDistrict').value} ${$('aCity').value} 2026`.replace(/\s+/g, ' '); $('lnkSearch').href = 'https://www.google.com/search?q=' + encodeURIComponent(q); $('lnkSearch').style.opacity = $('aDistrict').value.trim() ? 1 : .45; };
+  ['aDistrict', 'aCity'].forEach(k => $(k).addEventListener('input', () => { upLinks(); updateDistWarn(); })); updateDistWarn(); upLinks(); bind.upLinks = upLinks;
+  $('btnDistPrice').onclick = () => applyDistrictPrice(true);
+  $('aDistrict').addEventListener('change', () => { updateDistWarn(); applyDistrictPrice(false); });
+  $('benchP').addEventListener('input', () => { S.benchAuto = false; });
+  $('btnRefComp').onclick = () => {
+    const bp = num($('benchP').value), A = num($('refArea').value) || 600;
+    if (!bp || bp <= 0) { msg('refMsg', 'warn', 'أدخلي سعر المتر المرجعي للحي أولاً.'); $('benchP').focus(); return; }
+    msg('refMsg', 'ok', 'تمت إضافة سعر الحي كمقارن أول في الجدول أدناه.');
+    S.comps = S.comps.filter(c => !c.ref);
+    S.comps.unshift(newComp({ ref: true, name: 'سعر الحي المرجعي (قطعة نمطية)' + ($('benchSrc').value ? ' — ' + $('benchSrc').value : ''), price: Math.round(bp * A), area: A, fronts: 1, sw: num($('refSw').value) || 15, corner: 0, shape: 'reg', svc: 50, loc: 0 }));
+    renderComps(); recalc();
+  };
+  $('btnAiCopy').onclick = async () => {
+    const c = $('aCity').value.trim(), d = $('aDistrict').value.trim(), A = S.geo ? Math.round(S.geo.area) : '', use = $('aUse').value;
+    if (!d) { msg('aiMsg', 'warn', 'اختاري الحي أولاً من القسم ١.'); $('aDistrict').focus(); return; }
+    const t = `ابحث في الإنترنت الآن عن سعر متر الأرض (${use}) الحالي في حي ${d} بمدينة ${c || 'الرياض'}${A ? '، ومساحة أرضي حوالي ' + A + ' م²' : ''}. استخدم مصادر موثوقة (المؤشر العقاري لوزارة العدل، عقار، بيوت، مواقع التقييم) ولا تخمّن. أعد لي JSON فقط بالصيغة التالية، مع ذكر المصادر والتاريخ، ولا تضع أي أرقام لا تجدها في مصدر:\n{"district":"","city":"","as_of":"YYYY-MM","ref_price_per_m2":0,"range_per_m2":[0,0],"sources":["رابط أو اسم المصدر"],"comparables":[{"name":"وصف الإعلان أو الصفقة","price_total":0,"area":0,"date":"YYYY-MM","type":"sale أو offer","fronts":1,"street_width":15,"corner":0}],"notes":""}`;
+    $('aiPrompt').value = t; try { await navigator.clipboard.writeText(t); msg('aiMsg', 'ok', 'تم النسخ — الصقيه في المحادثة مع Claude.'); } catch (e) { $('aiPrompt').select(); msg('aiMsg', 'info', 'انسخي النص من الصندوق يدوياً (Ctrl+C) وأرسليه لـ Claude.'); }
+  };
+  $('btnAiApply').onclick = () => {
+    try {
+      let t = $('aiJson').value.trim(); const m = t.match(/\{[\s\S]*\}/); if (!m) throw new Error('لم أجد JSON في النص'); const j = JSON.parse(m[0]);
+      const bp = num(j.ref_price_per_m2); if (!bp || bp <= 0) throw new Error('الحقل ref_price_per_m2 مفقود أو غير صالح');
+      $('benchP').value = Math.round(bp);
+      $('benchSrc').value = ((j.sources && j.sources.length ? String(j.sources[0]) : 'الذكاء الاصطناعي') + (j.as_of ? ' — ' + j.as_of : '')).slice(0, 120);
+      if (j.district && !$('aDistrict').value) $('aDistrict').value = j.district; if (j.city && !$('aCity').value) $('aCity').value = j.city;
+      S.comps = S.comps.filter(c => !c.demo && !c.ai);
+      let n = 0;
+      (j.comparables || []).forEach(x => { const p = num(x.price_total), a = num(x.area); if (p > 0 && a > 0) { S.comps.push(newComp({ ai: true, name: (x.name || 'مقارن') + ' (من AI — تحقق منه)', price: p, area: a, date: /^\d{4}-\d{2}/.test(x.date || '') ? x.date.slice(0, 7) : nowYM(), type: /offer|عرض/.test(x.type || '') ? 'offer' : 'sale', fronts: num(x.fronts) || 1, sw: num(x.street_width) || 15, corner: +!!num(x.corner), shape: 'reg', svc: null, loc: 0 })); n++; } });
+      renderComps(); recalc();
+      msg('aiMsg', 'ok', `تم: سعر الحي ${fmt(bp)} ر.س/م²${j.range_per_m2 ? ' (نطاق ' + fmt(j.range_per_m2[0]) + '–' + fmt(j.range_per_m2[1]) + ')' : ''} + ${n} مقارن. اضغطي «اعتماد سعر الحي كمقارن أساسي» لإضافته إن رغبتِ، وراجعي المقارنات المنقولة.`);
+    } catch (e) { msg('aiMsg', 'err', 'تعذّر التطبيق: ' + esc(e.message)); }
+  };
+  $('btnAddComp').onclick = () => { S.comps.push(newComp()); renderComps(); recalc(); };
+  $('btnSampleComps').onclick = () => { if (S.comps.some(c => c.ref)) { const r = S.comps.filter(c => c.ref); sampleComps(); S.comps.unshift(...r); renderComps(); recalc(); } else sampleComps(); };
+  $('btnResetAdj').onclick = () => { S.comps.forEach(c => c.ov = {}); recalc(); };
+  $('btnCsvTpl').onclick = () => download('comparables_template.csv', '﻿' + CSV_HEAD.join(',') + '\n"مقارن 1 — حي ... شارع ...",1450000,650,2026-07,sale,1,20,0,reg,60,0\n"مقارن 2 — ناصية",1980000,750,2026-05,sale,2,25,1,reg,70,0\n', 'text/csv');
+  $('btnCsvUp').onclick = () => $('csvFile').click();
+  $('csvFile').addEventListener('change', async () => { const f = $('csvFile').files[0]; if (!f) return; const cs = parseCsvComps(await f.text()); S.comps.push(...cs); renderComps(); recalc(); $('csvFile').value = ''; });
+  $('coefGrid').addEventListener('change', e => { const k = e.target.dataset.coef; if (!k) return; const v = num(e.target.value); if (v != null) S.coef[k] = v; recalc(); });
+  // نتائج
+  $('btnPrint').onclick = () => window.print();
+  $('btnJson').onclick = () => download('valuation_result.json', JSON.stringify(resultJson(), null, 2), 'application/json');
+  $('btnCsv').onclick = () => download('comparables_result.csv', csvOut(), 'text/csv');
+  $('btnSaveProj').onclick = () => download('valuation_project.json', JSON.stringify(projectJson()), 'application/json');
+  $('btnLoadProj').onclick = () => $('projFile').click();
+  $('projFile').addEventListener('change', async () => { const f = $('projFile').files[0]; if (!f) return; try { loadProject(JSON.parse(await f.text())); msg('landMsg', 'ok', 'تم فتح المشروع.'); } catch (e) { msg('landMsg', 'err', 'ملف مشروع غير صالح.'); } $('projFile').value = ''; });
+  // تمييز التبويب الحالي
+  const links = [...document.querySelectorAll('nav.tabs a')], secs = links.map(a => $(a.getAttribute('href').slice(1)));
+  window.addEventListener('scroll', () => { let cur = 0; secs.forEach((s, i) => { if (s.getBoundingClientRect().top < 120) cur = i; }); links.forEach((a, i) => a.classList.toggle('on', i === cur)); }, { passive: true });
+}
+
+renderCoef(); renderFx(); renderComps(); bind(); toggleSrc(); recalc();
+
+/* ===================== قطع صكوكي ===================== */
+const SK = /*__SUKOOKI_CONFIG__*/null;
+async function skGet(url) { const r = await fetch(url, { headers: { Accept: 'application/json' }, credentials: 'same-origin' }); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }
+async function skList(q) {
+  const list = await skGet(SK.list + '?q=' + encodeURIComponent(q || ''));
+  const sel = $('skParcel'), cur = sel.value;
+  sel.innerHTML = '<option value="">— اختر قطعة (' + list.length + ') —</option>' + list.map(p => `<option value="${p.id}">${esc(p.label)}</option>`).join('');
+  if (cur && list.some(p => String(p.id) === cur)) sel.value = cur;
+}
+async function skPick(id) {
+  if (!id) return;
+  try {
+    msg('landMsg', 'info', 'جارٍ تحميل القطعة…');
+    const d = await skGet(SK.parcel.replace('__ID__', id));
+    if (!d.ring || d.ring.length < 3) { msg('landMsg', 'err', 'هذه القطعة ليس لها حدود مرسومة في صكوكي، فلا يمكن تقييمها هنا.'); return; }
+    setLand(d.ring, d.name); S.srcNote = ''; S.skPrice = d.price; S.benchAuto = true; $('benchP').value = '';
+    $('aCity').value = d.city || ''; $('aDistrict').value = d.district || ''; $('aPlan').value = d.plan || ''; $('aName').value = d.name || '';
+    if (d.use) $('aUse').value = d.use;
+    refreshAll(); bind.upLinks && bind.upLinks(); updateDistWarn();
+    msg('landMsg', 'ok', `تم تحميل القطعة «${esc(d.name)}»: المساحة <b>${fmt(S.geo.area, 2)} م²</b>${d.deed_area ? ' (مساحة الصك ' + fmt(d.deed_area, 2) + ' م²)' : ''} — المحيط ${fmt(S.geo.perim, 1)} م — عدد الرؤوس ${S.geo.nV}.`);
+    if (!d.price) msg('refMsg', 'warn', 'لا توجد صفقات كافية مسجلة في وزارة العدل لحي هذه القطعة ولا لمحافظتها. أدخلي سعر الحي يدوياً أو أضيفي مقارنات.');
+    autoAfterLoad();
+  } catch (e) { msg('landMsg', 'err', 'تعذّر تحميل القطعة: ' + esc(e.message)); }
+}
+if (SK) {
+  let t; $('skSearch').addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => skList($('skSearch').value).catch(() => { }), 300); });
+  $('skParcel').addEventListener('change', e => skPick(e.target.value));
+  skList('').then(() => { if (SK.selected) { $('skParcel').value = String(SK.selected); skPick(SK.selected); } }).catch(e => msg('landMsg', 'err', 'تعذّر جلب قائمة القطع: ' + esc(e.message)));
+}
+
+</script></body></html>

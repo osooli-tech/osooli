@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Portal;
 
 use App\Http\Controllers\Controller;
+use App\Models\PortalSetting;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\Request;
 
 /** The informational service catalogue, shown inside the portal's own layout. */
 class ServiceController extends Controller
@@ -32,13 +34,14 @@ class ServiceController extends Controller
         return view('services.municipal', ['layout' => self::LAYOUT]);
     }
 
-    public function valuation(): View
+    /** The owner's valuation calculator, on the owner's own parcels, where values may be shown. */
+    public function valuation(Request $request): View
     {
-        return view('services.coming-soon', [
+        abort_unless(PortalSetting::allows(PortalSetting::SHOW_VALUE), 404);
+
+        return view('services.valuation', [
             'layout' => self::LAYOUT,
-            'icon' => 'assessment',
-            'title' => __('services.valuation_title'),
-            'description' => __('services.valuation_description'),
+            'frame' => route('portal.services.valuation.calculator', ['parcel' => $request->integer('parcel') ?: null]),
         ]);
     }
 

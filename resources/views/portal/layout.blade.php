@@ -103,7 +103,7 @@
                         ['nav.services_survey_request', 'straighten', 'survey-request', false],
                         ['nav.services_engineering_design', 'architecture', 'engineering-design', false],
                         ['nav.services_solar_energy', 'solar_power', 'solar-energy', false],
-                        ['nav.services_valuation', 'assessment', 'valuation', true],
+                        ['nav.services_valuation', 'assessment', 'valuation', false],
                         ['nav.services_investment', 'trending_up', 'investment', true],
                         ['nav.services_municipal', 'apartment', 'municipal', false],
                     ] as [$label, $icon, $slug, $soon])

@@ -15,6 +15,7 @@ use App\Http\Controllers\Portal\ParcelController;
 use App\Http\Controllers\Portal\ParcelPhotoController;
 use App\Http\Controllers\Portal\ProfileController;
 use App\Http\Controllers\Portal\ServiceController;
+use App\Http\Controllers\Portal\ValuationCalculatorController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -53,7 +54,6 @@ Route::prefix('portal')->name('portal.')->middleware('set.locale')->group(functi
         Route::get('/parcels/{parcel}', [ParcelController::class, 'show'])->name('parcels.show');
         Route::get('/parcels/{parcel}/twin', [ParcelController::class, 'twin'])->name('parcels.twin');
         Route::get('/parcels/{parcel}/imagery', [ParcelController::class, 'imagery'])->name('parcels.imagery');
-        Route::get('/parcels/{parcel}/valuation', [ParcelController::class, 'valuation'])->name('parcels.valuation');
         Route::get('/parcels/{parcel}/imagery/timeline', [ParcelController::class, 'imageryTimeline'])
             ->middleware('throttle:20,1')->name('parcels.imagery.timeline');
         Route::get('/parcels/{parcel}/print', [ParcelController::class, 'print'])->name('parcels.print');
@@ -67,6 +67,10 @@ Route::prefix('portal')->name('portal.')->middleware('set.locale')->group(functi
             Route::get('/engineering-design', [ServiceController::class, 'engineeringDesign'])->name('engineering-design');
             Route::get('/solar-energy', [ServiceController::class, 'solarEnergy'])->name('solar-energy');
             Route::get('/valuation', [ServiceController::class, 'valuation'])->name('valuation');
+            Route::get('/valuation/calculator', [ValuationCalculatorController::class, 'calculator'])->name('valuation.calculator');
+            Route::get('/valuation/parcels', [ValuationCalculatorController::class, 'parcels'])->name('valuation.parcels');
+            Route::get('/valuation/parcels/{parcel}', [ValuationCalculatorController::class, 'parcel'])->middleware('throttle:30,1')->name('valuation.parcel');
+            Route::post('/valuation/overpass', [ValuationCalculatorController::class, 'overpass'])->middleware('throttle:60,1')->name('valuation.overpass');
             Route::get('/investment', [ServiceController::class, 'investment'])->name('investment');
             Route::get('/municipal', [ServiceController::class, 'municipal'])->name('municipal');
         });
