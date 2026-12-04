@@ -1,8 +1,9 @@
 <!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>حاسبة التقييم العقاري بالمقارنة السوقية — صكوكي المكانية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;600;700&display=swap">
 <style>:root{--navy:#0b1f44;--navy2:#13306a;--gold:#c79a43;--green:#0f9d6b;--red:#c0392b;--amber:#d98a00;--bg:#f3f5f9;--card:#fff;--line:#dfe4ee;--ink:#1b2437;--mut:#667089;--soft:#eef2fa}
-@media (prefers-color-scheme:dark){:root{--bg:#0c1220;--card:#121a2d;--line:#26314c;--ink:#e6ebf6;--mut:#9aa6c2;--soft:#18233d}}
+html.dark{--bg:#0c1220;--card:#121a2d;--line:#26314c;--ink:#e6ebf6;--mut:#9aa6c2;--soft:#18233d}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:'Segoe UI','Noto Sans Arabic','Tahoma','DejaVu Sans',system-ui,sans-serif;font-size:15px;line-height:1.65}
@@ -15,13 +16,13 @@ nav.tabs{position:sticky;top:0;z-index:50;background:var(--card);border-bottom:1
 nav.tabs .wrap{max-width:1280px;margin:auto;display:flex;gap:2px;overflow-x:auto;padding:0 10px;align-items:center}
 nav.tabs a{padding:11px 14px;color:var(--mut);text-decoration:none;white-space:nowrap;font-weight:600;border-bottom:3px solid transparent;font-size:14px}
 nav.tabs a:hover,nav.tabs a.on{color:var(--navy2);border-bottom-color:var(--gold)}
-@media (prefers-color-scheme:dark){nav.tabs a:hover,nav.tabs a.on{color:#f1d79b}}
+html.dark nav.tabs a:hover,html.dark nav.tabs a.on{color:#f1d79b}
 nav.tabs .sum{margin-inline-start:auto;display:flex;gap:14px;font-size:13px;color:var(--mut);padding-inline:8px;white-space:nowrap}
 nav.tabs .sum b{color:var(--ink)}
 main{max-width:1280px;margin:20px auto;padding:0 14px 60px}
 section.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:18px}
 section.card>h2{margin:0 0 4px;font-size:19px;color:var(--navy2);display:flex;align-items:center;gap:10px}
-@media (prefers-color-scheme:dark){section.card>h2{color:#9cc0ff}}
+html.dark section.card>h2{color:#9cc0ff}
 section.card>h2 .n{background:var(--gold);color:#fff;width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:14px;flex:none}
 .sub{color:var(--mut);margin:0 0 14px;font-size:13.5px}
 .grid{display:grid;gap:12px}
@@ -37,7 +38,7 @@ button,.btn{background:var(--navy2);color:#fff;border:0;border-radius:9px;paddin
 button:hover{filter:brightness(1.12)}
 button.gold{background:var(--gold);color:#1b1405}
 button.ghost{background:transparent;color:var(--navy2);border:1px solid var(--line)}
-@media (prefers-color-scheme:dark){button.ghost{color:#9cc0ff}}
+html.dark button.ghost{color:#9cc0ff}
 button.sm{padding:4px 9px;font-size:12.5px;border-radius:7px}
 button.danger{background:var(--red)}
 button:disabled{opacity:.45;cursor:not-allowed}
@@ -45,7 +46,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .drop{border:2px dashed var(--gold);background:var(--soft);border-radius:12px;padding:20px;text-align:center;cursor:pointer;transition:.15s}
 .drop.over{background:rgba(199,154,67,.2)}
 .drop b{color:var(--navy2);font-size:16px}
-@media (prefers-color-scheme:dark){.drop b{color:#f1d79b}}
+html.dark .drop b{color:#f1d79b}
 .msg{padding:9px 13px;border-radius:9px;font-size:13.5px;margin:10px 0}
 .msg.ok{background:rgba(15,157,107,.12);border:1px solid var(--green)}
 .msg.warn{background:rgba(217,138,0,.12);border:1px solid var(--amber)}
@@ -55,7 +56,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .kpi{background:var(--soft);border:1px solid var(--line);border-radius:11px;padding:10px 12px}
 .kpi .k{font-size:12px;color:var(--mut);font-weight:600}
 .kpi .v{font-size:20px;font-weight:800;color:var(--navy2);direction:ltr;text-align:right;unicode-bidi:plaintext}
-@media (prefers-color-scheme:dark){.kpi .v{color:#9cc0ff}}
+html.dark .kpi .v{color:#9cc0ff}
 .kpi .v small{font-size:12px;font-weight:600;color:var(--mut)}
 .kpi.big{background:linear-gradient(120deg,var(--navy),var(--navy2));border:0}
 .kpi.big .k{color:#cfe0f5}.kpi.big .v{color:#fff;font-size:26px}
@@ -64,7 +65,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 table{border-collapse:collapse;width:100%;font-size:13.5px}
 th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:right;vertical-align:middle}
 th{background:var(--soft);font-weight:700;color:var(--navy2);white-space:nowrap;position:sticky;top:0}
-@media (prefers-color-scheme:dark){th{color:#9cc0ff}}
+html.dark th{color:#9cc0ff}
 tr:last-child td{border-bottom:0}
 td input,td select{padding:4px 6px;border-radius:6px;font-size:13px}
 td input.num{width:78px;direction:ltr;text-align:center}
@@ -88,10 +89,10 @@ td.ltr,.ltr{direction:ltr;unicode-bidi:plaintext;text-align:right}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:4px;vertical-align:middle}
 details{margin:10px 0}
 summary{cursor:pointer;font-weight:700;color:var(--navy2)}
-@media (prefers-color-scheme:dark){summary{color:#9cc0ff}}
+html.dark summary{color:#9cc0ff}
 pre.fx{direction:ltr;text-align:left;background:var(--soft);border:1px solid var(--line);border-radius:9px;padding:10px 12px;font-size:12.5px;overflow-x:auto;margin:6px 0;font-family:ui-monospace,Consolas,monospace;white-space:pre-wrap}
 .fxh{font-weight:800;margin:14px 0 2px;color:var(--navy2)}
-@media (prefers-color-scheme:dark){.fxh{color:#9cc0ff}}
+html.dark .fxh{color:#9cc0ff}
 .disc{background:rgba(217,138,0,.1);border:1px solid var(--amber);border-radius:10px;padding:10px 14px;font-size:13px;margin-top:14px}
 .small{font-size:12.5px;color:var(--mut)}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
@@ -108,6 +109,39 @@ footer{text-align:center;color:var(--mut);font-size:12.5px;padding:20px}
  :root{--card:#fff;--ink:#000;--line:#ccc;--soft:#f3f3f3;--bg:#fff}
  input,select{border:0!important;background:transparent!important;appearance:none;padding:0!important}
 }
+/* صكوكي: نسخة مبسطة — الحساب كله يعمل في الخلفية، ويظهر الناتج فقط */
+#s4,#s6,nav.tabs a[href="#s4"],nav.tabs a[href="#s6"]{display:none!important}
+#s1 .row,#pasteBox,#featPick,#pointBox,.sk-hide{display:none!important}
+#s2 .maptools,#s2 h3,#s2 .grid.g4,#s2 .tblwrap{display:none!important}
+#s3>:not(h2):not(.sub):not(#skSvc){display:none!important}
+#demoWarn,#benchWarn,#resOut h3,#resOut .tblwrap,#resOut .mapbox,#btnJson,#btnCsv{display:none!important}
+.sk-svc{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.sk-svc>div{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--soft);border-radius:10px;padding:10px 12px}
+.sk-svc b{font-size:14px}.sk-svc span{color:var(--mut);font-size:13px}.sk-svc .d{color:var(--ink);font-weight:700;white-space:nowrap}
+/* صكوكي: ألوان المنصة وخطها وأشكالها */
+:root{--navy:#002444;--navy2:#1b3a5c;--gold:#c9a84c;--green:#006c4e;--red:#ba1a1a;--amber:#755b00;--bg:#f8f9ff;--card:#fff;--line:#c3c6cf;--ink:#0b1c30;--mut:#43474e;--soft:#eff4ff}
+html.dark{--bg:#0f1521;--card:#1a1f2e;--line:rgba(255,255,255,.1);--ink:#e8edf7;--mut:#a9b4c9;--soft:#252b3b;color-scheme:dark}
+body{font-family:'IBM Plex Sans Arabic','IBM Plex Sans',Tahoma,sans-serif;background:var(--bg)}
+.ltr,.n,.kpi .v{font-family:'IBM Plex Sans','IBM Plex Sans Arabic',sans-serif}
+header.top{background:var(--navy);border-radius:16px;margin:0 14px;padding:18px 20px}
+header.top h1{font-size:20px;font-weight:700}
+header.top h1 small{color:#abc9f2}
+.badge{border-color:var(--gold);color:#e6c364;background:rgba(201,168,76,.15)}
+nav.tabs{background:var(--card);border:1px solid var(--line);border-radius:16px;margin:12px 14px 0;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+nav.tabs a:hover,nav.tabs a.on{color:var(--navy);border-bottom-color:var(--gold)}
+html.dark nav.tabs a:hover,html.dark nav.tabs a.on{color:#e6c364}
+main{margin-top:14px}
+section.card{border-radius:16px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+section.card>h2{color:var(--navy);font-weight:700}
+html.dark section.card>h2{color:#e8edf7}
+section.card>h2 .n{background:var(--gold);color:#0b1c30}
+button,.btn{background:var(--navy);border-radius:12px}
+button.gold{background:var(--gold);color:#0b1c30}
+button.ghost{color:var(--navy)}
+html.dark button.ghost,html.dark .kpi .v,html.dark th{color:#e8edf7}
+input,select,textarea{border-radius:12px!important}
+.msg{border-radius:12px}
+.msg.ok{border-color:#006c4e}
 </style></head><body>
 <header class="top"><div class="wrap">
  <h1>حاسبة التقييم العقاري بالمقارنة السوقية<small>صكوكي المكانية — اختر قطعة من أراضيك وتُحسب الهندسة والواجهات والخدمات القريبة والقيمة</small></h1>
@@ -123,7 +157,7 @@ footer{text-align:center;color:var(--mut);font-size:12.5px;padding:20px}
 <!-- ============ 1 ============ -->
 <section class="card" id="s1">
  <h2><span class="n">1</span>موقع القطعة</h2>
- <p class="sub">اختر قطعة من أراضيك المسجلة في صكوكي، فتُحمَّل حدودها وبياناتها ويُجلب سعر حيّها من صفقات وزارة العدل تلقائياً.</p>
+ <p class="sub">اختر قطعة من أراضيك، وتظهر بياناتها والخدمات القريبة منها وقيمتها التقديرية.</p>
  <div class="grid g2">
   <label class="f">ابحث عن القطعة (رقم القطعة أو المخطط أو الحي)<input type="text" id="skSearch" autocomplete="off" placeholder="مثال: 1066 أو العمارية"></label>
   <label class="f">القطعة<select id="skParcel"><option value="">— اختر قطعة —</option></select></label>
@@ -1655,6 +1689,17 @@ function bind() {
 
 renderCoef(); renderFx(); renderComps(); bind(); toggleSrc(); recalc();
 
+
+/* الوضع الليلي يتبع المنصة */
+(function () {
+  try {
+    const host = window.parent && window.parent.document.documentElement;
+    if (!host) return;
+    const apply = () => document.documentElement.classList.toggle('dark', host.classList.contains('dark'));
+    apply();
+    new MutationObserver(apply).observe(host, { attributes: true, attributeFilter: ['class'] });
+  } catch (e) { /* opened on its own: stays light */ }
+})();
 /* ===================== قطع صكوكي ===================== */
 const SK = /*__SUKOOKI_CONFIG__*/null;
 async function skGet(url) { const r = await fetch(url, { headers: { Accept: 'application/json' }, credentials: 'same-origin' }); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }
@@ -1674,12 +1719,46 @@ async function skPick(id) {
     $('aCity').value = d.city || ''; $('aDistrict').value = d.district || ''; $('aPlan').value = d.plan || ''; $('aName').value = d.name || '';
     if (d.use) $('aUse').value = d.use;
     refreshAll(); bind.upLinks && bind.upLinks(); updateDistWarn();
-    msg('landMsg', 'ok', `تم تحميل القطعة «${esc(d.name)}»: المساحة <b>${fmt(S.geo.area, 2)} م²</b>${d.deed_area ? ' (مساحة الصك ' + fmt(d.deed_area, 2) + ' م²)' : ''} — المحيط ${fmt(S.geo.perim, 1)} م — عدد الرؤوس ${S.geo.nV}.`);
-    if (!d.price) msg('refMsg', 'warn', 'لا توجد صفقات كافية مسجلة في وزارة العدل لحي هذه القطعة ولا لمحافظتها. أدخلي سعر الحي يدوياً أو أضيفي مقارنات.');
+    msg('landMsg', '', '');
     autoAfterLoad();
   } catch (e) { msg('landMsg', 'err', 'تعذّر تحميل القطعة: ' + esc(e.message)); }
 }
+// ----- النسخة المبسطة -----
+const SK_SVC = ['hospital', 'clinic', 'pharmacy', 'school', 'mosque', 'market', 'mainroad'];
+const skDist = m => m >= 1000 ? fmt(m / 1000, 1) + ' كم' : fmt(m, 0) + ' م';
+function skRenderSvc() {
+  const el = $('skSvc'); if (!el) return;
+  if (!S.land) { el.innerHTML = ''; return; }
+  if (S.skSvcBusy || !S.svc) { el.innerHTML = '<div class="msg info">لحظات…</div>'; return; }
+  el.innerHTML = '<div class="sk-svc">' + SK_SVC.map(id => {
+    const c = CAT[id], r = S.svc[id];
+    const name = r && r.best && r.best.name ? esc(r.best.name) : '';
+    return `<div><span><b>${esc(c.ar)}</b>${name ? '<br>' + name : ''}</span><span class="d">${r && r.found ? skDist(r.d) : 'لا يوجد خلال 3 كم'}</span></div>`;
+  }).join('') + '</div>';
+}
+function skRenderResult() {
+  if (!S.calc || !S.calc.res) { if (S.land && !S.skPrice) $('resEmpty').textContent = 'لا تتوفر أسعار بيع كافية في منطقة هذه القطعة لحساب قيمة تقديرية.'; return; }
+  const res = S.calc.res, p = S.skPrice, bp = num($('benchP').value);
+  const f = bp ? res.pr / bp : 1;
+  const range = p ? `<span style="font-size:14px">من <span class="n">${fmt(Math.round(p.lo * f * res.area / 1000) * 1000)}</span><br>إلى <span class="n">${fmt(Math.round(p.hi * f * res.area / 1000) * 1000)}</span></span>` : '—';
+  $('resKpis').innerHTML = kpi('القيمة التقديرية للأرض', fmt(res.V), 'big', 'ر.س') + kpi('سعر المتر', fmt(res.pr), 'gold', 'ر.س/م²') + kpi('النطاق المتوقع', range, 'rtl', 'ر.س') + kpi('المساحة', fmt(res.area, 1), '', 'م²');
+  const level = !p ? 'منخفضة' : p.basis === 'governorate' ? 'منخفضة' : p.n >= 30 ? 'عالية' : p.n >= 8 ? 'متوسطة' : 'منخفضة';
+  $('resBadge').innerHTML = `<div class="msg ${level === 'عالية' ? 'ok' : level === 'متوسطة' ? 'warn' : 'err'}">درجة الثقة: <b>${level}</b>${p ? ' — مبنية على ' + p.n + ' صفقة بيع مسجلة ' + esc(p.period || '') : ''}.</div>`;
+}
 if (SK) {
+  // Section titles for the four parts shown.
+  const tabs = document.querySelectorAll('nav.tabs a');
+  tabs[1].textContent = '٢ بيانات الأرض'; tabs[2].textContent = '٣ الخدمات القريبة'; tabs[4].textContent = '٤ النتيجة';
+  $('s2').querySelector('h2').lastChild.textContent = 'بيانات الأرض';
+  $('s2').querySelector('.sub').textContent = 'المساحة والأطوال والواجهات والشكل، على خريطة القطعة.';
+  $('s3').querySelector('h2').lastChild.textContent = 'الخدمات القريبة';
+  $('s3').querySelector('.sub').textContent = 'أقرب الخدمات من حد القطعة، بالخط المستقيم.';
+  $('s5').querySelector('h2 .n').textContent = '4'; $('s5').querySelector('h2').lastChild.textContent = 'النتيجة';
+  ['aName', 'aDate', 'aClient', 'btnGeo'].forEach(id => { const l = $(id) && $(id).closest('label'); if (l) l.classList.add('sk-hide'); });
+  $('s3').querySelector('.sub').insertAdjacentHTML('afterend', '<div id="skSvc"></div>');
+  const origSvc = renderSvc; renderSvc = function () { origSvc(); skRenderSvc(); };
+  const origRes = renderResult; renderResult = function () { origRes(); skRenderResult(); };
+  const origLoad = loadServices; loadServices = async function () { S.skSvcBusy = true; skRenderSvc(); try { await origLoad(); } finally { S.skSvcBusy = false; computeSvc(); renderSvc(); } };
   let t; $('skSearch').addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => skList($('skSearch').value).catch(() => { }), 300); });
   $('skParcel').addEventListener('change', e => skPick(e.target.value));
   skList('').then(() => { if (SK.selected) { $('skParcel').value = String(SK.selected); skPick(SK.selected); } }).catch(e => msg('landMsg', 'err', 'تعذّر جلب قائمة القطع: ' + esc(e.message)));
