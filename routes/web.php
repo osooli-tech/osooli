@@ -142,6 +142,9 @@ Route::middleware(['auth', 'user.active', 'set.locale'])->group(function () {
         Route::get('/parcels', [ValuationCalculatorController::class, 'parcels'])->name('parcels');
         Route::get('/parcels/{parcel}', [ValuationCalculatorController::class, 'parcel'])->middleware('throttle:30,1')->name('parcel');
         Route::post('/overpass', [ValuationCalculatorController::class, 'overpass'])->middleware('throttle:60,1')->name('overpass');
+        Route::get('/map', [ValuationCalculatorController::class, 'map'])->name('map');
+        Route::post('/parcels/{parcel}/save', [ValuationCalculatorController::class, 'save'])->middleware('throttle:30,1')->name('save');
+        Route::post('/parcels/{parcel}/adopt', [ValuationCalculatorController::class, 'adopt'])->middleware('throttle:30,1')->name('adopt');
     });
     Route::get('/services/investment', [ServiceController::class, 'investment'])
         ->name('services.investment');

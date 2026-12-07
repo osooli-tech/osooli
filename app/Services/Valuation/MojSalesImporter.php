@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Services\Valuation;
 
 use App\Enums\MarketClass;
-use App\Models\MarketTransaction;
 use App\Support\Market\ArabicKey;
 use Carbon\CarbonImmutable;
 use Carbon\Exceptions\InvalidFormatException;
+use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
 /**
@@ -169,7 +169,7 @@ class MojSalesImporter
 
         // Within one file a deed can appear twice; the last wins, as the upsert would.
         $unique = array_values(array_column($batch, null, 'ref_no'));
-        MarketTransaction::query()->upsert($unique, ['source', 'ref_no'], ['region', 'city', 'district', 'region_key', 'city_key', 'district_key', 'classification', 'deal_date', 'price', 'area', 'price_per_m2']);
+        DB::table('market_transactions')->upsert($unique, ['source', 'ref_no'], ['region', 'city', 'district', 'region_key', 'city_key', 'district_key', 'classification', 'deal_date', 'price', 'area', 'price_per_m2']);
 
         return count($batch);
     }

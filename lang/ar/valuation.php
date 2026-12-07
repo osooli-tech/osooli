@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 return [
+    'smart' => 'التقييم العقاري الذكي',
     'parcel_label' => 'قطعة :no — مخطط :plan — :place',
     'parcel_name' => 'قطعة :no',
     'reference_source' => 'صفقات البيع المسجلة في وزارة العدل (:class)',

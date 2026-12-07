@@ -62,6 +62,12 @@
                    class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-medium bg-white/10 ring-1 ring-white/20 hover:bg-white/20 transition">
                     <span class="material-symbols-outlined text-[18px]">satellite_alt</span>{{ __('parcels.imagery_open') }}
                 </a>
+                @if (\App\Models\PortalSetting::allows(\App\Models\PortalSetting::SHOW_VALUE))
+                    <a href="{{ route('portal.services.valuation', ['parcel' => $parcel->id]) }}"
+                       class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-medium bg-white/10 ring-1 ring-white/20 hover:bg-white/20 transition">
+                        <span class="material-symbols-outlined text-[18px]">assessment</span>{{ __('valuation.smart') }}
+                    </a>
+                @endif
                 <a href="{{ route('portal.parcels.print', $parcel) }}"
                    class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-medium bg-white/10 ring-1 ring-white/20 hover:bg-white/20 transition">
                     <span class="material-symbols-outlined text-[18px]">print</span>{{ __('parcels.print_report') }}

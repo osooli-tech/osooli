@@ -105,8 +105,8 @@ class AuthController extends Controller
 
         $this->context->signIn($account, $owner);
 
-        // An account that opens several owners lands on the view across them.
-        return redirect()->intended(route($this->context->hasMany() ? 'portal.overview' : 'portal.dashboard'));
+        // Everyone lands on the home; the overview across owners stays one click away.
+        return redirect()->intended(route('portal.dashboard'));
     }
 
     public function resendOtp(): RedirectResponse

@@ -64,6 +64,7 @@
                 ['route' => 'portal.parcels.index', 'label' => 'portal.nav_parcels', 'icon' => 'map'],
                 ...(($hasLinkedParcels ?? false) ? [['route' => 'portal.linked.index', 'label' => 'portal.nav_linked', 'icon' => 'family_restroom']] : []),
                 ['route' => 'portal.listings.index', 'label' => 'listings.nav', 'icon' => 'storefront'],
+                ...(\App\Models\PortalSetting::allows(\App\Models\PortalSetting::SHOW_VALUE) ? [['route' => 'portal.services.valuation', 'label' => 'nav.services_valuation', 'icon' => 'assessment']] : []),
                 ...(($portalCan['documents_any'] ?? true) ? [['route' => 'portal.documents.index', 'label' => 'portal.nav_documents', 'icon' => 'folder']] : []),
                 ['route' => 'portal.modification-requests.index', 'label' => 'portal.nav_requests', 'icon' => 'edit_note'],
                 ['route' => 'portal.profile', 'label' => 'portal.nav_profile', 'icon' => 'person'],
@@ -103,7 +104,6 @@
                         ['nav.services_survey_request', 'straighten', 'survey-request', false],
                         ['nav.services_engineering_design', 'architecture', 'engineering-design', false],
                         ['nav.services_solar_energy', 'solar_power', 'solar-energy', false],
-                        ['nav.services_valuation', 'assessment', 'valuation', false],
                         ['nav.services_investment', 'trending_up', 'investment', true],
                         ['nav.services_municipal', 'apartment', 'municipal', false],
                     ] as [$label, $icon, $slug, $soon])

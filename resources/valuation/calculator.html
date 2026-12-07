@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>حاسبة التقييم العقاري بالمقارنة السوقية — صكوكي المكانية</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;600;700&display=swap">
 <style>:root{--navy:#0b1f44;--navy2:#13306a;--gold:#c79a43;--green:#0f9d6b;--red:#c0392b;--amber:#d98a00;--bg:#f3f5f9;--card:#fff;--line:#dfe4ee;--ink:#1b2437;--mut:#667089;--soft:#eef2fa}
 html.dark{--bg:#0c1220;--card:#121a2d;--line:#26314c;--ink:#e6ebf6;--mut:#9aa6c2;--soft:#18233d}
@@ -159,9 +161,11 @@ input,select,textarea{border-radius:12px!important}
  <h2><span class="n">1</span>موقع القطعة</h2>
  <p class="sub">اختر قطعة من أراضيك، وتظهر بياناتها والخدمات القريبة منها وقيمتها التقديرية.</p>
  <div class="grid g2">
-  <label class="f">ابحث عن القطعة (رقم القطعة أو المخطط أو الحي)<input type="text" id="skSearch" autocomplete="off" placeholder="مثال: 1066 أو العمارية"></label>
+  <label class="f">رقم القطعة<input type="text" id="skSearch" autocomplete="off" inputmode="search" placeholder="اكتب رقم القطعة (أو المخطط أو الحي)"></label>
   <label class="f">القطعة<select id="skParcel"><option value="">— اختر قطعة —</option></select></label>
  </div>
+ <p class="small" style="margin:10px 0 6px">أو اختر القطعة من الخريطة بالضغط عليها:</p>
+ <div id="skMap" style="height:360px;border-radius:12px;border:1px solid var(--line);overflow:hidden"></div>
  <div class="drop hide" id="landDrop"><b>اسحب ملف الأرض هنا أو اضغط للاختيار</b><div class="small">KMZ • KML • GeoJSON</div><input type="file" id="landFile" accept=".kmz,.kml,.geojson,.json,.zip" class="hide"></div>
  <div class="row" style="margin-top:10px">
   <button class="ghost hide" id="btnDemo">تجربة بقطعة تجريبية (بدون إنترنت)</button>
@@ -1708,6 +1712,8 @@ async function skList(q) {
   const sel = $('skParcel'), cur = sel.value;
   sel.innerHTML = '<option value="">— اختر قطعة (' + list.length + ') —</option>' + list.map(p => `<option value="${p.id}">${esc(p.label)}</option>`).join('');
   if (cur && list.some(p => String(p.id) === cur)) sel.value = cur;
+  // One parcel found for the typed number: open it straight away.
+  if (q && list.length === 1 && String(list[0].id) !== cur) { sel.value = String(list[0].id); if (window.skMapShow) window.skMapShow(list[0].id); skPick(list[0].id); }
 }
 async function skPick(id) {
   if (!id) return;
@@ -1715,7 +1721,7 @@ async function skPick(id) {
     msg('landMsg', 'info', 'جارٍ تحميل القطعة…');
     const d = await skGet(SK.parcel.replace('__ID__', id));
     if (!d.ring || d.ring.length < 3) { msg('landMsg', 'err', 'هذه القطعة ليس لها حدود مرسومة في صكوكي، فلا يمكن تقييمها هنا.'); return; }
-    setLand(d.ring, d.name); S.srcNote = ''; S.skPrice = d.price; S.benchAuto = true; $('benchP').value = '';
+    setLand(d.ring, d.name); S.srcNote = ''; S.skPrice = d.price; S.skId = d.id; S.skSaved = false; S.benchAuto = true; $('benchP').value = '';
     $('aCity').value = d.city || ''; $('aDistrict').value = d.district || ''; $('aPlan').value = d.plan || ''; $('aName').value = d.name || '';
     if (d.use) $('aUse').value = d.use;
     refreshAll(); bind.upLinks && bind.upLinks(); updateDistWarn();
@@ -1743,7 +1749,27 @@ function skRenderResult() {
   const range = p ? `<span style="font-size:14px">من <span class="n">${fmt(Math.round(p.lo * f * res.area / 1000) * 1000)}</span><br>إلى <span class="n">${fmt(Math.round(p.hi * f * res.area / 1000) * 1000)}</span></span>` : '—';
   $('resKpis').innerHTML = kpi('القيمة التقديرية للأرض', fmt(res.V), 'big', 'ر.س') + kpi('سعر المتر', fmt(res.pr), 'gold', 'ر.س/م²') + kpi('النطاق المتوقع', range, 'rtl', 'ر.س') + kpi('المساحة', fmt(res.area, 1), '', 'م²');
   const level = !p ? 'منخفضة' : p.basis === 'governorate' ? 'منخفضة' : p.n >= 30 ? 'عالية' : p.n >= 8 ? 'متوسطة' : 'منخفضة';
-  $('resBadge').innerHTML = `<div class="msg ${level === 'عالية' ? 'ok' : level === 'متوسطة' ? 'warn' : 'err'}">درجة الثقة: <b>${level}</b>${p ? ' — مبنية على ' + p.n + ' صفقة بيع مسجلة ' + esc(p.period || '') : ''}.</div>`;
+  const tr = p && p.trend, yc = tr && tr.year_change;
+  const trendLine = yc == null ? '' : `<div class="msg ${yc < -2 ? 'warn' : 'ok'}">اتجاه السوق: <b>${yc < -2 ? 'هبوط' : yc > 2 ? 'صعود' : 'استقرار'} ${fmt(Math.abs(yc), 1)}٪</b> خلال آخر سنة في ${tr.scope === 'region' ? 'المنطقة' : 'المحافظة'} (حتى ${esc(tr.latest)}). الصفقات القديمة معدّلة بهذا الاتجاه.</div>`;
+  $('resBadge').innerHTML = `<div class="msg ${level === 'عالية' ? 'ok' : level === 'متوسطة' ? 'warn' : 'err'}">درجة الثقة: <b>${level}</b>${p ? ' — مبنية على ' + p.n + ' صفقة بيع مسجلة ' + esc(p.period || '') : ''}.</div>` + trendLine;
+  S.skFigures = {
+    value: res.V, ppm: res.pr, area: res.area,
+    low: p ? Math.round(p.lo * f * res.area) : null, high: p ? Math.round(p.hi * f * res.area) : null,
+    confidence: { 'عالية': 'high', 'متوسطة': 'medium', 'منخفضة': 'low' }[level],
+    district_ppm: p ? p.p : null, deals: p ? p.n : null, trend: yc ?? null,
+    services: S.svc ? Object.fromEntries(SK_SVC.filter(id => S.svc[id] && S.svc[id].found).map(id => [id, Math.round(S.svc[id].d)])) : null,
+  };
+  const acts = $('skActions'); if (acts) acts.classList.remove('hide');
+}
+async function skSend(url, okText) {
+  if (!S.skId || !S.skFigures) return;
+  const m = $('skSaveMsg'); m.textContent = 'لحظات…';
+  try {
+    const r = await fetch(url.replace('__ID__', S.skId), { method: 'POST', credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': SK.csrf }, body: JSON.stringify(S.skFigures) });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    m.textContent = okText;
+  } catch (e) { m.textContent = 'تعذّر الحفظ، حاول مرة أخرى.'; }
 }
 if (SK) {
   // Section titles for the four parts shown.
@@ -1756,12 +1782,46 @@ if (SK) {
   $('s5').querySelector('h2 .n').textContent = '4'; $('s5').querySelector('h2').lastChild.textContent = 'النتيجة';
   ['aName', 'aDate', 'aClient', 'btnGeo'].forEach(id => { const l = $(id) && $(id).closest('label'); if (l) l.classList.add('sk-hide'); });
   $('s3').querySelector('.sub').insertAdjacentHTML('afterend', '<div id="skSvc"></div>');
+  $('resBadge').insertAdjacentHTML('afterend', '<div id="skActions" class="row noprint hide" style="margin-top:10px"><button id="skSave">حفظ التقييم</button>'
+    + (SK.adopt ? '<button class="gold" id="skAdopt">اعتماد كسعر للقطعة</button>' : '') + '<span id="skSaveMsg" class="small"></span></div>');
+  $('skSave').addEventListener('click', () => skSend(SK.save, 'تم حفظ التقييم في سجل القطعة.'));
+  if (SK.adopt) $('skAdopt').addEventListener('click', () => {
+    if (!S.skFigures || !confirm('سيُحدَّث سعر المتر وقيمة القطعة في المنصة بهذا التقييم. متابعة؟')) return;
+    skSend(SK.adopt, 'تم اعتماد التقييم كسعر للقطعة.');
+  });
   const origSvc = renderSvc; renderSvc = function () { origSvc(); skRenderSvc(); };
   const origRes = renderResult; renderResult = function () { origRes(); skRenderResult(); };
   const origLoad = loadServices; loadServices = async function () { S.skSvcBusy = true; skRenderSvc(); try { await origLoad(); } finally { S.skSvcBusy = false; computeSvc(); renderSvc(); } };
+  let skMap = null, skLayer = null;
+  const skStyle = f => ({ color: f.properties.id === S.skPicked ? '#c9a84c' : '#ffffff', weight: f.properties.id === S.skPicked ? 4 : 2, fillColor: f.properties.id === S.skPicked ? '#c9a84c' : '#006c4e', fillOpacity: f.properties.id === S.skPicked ? 0.45 : 0.3 });
+  // Global, so the search list (outside this block) can show its pick on the map too.
+  window.skMapShow = function (id) {
+    S.skPicked = Number(id); if (!skLayer) return;
+    skLayer.setStyle(skStyle);
+    skLayer.eachLayer(l => { if (l.feature.properties.id === S.skPicked) skMap.fitBounds(l.getBounds(), { maxZoom: 17, padding: [30, 30] }); });
+  };
+  if (window.L) {
+    skMap = L.map('skMap', { zoomControl: true, attributionControl: false }).setView([24.7, 46.7], 6);
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19 }).addTo(skMap);
+    skGet(SK.map).then(fc => {
+      skLayer = L.geoJSON(fc, {
+        style: skStyle,
+        onEachFeature: (f, l) => {
+          l.bindTooltip('قطعة ' + esc(f.properties.no), { sticky: true, direction: 'top' });
+          l.on('click', () => {
+            const sel = $('skParcel'), id = String(f.properties.id);
+            if (![...sel.options].some(o => o.value === id)) sel.insertAdjacentHTML('beforeend', `<option value="${id}">قطعة ${esc(f.properties.no)}</option>`);
+            sel.value = id; skMapShow(id); skPick(id);
+          });
+        }
+      }).addTo(skMap);
+      if (fc.features.length) skMap.fitBounds(skLayer.getBounds(), { padding: [20, 20] });
+      if (S.skPicked) skMapShow(S.skPicked);
+    }).catch(() => { $('skMap').style.display = 'none'; });
+  }
   let t; $('skSearch').addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => skList($('skSearch').value).catch(() => { }), 300); });
-  $('skParcel').addEventListener('change', e => skPick(e.target.value));
-  skList('').then(() => { if (SK.selected) { $('skParcel').value = String(SK.selected); skPick(SK.selected); } }).catch(e => msg('landMsg', 'err', 'تعذّر جلب قائمة القطع: ' + esc(e.message)));
+  $('skParcel').addEventListener('change', e => { skMapShow(e.target.value); skPick(e.target.value); });
+  skList('').then(() => { if (SK.selected) { $('skParcel').value = String(SK.selected); skMapShow(SK.selected); skPick(SK.selected); } }).catch(e => msg('landMsg', 'err', 'تعذّر جلب قائمة القطع: ' + esc(e.message)));
 }
 
 </script></body></html>

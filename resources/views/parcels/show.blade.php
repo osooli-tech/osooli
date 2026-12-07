@@ -31,6 +31,14 @@
         {{ __('parcels.imagery_open') }}
     </a>
 
+    <a href="{{ route('services.valuation', ['parcel' => $parcel->id]) }}"
+       class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium
+              border border-outline-variant dark:border-white/10
+              text-on-surface dark:text-white hover:bg-surface-container dark:hover:bg-white/5 transition-colors">
+        <span class="material-symbols-outlined text-[18px]">assessment</span>
+        {{ __('valuation.smart') }}
+    </a>
+
     <a href="{{ route('parcels.print', $parcel) }}" data-report-language
        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium
               border border-outline-variant dark:border-white/10

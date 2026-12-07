@@ -52,6 +52,7 @@ class LandValuationService
     public function __construct(
         private readonly DigitalTwinService $twin,
         private readonly NearbyServices $nearby,
+        private readonly MarketTrend $trends,
     ) {}
 
     /**
@@ -65,14 +66,13 @@ class LandValuationService
 
         $twin = $this->twin->for($parcel);
         $area = (float) ($twin['area']['deed'] ?? $twin['area']['computed'] ?? 0);
-        $deedClass = $parcel->heldDeed?->deed_class;
-        $class = MarketClass::forDeedClass($deedClass instanceof \BackedEnum ? (string) $deedClass->value : $deedClass);
+        $class = MarketClass::forDeedClass($parcel->heldDeed?->deed_class);
         $today = CarbonImmutable::today();
 
         [$basis, $sales] = $this->comparables($parcel, $class, $c, $today);
 
         foreach ($listings as $listing) {
-            if (($listing['price'] ?? 0) > 0 && ($listing['area'] ?? 0) > 0) {
+            if ($listing['price'] > 0 && $listing['area'] > 0) {
                 $sales[] = [
                     'date' => $listing['date'] ?? $today->toDateString(),
                     'district' => (string) ($listing['note'] ?? ''),
@@ -91,10 +91,10 @@ class LandValuationService
             $basis = self::BASIS_LISTINGS;  // staff's listings alone, no recorded sale
         }
 
-        // Bring every sale to today's money and the plot's size.
+        // Bring every sale to today's market and the plot's size.
+        $trend = $this->trendFor($parcel, $class);
         foreach ($sales as &$sale) {
-            $months = max(0, CarbonImmutable::parse($sale['date'])->diffInMonths($today));
-            $time = $c['monthly_growth'] / 100 * $months;
+            $time = $this->timeChange($trend, $sale['date'], $today, $c);
             $size = -$c['area_elasticity'] / 100 * log($area / max(1.0, $sale['area']));
             $sale['adjusted'] = $sale['ppm'] * (1 + max(-self::MAX_PER_SALE, min(self::MAX_PER_SALE, $time + $size)));
         }
@@ -148,9 +148,8 @@ class LandValuationService
     public function districtReference(Parcel $parcel): ?array
     {
         $c = ValuationSetting::current();
-        $parcel->loadMissing(['plan.district.city', 'heldDeed']);
-        $deedClass = $parcel->heldDeed?->deed_class;
-        $class = MarketClass::forDeedClass($deedClass instanceof \BackedEnum ? (string) $deedClass->value : $deedClass);
+        $parcel->loadMissing(['plan.district.city.region', 'heldDeed']);
+        $class = MarketClass::forDeedClass($parcel->heldDeed?->deed_class);
         $today = CarbonImmutable::today();
 
         [$basis, $sales] = $this->comparables($parcel, $class, $c, $today);
@@ -158,9 +157,10 @@ class LandValuationService
             return null;
         }
 
+        // Each sale moved by how far its market actually went since — down as well as up.
+        $trend = $this->trendFor($parcel, $class);
         foreach ($sales as &$sale) {
-            $months = max(0, CarbonImmutable::parse($sale['date'])->diffInMonths($today));
-            $sale['adjusted'] = $sale['ppm'] * (1 + min(self::MAX_PER_SALE, $c['monthly_growth'] / 100 * $months));
+            $sale['adjusted'] = $sale['ppm'] * (1 + max(-self::MAX_PER_SALE, min(self::MAX_PER_SALE, $this->timeChange($trend, $sale['date'], $today, $c))));
         }
         unset($sale);
 
@@ -181,7 +181,46 @@ class LandValuationService
             'asOf' => substr((string) DB::table('market_transactions')->max('deal_date'), 0, 7) ?: null,
             'period' => __('valuation.reference_period_'.$basis, ['months' => (int) ($basis === self::BASIS_DISTRICT_LONG ? $c['max_months'] : $c['recent_months'])]),
             'basis' => $basis,
+            'trend' => $trend === null ? null : [
+                'year_change' => $trend['year_change'],
+                'scope' => $trend['scope'],
+                'latest' => $trend['latest'],
+            ],
         ];
+    }
+
+    /**
+     * The market line a parcel's sales move with: its governorate (as the
+     * ministry names it, through the district links), else its region.
+     *
+     * @return array{scope: string, index: array<string, float>, year_change: float|null, latest: string|null}|null
+     */
+    public function trendFor(Parcel $parcel, MarketClass $class): ?array
+    {
+        $district = $parcel->plan?->district;
+        $cityKey = $district === null ? '' : (string) (DB::table('district_market_links')->where('district_id', $district->id)->value('city_key')
+            ?? ArabicKey::of($district->city?->name_ar));
+        $regionKey = ArabicKey::of($district?->city?->region?->name_ar);
+
+        return $this->trends->for($cityKey, $regionKey, $class->value);
+    }
+
+    /**
+     * How far a sale's price should move to stand for today: by the market's
+     * own line where it reaches the sale, else by the steady monthly growth.
+     *
+     * @param  array{index: array<string, float>, latest: string|null}|null  $trend
+     * @param  array<string, float>  $c
+     */
+    private function timeChange(?array $trend, string $date, CarbonImmutable $today, array $c): float
+    {
+        $factor = $trend === null ? null : MarketTrend::factor($trend, $date);
+
+        if ($factor !== null) {
+            return $factor - 1;
+        }
+
+        return $c['monthly_growth'] / 100 * max(0, CarbonImmutable::parse($date)->diffInMonths($today));
     }
 
     /** Runs an estimate and keeps it in the parcel's history. */

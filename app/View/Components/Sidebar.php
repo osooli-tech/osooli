@@ -66,6 +66,7 @@ class Sidebar extends Component
             'items' => [
                 ['route' => 'modification-requests.index', 'label' => 'nav.modification_requests', 'icon' => 'edit_note', 'permission' => 'modification_requests.view'],
                 ['route' => 'listings.index', 'label' => 'listings.staff_title', 'icon' => 'storefront', 'permission' => 'listings.view'],
+                ['route' => 'services.valuation', 'label' => 'nav.services_valuation', 'icon' => 'assessment', 'permission' => 'parcels.view'],
                 ['route' => 'presentation-requests.index', 'label' => 'nav.presentation_requests', 'icon' => 'connect_without_contact', 'permission' => 'presentation_requests.view'],
             ],
         ],
@@ -90,7 +91,6 @@ class Sidebar extends Component
         ['label' => 'nav.services_survey_request', 'icon' => 'straighten', 'route' => 'services.survey-request', 'soon' => false],
         ['label' => 'nav.services_engineering_design', 'icon' => 'architecture', 'route' => 'services.engineering-design', 'soon' => false],
         ['label' => 'nav.services_solar_energy', 'icon' => 'solar_power', 'route' => 'services.solar-energy', 'soon' => false],
-        ['label' => 'nav.services_valuation', 'icon' => 'assessment', 'route' => 'services.valuation', 'soon' => false],
         ['label' => 'nav.services_investment', 'icon' => 'trending_up', 'route' => 'services.investment', 'soon' => true],
         ['label' => 'nav.services_municipal', 'icon' => 'apartment', 'route' => 'services.municipal', 'soon' => false],
     ];

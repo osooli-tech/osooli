@@ -124,12 +124,12 @@ class AccountOverviewTest extends TestCase
         $this->assertSame($this->family['abdullah']->id, $shared['properties']['owner_ids'][0]);
     }
 
-    public function test_signing_in_with_several_owners_lands_on_the_overview(): void
+    public function test_signing_in_with_several_owners_lands_on_the_home_and_the_overview_is_one_click_away(): void
     {
         config(['auth.mobile_otp.test_code' => '6666']);
 
         $this->post(route('portal.login.submit'), ['phone' => '0536664026'])->assertRedirect(route('portal.otp'));
-        $this->post(route('portal.otp.verify'), ['otp' => '6666'])->assertRedirect(route('portal.overview'));
+        $this->post(route('portal.otp.verify'), ['otp' => '6666'])->assertRedirect(route('portal.dashboard'));
 
         // The owners and parcels are drawn in the browser from the page's data.
         $explorer = $this->get(route('portal.overview'))

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 return [
+    'smart' => 'Smart property valuation',
     'parcel_label' => 'Parcel :no — plan :plan — :place',
     'parcel_name' => 'Parcel :no',
     'reference_source' => 'Sales recorded by the Ministry of Justice (:class)',

@@ -71,6 +71,8 @@ Route::prefix('portal')->name('portal.')->middleware('set.locale')->group(functi
             Route::get('/valuation/parcels', [ValuationCalculatorController::class, 'parcels'])->name('valuation.parcels');
             Route::get('/valuation/parcels/{parcel}', [ValuationCalculatorController::class, 'parcel'])->middleware('throttle:30,1')->name('valuation.parcel');
             Route::post('/valuation/overpass', [ValuationCalculatorController::class, 'overpass'])->middleware('throttle:60,1')->name('valuation.overpass');
+            Route::get('/valuation/map', [ValuationCalculatorController::class, 'map'])->name('valuation.map');
+            Route::post('/valuation/parcels/{parcel}/save', [ValuationCalculatorController::class, 'save'])->middleware('throttle:30,1')->name('valuation.save');
             Route::get('/investment', [ServiceController::class, 'investment'])->name('investment');
             Route::get('/municipal', [ServiceController::class, 'municipal'])->name('municipal');
         });

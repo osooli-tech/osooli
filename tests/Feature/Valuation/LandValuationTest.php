@@ -18,6 +18,7 @@ use App\Models\Plan;
 use App\Models\PortalSetting;
 use App\Models\Region;
 use App\Models\User;
+use App\Models\Valuation;
 use App\Services\Valuation\DistrictMarketLinker;
 use App\Services\Valuation\LandValuationService;
 use App\Services\Valuation\MojSalesImporter;
@@ -170,6 +171,9 @@ class LandValuationTest extends TestCase
         $list = $this->getJson(route('services.valuation.parcels', ['q' => 'العمارية']))->assertOk()->json();
         $this->assertSame([$this->parcel->id], array_column($list, 'id'));
 
+        $map = $this->getJson(route('services.valuation.map'))->assertOk()->json('features');
+        $this->assertSame([$this->parcel->id], array_column(array_column($map, 'properties'), 'id'));
+
         $d = $this->getJson(route('services.valuation.parcel', $this->parcel))->assertOk()->json();
         $this->assertSame('العمارية', $d['district']);
         $this->assertCount(5, $d['ring']);   // closed; the calculator drops the repeat itself
@@ -195,6 +199,58 @@ class LandValuationTest extends TestCase
         $this->postJson(route('services.valuation.overpass'), ['q' => 'not a query'])->assertStatus(422);
     }
 
+    public function test_a_falling_market_brings_older_sales_down_not_up(): void
+    {
+        // A year at 1,000 a metre, then a year at 800: a 20% fall.
+        foreach (['2024-02-01', '2024-05-01', '2024-08-01', '2024-11-01'] as $date) {
+            $this->sales('الدرعيه', 'العمارية', 20, 1000, $date);
+        }
+        foreach (['2025-02-01', '2025-05-01', '2025-08-01', '2025-11-01'] as $date) {
+            $this->sales('الدرعيه', 'العمارية', 20, 800, $date);
+        }
+        $this->link();
+
+        $ref = app(LandValuationService::class)->districtReference($this->parcel->fresh());
+
+        $this->assertSame(-20.0, $ref['trend']['year_change']);
+        $this->assertSame('governorate', $ref['trend']['scope']);
+        // The 2024 sales are read at today's lower level, not lifted by a steady growth.
+        $this->assertEqualsWithDelta(800, $ref['p'], 1);
+    }
+
+    public function test_staff_save_an_estimate_and_only_editors_adopt_it_as_the_price(): void
+    {
+        $figures = ['value' => 950000, 'ppm' => 950, 'area' => 1000, 'low' => 800000, 'high' => 1100000, 'confidence' => 'medium', 'district_ppm' => 1000, 'deals' => 12, 'trend' => -5.5];
+        $viewer = User::factory()->create(['is_active' => true]);
+        $viewer->givePermissionTo(Permission::findOrCreate('parcels.view', 'web'));
+
+        $this->actingAs($viewer)->postJson(route('services.valuation.save', $this->parcel), $figures)->assertOk();
+        $this->assertSame(950000.0, (float) Valuation::query()->sole()->value);
+        $this->postJson(route('services.valuation.adopt', $this->parcel), $figures)->assertForbidden();
+        $this->assertNull($this->parcel->fresh()->m_price);
+
+        $editor = User::factory()->create(['is_active' => true]);
+        $editor->givePermissionTo([Permission::findOrCreate('parcels.view', 'web'), Permission::findOrCreate('parcels.edit', 'web')]);
+        $this->actingAs($editor)->postJson(route('services.valuation.adopt', $this->parcel), $figures)->assertOk();
+
+        $parcel = $this->parcel->fresh();
+        $this->assertEquals(950, (float) $parcel->m_price);
+        $this->assertEquals(950000, (float) $parcel->parcel_price);
+        $this->assertDatabaseHas('audit_logs', ['action' => 'valuation.adopt', 'target_id' => $this->parcel->id, 'user_id' => $editor->id]);
+
+        $this->postJson(route('services.valuation.save', $this->parcel), ['value' => 'x'])->assertUnprocessable();
+    }
+
+    public function test_an_owner_saves_an_estimate_of_their_own_parcel_only(): void
+    {
+        $figures = ['value' => 950000, 'ppm' => 950, 'area' => 1000, 'confidence' => 'low'];
+        $this->actingAsOwner($this->owner)->postJson(route('portal.services.valuation.save', $this->parcel->id), $figures)->assertOk();
+        $this->assertSame($this->owner->id, Valuation::query()->sole()->owner_id);
+
+        $this->actingAsOwner(Owner::create(['name' => 'غريب', 'national_id' => '1000000053']))
+            ->postJson(route('portal.services.valuation.save', $this->parcel->id), $figures)->assertNotFound();
+    }
+
     public function test_staff_without_parcel_access_get_no_parcels(): void
     {
         $this->actingAs(User::factory()->create(['is_active' => true]))
@@ -212,6 +268,7 @@ class LandValuationTest extends TestCase
         $stranger = Owner::create(['name' => 'غريب', 'national_id' => '1000000052']);
         $this->actingAsOwner($stranger);
         $this->getJson(route('portal.services.valuation.parcels'))->assertOk()->assertExactJson([]);
+        $this->getJson(route('portal.services.valuation.map'))->assertOk()->assertJsonCount(0, 'features');
         $this->getJson(route('portal.services.valuation.parcel', $this->parcel->id))->assertNotFound();
 
         PortalSetting::query()->create(['linked_parcels' => [PortalSetting::SHOW_VALUE => false]]);
@@ -228,14 +285,14 @@ class LandValuationTest extends TestCase
         DistrictMarketLink::query()->create(['district_id' => $this->amariya->id, 'city_key' => 'درعيه', 'district_key' => 'عماريه']);
     }
 
-    private function sales(string $city, string $district, int $count, float $ppm = 800): void
+    private function sales(string $city, string $district, int $count, float $ppm = 800, string $date = '2026-03-01'): void
     {
         static $ref = 1000;
         for ($i = 0; $i < $count; $i++) {
             MarketTransaction::query()->create([
                 'source' => 'moj', 'ref_no' => (string) $ref++, 'region' => 'منطقة الرياض', 'city' => $city, 'district' => $district,
                 'region_key' => ArabicKey::of('منطقة الرياض'), 'city_key' => ArabicKey::of($city), 'district_key' => ArabicKey::of($district),
-                'classification' => 'سكني', 'deal_date' => '2026-03-01', 'price' => $ppm * 1000, 'area' => 1000, 'price_per_m2' => $ppm,
+                'classification' => 'سكني', 'deal_date' => $date, 'price' => $ppm * 1000, 'area' => 1000, 'price_per_m2' => $ppm,
             ]);
         }
     }
