@@ -22,6 +22,7 @@ use App\Models\Valuation;
 use App\Services\Valuation\DistrictMarketLinker;
 use App\Services\Valuation\LandValuationService;
 use App\Services\Valuation\MojSalesImporter;
+use App\Services\Valuation\RegaIndicatorsImporter;
 use App\Support\Market\ArabicKey;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -97,6 +98,30 @@ class LandValuationTest extends TestCase
         $this->assertSame('ريان', $deal->district_key);
         $this->assertSame('2023-03-15', $deal->deal_date->toDateString());
         unlink($file);
+    }
+
+    public function test_the_authoritys_indicators_are_read_in_either_layout_with_land_named_one_way(): void
+    {
+        $older = tempnam(sys_get_temp_dir(), 'rega');
+        file_put_contents($older, "\u{FEFF}السنة,الربع,الربع ,المنطقة,المدينة,الحي,نوع العقار,تصنيف العقار,عدد الصكوك ,قيمة الصفقات,المساحة M2,متوسط سعر المتر\n"
+            ."2024,4,الربع الرابع ,الرياض,الرياض,الملقا,قطعة أرض-سكنى,,10,5000000,1000,5000\n");
+        $newer = tempnam(sys_get_temp_dir(), 'rega');
+        file_put_contents($newer, "السنة,الربع,المنطقة,المدينة,النوع,الاستخدام,عدد الصفقات,مجموع قيم الصفقات ر.س,مجموع المساحاتM2,متوسط سعر المتر ر.س\n"
+            ."2026,1,الرياض,الرياض,أرض,سكني,20,8000000,2000,4000\n"
+            ."2026,1,الرياض,الرياض,فيلا,سكني,0,0,0,NULL\n");
+
+        $importer = app(RegaIndicatorsImporter::class);
+        $this->assertSame(1, $importer->import($older)['kept']);
+        $this->assertSame(1, $importer->import($newer)['kept']);
+        $importer->import($newer);
+
+        $rows = DB::table('market_indicators')->orderBy('year')->get();
+        $this->assertCount(2, $rows);
+        $this->assertSame(['أرض', 'أرض'], $rows->pluck('property_type')->all());
+        $this->assertSame(['سكني', 'سكني'], $rows->pluck('land_use')->all());
+        $this->assertSame('ملقا', $rows[0]->district_key);
+        unlink($older);
+        unlink($newer);
     }
 
     public function test_place_names_meet_whatever_the_spelling(): void
