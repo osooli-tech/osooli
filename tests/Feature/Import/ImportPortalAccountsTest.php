@@ -7,6 +7,7 @@ namespace Tests\Feature\Import;
 use App\Enums\PortalGrantSource;
 use App\Enums\PortalRelation;
 use App\Models\Owner;
+use App\Models\Parcel;
 use App\Models\PortalAccount;
 use App\Models\PortalAccountOwner;
 use App\Services\Import\ParcelGeoJsonImporter;
@@ -100,6 +101,22 @@ class ImportPortalAccountsTest extends TestCase
         app(ParcelGeoJsonImporter::class)->importFeatures($this->binTalibFile(), ['shared_phones' => true]);
 
         $this->assertSame($before, PortalAccountOwner::count());
+    }
+
+    public function test_an_archived_parcel_stays_archived_and_both_screens_say_so(): void
+    {
+        $importer = app(ParcelGeoJsonImporter::class);
+        $file = [$this->binTalibFile()[0]];
+        $this->assertSame([], $importer->previewFeatures($file)->warnings);
+        $importer->importFeatures($file);
+
+        $parcel = Parcel::where('geo_id', '1066-2516')->firstOrFail();
+        $parcel->delete();
+        $said = __('imports.warnings.parcel_archived', ['parcels' => $parcel->parcel_no]);
+
+        $this->assertContains($said, $importer->previewFeatures($file)->warnings);
+        $this->assertContains($said, $importer->importFeatures($file)->warnings);
+        $this->assertSoftDeleted($parcel);
     }
 
     public function test_the_option_is_off_unless_chosen(): void

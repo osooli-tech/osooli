@@ -87,6 +87,9 @@ final class ParcelGeoJsonImporter implements Importer
      */
     private array $planConflicts = [];
 
+    /** How many archived parcels a warning names before it only counts them. */
+    private const ARCHIVED_NAMED = 10;
+
     /**
      * Parents named by a feature but not on record when its group ran — the
      * parent's own row may come later in the file. Linked once every group
@@ -146,9 +149,11 @@ final class ParcelGeoJsonImporter implements Importer
         // the real export runs to ~3,000 parcels and analyze() is called from a
         // queued job.
         $existing = [];
-        foreach (DB::table('parcels')->whereIn('geo_id', array_values($geoIds))->pluck('geo_id') as $value) {
-            $existing[(string) $value] = true;
+        foreach (DB::table('parcels')->whereIn('geo_id', array_values($geoIds))->get(['geo_id', 'parcel_no', 'deleted_at']) as $row) {
+            $existing[(string) $row->geo_id] = $row;
         }
+
+        array_push($warnings, ...$this->archivedWarnings($existing));
 
         $update = 0;
         foreach ($geoIds as $geoId) {
@@ -271,6 +276,10 @@ final class ParcelGeoJsonImporter implements Importer
             $warnings[] = __('imports.warnings.pending_phone', ['phone' => $phone, 'owners' => implode('، ', array_unique($names))]);
         }
 
+        $written = DB::table('parcels')->whereIn('geo_id', array_map(strval(...), array_keys($outcomes)))->whereNotNull('deleted_at')
+            ->get(['geo_id', 'parcel_no', 'deleted_at'])->all();
+        array_push($warnings, ...$this->archivedWarnings($written));
+
         $created = count(array_filter($outcomes));
 
         return new ImportResult(
@@ -288,6 +297,32 @@ final class ParcelGeoJsonImporter implements Importer
             ],
             warnings: $warnings,
         );
+    }
+
+    /**
+     * Archived parcels stay archived when a file updates them; said aloud, so
+     * nobody imports the same file again waiting for them to appear.
+     *
+     * @param  array<array-key, \stdClass>  $parcels
+     * @return list<string>
+     */
+    private function archivedWarnings(array $parcels): array
+    {
+        $names = [];
+        foreach ($parcels as $parcel) {
+            if ($parcel->deleted_at !== null) {
+                $names[] = (string) ($parcel->parcel_no ?? $parcel->geo_id);
+            }
+        }
+
+        if ($names === []) {
+            return [];
+        }
+
+        $more = count($names) - self::ARCHIVED_NAMED;
+        $list = implode('، ', array_slice($names, 0, self::ARCHIVED_NAMED)).($more > 0 ? " (+{$more})" : '');
+
+        return [__('imports.warnings.parcel_archived', ['parcels' => $list])];
     }
 
     /**

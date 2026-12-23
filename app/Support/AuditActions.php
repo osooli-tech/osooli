@@ -29,6 +29,20 @@ final class AuditActions
     }
 
     /**
+     * Who to name on an entry with no staff member: an owner acting in the
+     * portal, or the system. Deleting a user also empties user_id, so where
+     * the entry cannot tell the two apart the label says so.
+     */
+    public static function actorLabel(AuditLog $log): string
+    {
+        return __('audit_logs.actor.'.match (true) {
+            $log->action === 'portal_grant_pending' => 'system',
+            $log->owner_id !== null && ! str_starts_with($log->action, 'portal_grant_') => 'owner',
+            default => 'unknown',
+        });
+    }
+
+    /**
      * The family an action belongs to, which decides its chip colour and
      * icon. The colours themselves live in the Blade view: Tailwind only
      * scans templates, so a class named here would never be generated.

@@ -71,7 +71,7 @@
                                         <span class="text-on-surface dark:text-white">{{ $log->user->name }}</span>
                                     </div>
                                 @else
-                                    <span class="text-on-surface-variant italic">{{ __('audit_logs.unknown_user') }}</span>
+                                    <span class="text-on-surface-variant italic">{{ \App\Support\AuditActions::actorLabel($log) }}</span>
                                 @endif
                             </td>
 
