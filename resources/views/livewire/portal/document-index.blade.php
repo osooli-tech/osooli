@@ -4,12 +4,15 @@
         'كروكي مساحي' => ['icon' => 'straighten', 'grad' => 'from-tertiary to-tertiary-container', 'tone' => 'bg-tertiary-container/30 text-on-surface dark:text-white/90'],
         'جوية' => ['icon' => 'flight', 'grad' => 'from-secondary to-secondary-fixed-dim', 'tone' => 'bg-secondary/10 text-secondary dark:bg-secondary/20 dark:text-white/90'],
         'أرضية' => ['icon' => 'landscape', 'grad' => 'from-on-secondary-fixed-variant to-secondary', 'tone' => 'bg-secondary/10 text-secondary dark:bg-secondary/20 dark:text-white/90'],
+        'المخطط' => ['icon' => 'map', 'grad' => 'from-primary to-surface-tint', 'tone' => 'bg-primary/10 text-primary dark:bg-primary/20 dark:text-white/90'],
+        'التقرير المساحي' => ['icon' => 'square_foot', 'grad' => 'from-primary to-surface-tint', 'tone' => 'bg-primary/10 text-primary dark:bg-primary/20 dark:text-white/90'],
+        'الصحيفة العقارية' => ['icon' => 'article', 'grad' => 'from-primary to-surface-tint', 'tone' => 'bg-primary/10 text-primary dark:bg-primary/20 dark:text-white/90'],
     ];
 @endphp
 <div class="space-y-4">
 
     {{-- Summary: total, then one tile per document type — click to filter --}}
-    <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <button type="button" wire:click="$set('filterPhotoType', '')"
                 class="text-start rounded-2xl p-4 border shadow-sm transition-all
                        {{ $filterPhotoType === '' ? 'bg-gradient-to-br from-primary to-primary-container text-white border-primary shadow-lg' : 'bg-surface-container-lowest dark:bg-[#1a1f2e] border-outline-variant dark:border-white/10 hover:border-primary/40 hover:-translate-y-0.5' }}">

@@ -15,9 +15,12 @@ return [
     'download' => 'Download',
     'photo_types' => [
         'جوية' => 'Agricultural Sheet',
-        'أرضية' => 'Ground',
+        'أرضية' => 'Site photo',
         'كروكي مساحي' => 'Survey Decision',
         'صك' => 'Deed',
+        'المخطط' => 'Plan',
+        'التقرير المساحي' => 'Survey report',
+        'الصحيفة العقارية' => 'Property sheet',
     ],
 
     // Upload

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Livewire\Forms;
 
+use App\Enums\PhotoType;
 use App\Models\ParcelPhoto;
 use App\Support\Concerns\WritesSafely;
-use App\Support\DatabaseEnum;
 use App\Support\DocumentVault;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
@@ -65,7 +65,7 @@ class DocumentUploadForm extends Form
                 Rule::exists('deeds', 'id')->where('parcel_id', $this->parcel()),
             ],
 
-            'photoType' => ['required', 'string', DatabaseEnum::rule('photo_type')],
+            'photoType' => ['required', 'string', Rule::in(array_keys(PhotoType::uploadOptions()))],
 
             'files' => ['required', 'array', 'min:1', 'max:'.self::MAX_FILES],
 

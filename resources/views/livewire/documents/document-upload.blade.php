@@ -54,10 +54,10 @@
                            :placeholder="$form->parcel() === null ? __('documents.choose_parcel_first') : null"
                            :hint="__('documents.deed_hint')" />
 
-            <x-form.enum-select name="form.photoType"
-                                :label="__('documents.photo_type')"
-                                column="photo_type"
-                                required />
+            <x-form.select name="form.photoType"
+                           :label="__('documents.photo_type')"
+                           :options="$typeOptions"
+                           required />
         </div>
 
         {{-- Drop zone. The real <input> stays hidden and is driven both ways:

@@ -146,7 +146,7 @@ class DigitalTwinService
         return array_values($rows);
     }
 
-    /** @return array{deed: Collection<int, mixed>, survey: Collection<int, mixed>, images: Collection<int, mixed>} */
+    /** @return array{deed: Collection<int, mixed>, survey: Collection<int, mixed>, other: Collection<int, mixed>, images: Collection<int, mixed>} */
     private function documents(Parcel $parcel): array
     {
         $photos = $parcel->photos;
@@ -154,6 +154,7 @@ class DigitalTwinService
         return [
             'deed' => $photos->where('photo_type', PhotoType::Deed)->values(),
             'survey' => $photos->where('photo_type', PhotoType::BoundarySurvey)->values(),
+            'other' => $photos->whereIn('photo_type', [PhotoType::Plan, PhotoType::SurveyReport, PhotoType::PropertySheet])->values(),
             'images' => $photos->whereIn('photo_type', [PhotoType::Aerial, PhotoType::Ground])->values(),
         ];
     }

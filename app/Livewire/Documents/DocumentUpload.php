@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Livewire\Documents;
 
+use App\Enums\PhotoType;
 use App\Livewire\Forms\DocumentUploadForm;
 use App\Models\Deed;
 use App\Models\Owner;
@@ -112,6 +113,7 @@ class DocumentUpload extends Component
         return view('livewire.documents.document-upload', [
             'parcelOptions' => $this->parcelOptions(),
             'deedOptions' => $this->deedOptions(),
+            'typeOptions' => PhotoType::uploadOptions(),
             'ownerOptions' => $this->ownerOptions(),
             'maxMegabytes' => (int) round(DocumentUploadForm::MAX_KILOBYTES / 1024),
             'maxFiles' => DocumentUploadForm::MAX_FILES,

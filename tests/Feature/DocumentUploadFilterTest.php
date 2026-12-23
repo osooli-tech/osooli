@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Enums\DeedStatus;
+use App\Enums\PhotoType;
 use App\Livewire\Documents\DocumentUpload;
 use App\Models\City;
 use App\Models\Country;
@@ -12,11 +13,14 @@ use App\Models\Deed;
 use App\Models\District;
 use App\Models\Owner;
 use App\Models\Parcel;
+use App\Models\ParcelPhoto;
 use App\Models\Plan;
 use App\Models\Region;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Permission;
 use Tests\TestCase;
@@ -68,6 +72,27 @@ class DocumentUploadFilterTest extends TestCase
         ]);
         Permission::findOrCreate('documents.upload', 'web');
         $this->user->givePermissionTo('documents.upload');
+    }
+
+    public function test_the_types_offered_leave_aerial_out_and_take_the_new_ones(): void
+    {
+        Storage::fake(ParcelPhoto::PRIVATE_DISK);
+        $this->assertSame(
+            ['صك', 'كروكي مساحي', 'المخطط', 'التقرير المساحي', 'الصحيفة العقارية', 'أرضية'],
+            array_keys(PhotoType::uploadOptions()),
+        );
+
+        $upload = fn (string $type) => Livewire::actingAs($this->user)->test(DocumentUpload::class)
+            ->set('form.parcelId', (string) $this->firstParcel->id)
+            ->set('form.photoType', $type)
+            ->set('form.files', [UploadedFile::fake()->create('a.pdf', 50, 'application/pdf')])
+            ->call('save');
+
+        $upload('جوية')->assertHasErrors('form.photoType');
+        foreach (['المخطط', 'التقرير المساحي', 'الصحيفة العقارية'] as $type) {
+            $upload($type)->assertHasNoErrors();
+            $this->assertSame($type, ParcelPhoto::latest('id')->first()?->photo_type?->value);
+        }
     }
 
     public function test_the_parcel_options_disambiguate_a_repeated_parcel_number_with_its_geo_id(): void

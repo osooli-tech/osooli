@@ -390,7 +390,8 @@
             @php
                 $files = $docs['deed']
                     ->sortByDesc(fn ($file) => $file->deed_id === $parcel->heldDeed?->id)
-                    ->concat($docs['survey']);
+                    ->concat($docs['survey'])
+                    ->concat($docs['other']);
             @endphp
 
             @forelse ($files as $file)

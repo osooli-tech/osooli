@@ -387,7 +387,8 @@
                 // needs is the one for the deed that's still valid.
                 $files = $docs['deed']
                     ->sortByDesc(fn ($file) => $file->deed_id === $parcel->currentDeed?->id)
-                    ->concat($docs['survey']);
+                    ->concat($docs['survey'])
+                    ->concat($docs['other']);
             @endphp
 
             @forelse ($files as $file)

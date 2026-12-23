@@ -52,7 +52,7 @@ final class DatabaseEnum
         'deed_status_enum' => ['محدث', 'قديم'],
         'deed_class_enum' => ['زراعي', 'سكني', 'صناعي'],
         'qrar_source_enum' => ['بلدي', 'مكتب هندسي', 'بدون'],
-        'photo_type_enum' => ['جوية', 'أرضية', 'كروكي مساحي', 'صك'],
+        'photo_type_enum' => ['جوية', 'أرضية', 'كروكي مساحي', 'صك', 'المخطط', 'التقرير المساحي', 'الصحيفة العقارية'],
     ];
 
     private const CACHE_TTL = 3600;

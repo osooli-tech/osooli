@@ -8,7 +8,6 @@ use App\Enums\PhotoType;
 use App\Models\ParcelPhoto;
 use App\Models\User;
 use App\Support\Concerns\WritesSafely;
-use App\Support\DatabaseEnum;
 use App\Support\DocumentVault;
 use App\Support\Import\MapPageMatcher;
 use App\Support\OwnerScope;
@@ -188,7 +187,7 @@ class SplitUpload extends Component
         abort_unless(OwnerScope::canSeeParcel($this->user(), $parcelId), 403);
 
         $type = (string) ($meta['photo_type'] ?? PhotoType::BoundarySurvey->value);
-        abort_unless(in_array($type, DatabaseEnum::for('photo_type'), true), 422);
+        abort_unless(array_key_exists($type, PhotoType::uploadOptions()), 422);
 
         $pages = preg_replace('/[^0-9,\-]/', '', (string) ($meta['pages'] ?? '')) ?? '';
         $source = pathinfo(basename((string) ($meta['source'] ?? 'document.pdf')), PATHINFO_FILENAME);
@@ -221,8 +220,9 @@ class SplitUpload extends Component
     {
         return view('livewire.documents.split-upload', [
             'types' => array_map(
-                static fn (string $value): array => ['value' => $value, 'label' => __('documents.photo_types.'.$value)],
-                DatabaseEnum::for('photo_type')
+                static fn (string $value, string $label): array => ['value' => $value, 'label' => $label],
+                array_keys(PhotoType::uploadOptions()),
+                PhotoType::uploadOptions()
             ),
         ]);
     }
