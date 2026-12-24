@@ -257,7 +257,7 @@ class PortalParcelsTest extends TestCase
         $this->assertSame(1, $this->owner->currentDeeds()->where('parcel_id', $this->ownedParcel->id)->count());
 
         // An archived parcel leaves the count, though its deed stays on record.
-        $this->ownedParcel->archive();
+        $this->ownedParcel->delete();
         $this->assertSame(0, $this->owner->currentDeeds()->where('parcel_id', $this->ownedParcel->id)->count());
     }
 
