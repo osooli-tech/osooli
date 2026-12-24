@@ -6,10 +6,12 @@ namespace Tests\Feature\Import;
 
 use App\Enums\PortalGrantSource;
 use App\Enums\PortalRelation;
+use App\Models\AuditLog;
 use App\Models\Owner;
 use App\Models\Parcel;
 use App\Models\PortalAccount;
 use App\Models\PortalAccountOwner;
+use App\Models\User;
 use App\Services\Import\ParcelGeoJsonImporter;
 use App\Services\Portal\PortalAccessService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -114,9 +116,34 @@ class ImportPortalAccountsTest extends TestCase
         $parcel->delete();
         $said = __('imports.warnings.parcel_archived', ['parcels' => $parcel->parcel_no]);
 
-        $this->assertContains($said, $importer->previewFeatures($file)->warnings);
+        $this->assertSame([$parcel->parcel_no], $importer->previewFeatures($file)->details['archived']);
         $this->assertContains($said, $importer->importFeatures($file)->warnings);
         $this->assertSoftDeleted($parcel);
+    }
+
+    public function test_an_archived_parcel_comes_back_with_the_files_data_when_chosen(): void
+    {
+        $importer = app(ParcelGeoJsonImporter::class);
+        $file = [$this->binTalibFile()[0]];
+        $importer->importFeatures($file);
+        $user = User::factory()->create();
+        $parcel = Parcel::where('geo_id', '1066-2516')->firstOrFail();
+        $deed = $parcel->deeds()->firstOrFail();
+        $deed->archive();
+        $parcel->archive();
+
+        $file[0]['properties']['Parcel'] = '77-B';
+        $result = $importer->importFeatures($file, ['restore_archived' => true, 'user_id' => $user->id]);
+
+        $this->assertSame(1, $result->details['restored']);
+        $this->assertSame([], preg_grep('/'.preg_quote(__('nav.archive'), '/').'/u', $result->warnings));
+        $this->assertSame('77-B', Parcel::where('geo_id', '1066-2516')->firstOrFail()->parcel_no);
+        $this->assertNotSoftDeleted($deed);
+        $this->assertDatabaseHas('audit_logs', ['action' => 'parcels.restore', 'target_type' => 'parcel', 'target_id' => $parcel->id, 'user_id' => $user->id]);
+
+        // Nothing archived the next time: nothing restored, nothing logged again.
+        $this->assertSame(0, $importer->importFeatures($file, ['restore_archived' => true])->details['restored']);
+        $this->assertSame(1, AuditLog::where('action', 'parcels.restore')->count());
     }
 
     public function test_the_option_is_off_unless_chosen(): void

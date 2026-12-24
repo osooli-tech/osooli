@@ -6,6 +6,7 @@ namespace App\Services\Import;
 
 use App\Enums\PortalGrantSource;
 use App\Enums\PortalRelation;
+use App\Models\AuditLog;
 use App\Models\Owner;
 use App\Services\Portal\PortalAccessService;
 use App\Support\Database\Spatial;
@@ -101,7 +102,17 @@ final class ParcelGeoJsonImporter implements Importer
 
     public function analyze(string $sourcePath): ImportPreview
     {
-        return $this->previewFeatures($this->readFeatures($sourcePath));
+        $preview = $this->previewFeatures($this->readFeatures($sourcePath));
+
+        // A bare GeoJSON file has no review screen to offer the restore on, so it is told instead.
+        return new ImportPreview(
+            totalItems: $preview->totalItems,
+            willCreate: $preview->willCreate,
+            willUpdate: $preview->willUpdate,
+            unmatched: $preview->unmatched,
+            details: $preview->details,
+            warnings: [...$preview->warnings, ...self::archivedWarnings($preview->details['archived'])],
+        );
     }
 
     /** @param  array<string, mixed>  $options  see options() */
@@ -153,7 +164,7 @@ final class ParcelGeoJsonImporter implements Importer
             $existing[(string) $row->geo_id] = $row;
         }
 
-        array_push($warnings, ...$this->archivedWarnings($existing));
+        $archived = self::archivedNames($existing);
 
         $update = 0;
         foreach ($geoIds as $geoId) {
@@ -176,6 +187,7 @@ final class ParcelGeoJsonImporter implements Importer
             details: [
                 'parcels' => count($geoIds),
                 'deeds' => $deedGroups,
+                'archived' => $archived,
             ],
             warnings: $warnings,
         );
@@ -198,7 +210,7 @@ final class ParcelGeoJsonImporter implements Importer
         $this->planConflicts = [];
         $this->pendingParents = [];
 
-        $stats = ['inserted' => 0, 'updated' => 0, 'deeds' => 0, 'owners' => 0, 'boundaries' => 0, 'decisions' => 0, 'portfolios' => 0, 'located' => 0, 'not_located' => 0, 'errors' => 0];
+        $stats = ['inserted' => 0, 'updated' => 0, 'deeds' => 0, 'owners' => 0, 'boundaries' => 0, 'decisions' => 0, 'portfolios' => 0, 'located' => 0, 'not_located' => 0, 'restored' => 0, 'errors' => 0];
         $warnings = [];
         $skipped = 0;
 
@@ -278,7 +290,7 @@ final class ParcelGeoJsonImporter implements Importer
 
         $written = DB::table('parcels')->whereIn('geo_id', array_map(strval(...), array_keys($outcomes)))->whereNotNull('deleted_at')
             ->get(['geo_id', 'parcel_no', 'deleted_at'])->all();
-        array_push($warnings, ...$this->archivedWarnings($written));
+        array_push($warnings, ...self::archivedWarnings(self::archivedNames($written)));
 
         $created = count(array_filter($outcomes));
 
@@ -294,19 +306,17 @@ final class ParcelGeoJsonImporter implements Importer
                 'decisions' => $stats['decisions'],
                 'portfolios' => $stats['portfolios'],
                 'located' => $stats['located'],
+                'restored' => $stats['restored'],
             ],
             warnings: $warnings,
         );
     }
 
     /**
-     * Archived parcels stay archived when a file updates them; said aloud, so
-     * nobody imports the same file again waiting for them to appear.
-     *
      * @param  array<array-key, \stdClass>  $parcels
-     * @return list<string>
+     * @return list<string> the archived ones, by parcel number
      */
-    private function archivedWarnings(array $parcels): array
+    private static function archivedNames(array $parcels): array
     {
         $names = [];
         foreach ($parcels as $parcel) {
@@ -315,6 +325,18 @@ final class ParcelGeoJsonImporter implements Importer
             }
         }
 
+        return $names;
+    }
+
+    /**
+     * Parcels left archived are said aloud, so nobody imports the same file
+     * again waiting for them to appear.
+     *
+     * @param  list<string>  $names
+     * @return list<string>
+     */
+    public static function archivedWarnings(array $names): array
+    {
         if ($names === []) {
             return [];
         }
@@ -373,7 +395,7 @@ final class ParcelGeoJsonImporter implements Importer
      * @param  array<string, mixed>  $options
      * @return array{legacy: bool, districts: list<array{name: string, district_id: int|null, city_id: int|null, match: string}>,
      *     district_match: string, parcel_districts: array<string, int>, default_city_id: int|null, plan_placeholders: list<string>, borders: string, qrar: string,
-     *     folder: string, portfolios: bool, shared_phones: bool, deedless: string, no_plan: string, office_id: int|null, office_name: string}
+     *     folder: string, portfolios: bool, shared_phones: bool, restore_archived: bool, user_id: int|null, deedless: string, no_plan: string, office_id: int|null, office_name: string}
      */
     public static function options(array $options): array
     {
@@ -422,6 +444,9 @@ final class ParcelGeoJsonImporter implements Importer
             'portfolios' => (bool) ($options['portfolios'] ?? false),
             // One phone opening several owners (an office's number on a family): only when chosen.
             'shared_phones' => (bool) ($options['shared_phones'] ?? false),
+            // Archived parcels of the file come back to the lists: only when chosen, and logged under who chose it.
+            'restore_archived' => (bool) ($options['restore_archived'] ?? false),
+            'user_id' => is_numeric($options['user_id'] ?? null) ? (int) $options['user_id'] : null,
             'deedless' => $pick('deedless', ['placeholder', 'skip'], 'placeholder'),
             // A parcel with no real plan: into its district's stand-in plan, or no plan.
             'no_plan' => $pick('no_plan', ['district_plan', 'none'], $legacy ? 'none' : 'district_plan'),
@@ -454,10 +479,10 @@ final class ParcelGeoJsonImporter implements Importer
          * collide with the unique geo_id instead, and the import would fail on
          * a row it can plainly see.
          *
-         * Note what it does NOT do: an archived parcel stays archived even when
-         * the source file still contains it. Archiving is a decision a person
-         * made, and a nightly import should not quietly undo it. Restoring is
-         * done from the archive screen, on purpose, by someone accountable.
+         * An archived parcel stays archived even when the source file still
+         * contains it, unless the person importing chose to bring it back on
+         * the review screen. Archiving is a decision a person made; an import
+         * nobody reviewed should not quietly undo it.
          *
          * Written as find-then-write rather than a database upsert so it runs
          * the same on PostgreSQL and MariaDB; each group is one transaction.
@@ -474,6 +499,9 @@ final class ParcelGeoJsonImporter implements Importer
             'fall_in' => $this->enum('fall_in', $p['Fall_In'] ?? null),
         ]));
         $isNew ? $stats['inserted']++ : $stats['updated']++;
+        if (! $isNew && $o['restore_archived'] && $this->unarchive('parcels', $parcelId, $o['user_id'])) {
+            $stats['restored']++;
+        }
 
         // The parent (a building holding this flat), by its GEO ID; and the
         // parent owner, by national id — the owner this parcel stays under in
@@ -525,6 +553,9 @@ final class ParcelGeoJsonImporter implements Importer
             } else {
                 $deedId = (int) $existingDeedId;
                 DB::table('deeds')->where('id', $deedId)->update($deedFields + ['updated_at' => now()]);
+                if ($o['restore_archived']) {
+                    $this->unarchive('deeds', $deedId, $o['user_id']);
+                }
             }
         }
 
@@ -970,6 +1001,19 @@ final class ParcelGeoJsonImporter implements Importer
         }
 
         return [(int) DB::table($table)->insertGetId($match + $values + ['created_at' => now(), 'updated_at' => now()]), true];
+    }
+
+    /** Brings an archived row back, logged as the archive screen logs it; false when it was not archived. */
+    private function unarchive(string $table, int $id, ?int $userId): bool
+    {
+        $restored = DB::table($table)->where('id', $id)->whereNotNull('deleted_at')
+            ->update(['deleted_at' => null, 'archived_by' => null, 'updated_at' => now()]) > 0;
+
+        if ($restored) {
+            AuditLog::create(['user_id' => $userId, 'action' => $table.'.restore', 'target_type' => rtrim($table, 's'), 'target_id' => $id]);
+        }
+
+        return $restored;
     }
 
     /**

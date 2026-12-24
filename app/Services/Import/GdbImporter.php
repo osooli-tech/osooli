@@ -308,6 +308,8 @@ final class GdbImporter implements Importer
             'folder' => $folder === [] ? 'ignore'
                 : (array_filter($folder, static fn (string $v): bool => mb_strlen($v) > 20 || preg_match('/\d/', $v) !== 1) !== [] ? 'ignore' : 'folder'),
             'portfolios' => $portfolios !== [],
+            // Uploading an archived parcel again nearly always means wanting it back.
+            'restore_archived' => true,
             'deedless' => 'placeholder',
             'no_plan' => 'district_plan',
             'office_id' => DB::table('engineering_offices')->where('name', 'مكتب الإسناد العالمي للاستشارات الهندسية')->value('id'),

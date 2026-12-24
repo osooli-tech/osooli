@@ -16,6 +16,22 @@
 
 <div class="mb-6 space-y-5">
 
+    {{-- Parcels of this file that were deleted (archived) before: bring them back, or only update them. --}}
+    @php $archived = $currentBatch->preview['details']['archived'] ?? []; @endphp
+    @if ($archived !== [])
+        <section class="rounded-xl border border-secondary/40 bg-secondary/5 dark:bg-secondary/10 p-4">
+            @can('archive.restore')
+                <label class="{{ $radio }} font-semibold">
+                    <input type="checkbox" wire:model.live="options.restore_archived" class="mt-1">
+                    {{ trans_choice('imports.gdb.restore_archived', count($archived), ['count' => count($archived)]) }}
+                </label>
+                <p class="mt-1 ms-6 {{ $muted }}">{{ __('imports.gdb.restore_archived_hint', ['parcels' => implode('، ', array_slice($archived, 0, 10)).(count($archived) > 10 ? ' …' : '')]) }}</p>
+            @else
+                <p class="text-sm text-on-surface dark:text-white">{{ \App\Services\Import\ParcelGeoJsonImporter::archivedWarnings($archived)[0] }}</p>
+            @endcan
+        </section>
+    @endif
+
     {{-- 1. Layers --}}
     <section class="{{ $card }}">
         <h3 class="{{ $h3 }}"><span class="material-symbols-outlined text-[20px]">layers</span>{{ __('imports.gdb.layers') }}</h3>

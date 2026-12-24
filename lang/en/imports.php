@@ -208,6 +208,8 @@ return [
         'owners_count' => ':count distinct owners in the file, matched by national ID.',
         'odd_ids' => 'National IDs that are not 10 digits:',
         'portfolios' => 'Create owner portfolios from Real_Estate_portfolio (:count portfolios) and put each parcel in its portfolio',
+        'restore_archived' => '{1} Bring the archived parcel back to the list|[2,*] Bring the archived parcels back to the list (:count)',
+        'restore_archived_hint' => 'Archived before: :parcels. They come back with this file\'s data. Untick to update them and leave them archived.',
         'shared_phones' => 'Accept one phone for several owners',
         'shared_phones_hint' => 'When one phone appears on several owners (such as an office managing a family\'s land), it becomes one portal account that opens them all. Without this, the phone is enabled for the first owner only and the others wait for review.',
         'empty_never_erases' => 'An empty field in the file never erases the value on record.',
@@ -225,6 +227,7 @@ return [
             'or_keep' => 'Or leave it as set above.',
         ],
         'result' => [
+            'restored' => 'Parcels back from the archive',
             'deeds' => 'New deeds',
             'owners' => 'New owners',
             'boundaries' => 'Boundaries',

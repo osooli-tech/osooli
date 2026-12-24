@@ -169,6 +169,8 @@ final class ImportWizard extends Component
             'folder' => $pick($o['folder'] ?? null, ['folder', 'ignore'], 'ignore'),
             'portfolios' => (bool) ($o['portfolios'] ?? false),
             'shared_phones' => (bool) ($o['shared_phones'] ?? false),
+            // The same permission the archive page asks for.
+            'restore_archived' => (bool) ($o['restore_archived'] ?? false) && auth()->user()?->can('archive.restore'),
             'deedless' => $pick($o['deedless'] ?? null, ['placeholder', 'skip'], 'placeholder'),
             'no_plan' => $pick($o['no_plan'] ?? null, ['district_plan', 'none'], 'district_plan'),
             'office_id' => $int($o['office_id'] ?? null),

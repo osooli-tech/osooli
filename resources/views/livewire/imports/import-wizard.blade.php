@@ -192,7 +192,7 @@
 
                 @php
                     $extra = array_filter(array_intersect_key($currentBatch->result['details'] ?? [],
-                        array_flip(['deeds', 'owners', 'boundaries', 'decisions', 'portfolios', 'projects', 'buildings', 'custom'])));
+                        array_flip(['restored', 'deeds', 'owners', 'boundaries', 'decisions', 'portfolios', 'projects', 'buildings', 'custom'])));
                 @endphp
                 @if ($extra !== [])
                     <p class="mb-4 text-sm text-on-surface dark:text-white">
