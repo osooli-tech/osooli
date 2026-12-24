@@ -247,13 +247,30 @@ class PortalParcelsTest extends TestCase
         $this->assertTrue($this->owner->parcels()->whereKey($this->ownedParcel->id)->exists());
     }
 
-    public function test_a_parcel_whose_deed_is_old_no_longer_belongs_to_its_owner(): void
+    public function test_a_parcel_whose_only_deed_is_old_still_belongs_to_its_owner(): void
     {
         $this->ownedParcel->deeds()->update(['deed_status' => DeedStatus::Old->value]);
 
         $this->actingAsOwner($this->owner)
             ->get(route('portal.parcels.show', $this->ownedParcel->id))
-            ->assertNotFound();
+            ->assertOk();
+        $this->assertSame(1, $this->owner->currentDeeds()->where('parcel_id', $this->ownedParcel->id)->count());
+
+        // An archived parcel leaves the count, though its deed stays on record.
+        $this->ownedParcel->archive();
+        $this->assertSame(0, $this->owner->currentDeeds()->where('parcel_id', $this->ownedParcel->id)->count());
+    }
+
+    public function test_an_old_deed_loses_the_parcel_once_someone_else_holds_an_updated_one(): void
+    {
+        // The updated deed was entered first: its status decides, not its id.
+        $this->ownedParcel->deeds()->update(['deed_status' => DeedStatus::Updated->value]);
+        Deed::create(['parcel_id' => $this->ownedParcel->id, 'deed_no' => 'deed-old', 'deed_area' => 1000, 'deed_status' => DeedStatus::Old->value])
+            ->owners()->attach($this->otherOwner->id);
+
+        $this->assertFalse($this->otherOwner->parcels()->whereKey($this->ownedParcel->id)->exists());
+        $this->assertSame(0, $this->otherOwner->currentDeeds()->where('parcel_id', $this->ownedParcel->id)->count());
+        $this->assertSame(1, $this->owner->currentDeeds()->where('parcel_id', $this->ownedParcel->id)->count());
     }
 
     public function test_a_parcel_reissued_to_a_new_owner_leaves_the_previous_one(): void

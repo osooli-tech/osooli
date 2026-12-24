@@ -113,8 +113,9 @@ class Parcel extends Model
         );
     }
 
-    // The deed the parcel is held under: the latest one not marked Old. A deed
-    // imported with no status yet still counts — only Old means superseded.
+    // The deed the parcel is held under: the latest one not marked Old, or,
+    // when every deed is Old, the latest of them — an Old deed is superseded
+    // only by a newer one on record, never by its status alone.
     /** @return HasOne<Deed, $this> */
     public function heldDeed(): HasOne
     {
@@ -122,7 +123,15 @@ class Parcel extends Model
             ['id' => 'max'],
             fn (Builder $query) => $query->where(fn (Builder $q) => $q
                 ->where('deed_status', DeedStatus::Updated->value)
-                ->orWhereNull('deed_status')),
+                ->orWhereNull('deed_status')
+                ->orWhereNotExists(fn (\Illuminate\Database\Query\Builder $newer) => $newer
+                    ->selectRaw('1')
+                    ->from('deeds as d2')
+                    ->whereColumn('d2.parcel_id', 'deeds.parcel_id')
+                    ->whereNull('d2.deleted_at')
+                    ->where(fn (\Illuminate\Database\Query\Builder $s) => $s
+                        ->where('d2.deed_status', DeedStatus::Updated->value)
+                        ->orWhereNull('d2.deed_status')))),
         );
     }
 

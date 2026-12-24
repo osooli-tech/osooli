@@ -98,12 +98,9 @@ class Owner extends Authenticatable
     }
 
     /**
-     * This owner's deeds, restricted to the ones that are still each
-     * parcel's active deed. A parcel can carry more than one deed over time
-     * (Deed_No changes on a sale, gift, or re-registration); once a newer
-     * deed supersedes it, the old one stays in `deeds()` for history but
-     * must drop out here, or a transferred-away parcel would still count as
-     * held by its old owner.
+     * This owner's deeds that hold their parcel today, by the rule of
+     * Parcel::heldDeed(): the latest not marked Old, else the latest. A deed
+     * superseded by a newer one, or on an archived parcel, drops out.
      *
      * @return BelongsToMany<Deed, $this>
      */
@@ -113,11 +110,14 @@ class Owner extends Authenticatable
 
         // Query\Builder, not Eloquent\Builder: "d2" is a bare SQL alias for
         // the subquery, not a model Larastan can check columns against.
-        $relation->getQuery()->whereIn('deeds.id', function (\Illuminate\Database\Query\Builder $query): void {
-            $query->selectRaw('MAX(d2.id)')
+        $relation->getQuery()->whereHas('parcel')->where('deeds.id', '=', function (\Illuminate\Database\Query\Builder $query): void {
+            $query->select('d2.id')
                 ->from('deeds as d2')
                 ->whereColumn('d2.parcel_id', 'deeds.parcel_id')
-                ->where('d2.deed_status', DeedStatus::Updated->value);
+                ->whereNull('d2.deleted_at')
+                ->orderByRaw('CASE WHEN d2.deed_status = ? THEN 1 ELSE 0 END', [DeedStatus::Old->value])
+                ->orderByDesc('d2.id')
+                ->limit(1);
         });
 
         return $relation;
@@ -184,7 +184,7 @@ class Owner extends Authenticatable
      * Parcels this owner currently holds, reached through each parcel's
      * held deed (not just any deed they have ever been linked to) — a
      * parcel re-issued to a new owner must stop counting toward the old one.
-     * A deed with no status yet counts; only an Old one is superseded.
+     * An Old deed still holds the parcel until a newer one is on record.
      *
      * Every API read must start from here so an owner can only ever see
      * their own parcels.
