@@ -82,11 +82,13 @@ Route::prefix('portal')->name('portal.')->middleware('set.locale')->group(functi
         Route::get('/linked/{parcel}', [LinkedParcelController::class, 'show'])->name('linked.show');
 
         // Parcels owners offer for sale, shown to the others once staff approve them.
-        Route::get('/market', [ListingController::class, 'index'])->name('listings.index');
-        Route::get('/market/{listing}', [ListingController::class, 'show'])->name('listings.show');
-        Route::post('/market/{listing}/interest', [ListingController::class, 'interest'])->middleware(['portal.manage', 'throttle:10,1'])->name('listings.interest');
-        Route::post('/parcels/{parcel}/listing', [ListingController::class, 'store'])->middleware(['portal.manage:sell', 'throttle:10,1'])->name('parcels.listing.store');
-        Route::delete('/listings/{listing}', [ListingController::class, 'destroy'])->middleware('portal.manage:sell')->name('listings.destroy');
+        Route::middleware('listings.enabled')->group(function (): void {
+            Route::get('/market', [ListingController::class, 'index'])->name('listings.index');
+            Route::get('/market/{listing}', [ListingController::class, 'show'])->name('listings.show');
+            Route::post('/market/{listing}/interest', [ListingController::class, 'interest'])->middleware(['portal.manage', 'throttle:10,1'])->name('listings.interest');
+            Route::post('/parcels/{parcel}/listing', [ListingController::class, 'store'])->middleware(['portal.manage:sell', 'throttle:10,1'])->name('parcels.listing.store');
+            Route::delete('/listings/{listing}', [ListingController::class, 'destroy'])->middleware('portal.manage:sell')->name('listings.destroy');
+        });
 
         Route::get('/documents', [DocumentController::class, 'list'])->middleware('portal.manage:documents')->name('documents.index');
         Route::get('/modification-requests', [ModificationRequestController::class, 'index'])->name('modification-requests.index');

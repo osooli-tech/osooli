@@ -5,7 +5,10 @@ declare(strict_types=1);
 return [
     'nav' => 'Parcels for sale',
     'title' => 'Parcels for sale',
-    'subtitle' => 'Parcels other owners offer for sale, approved by Sukooki — contact the seller directly',
+    'subtitle' => 'Parcels other owners offer for sale, approved by Sukooki',
+    'soon_title' => 'Coming soon',
+    'soon_text' => 'Coming soon: offering parcels once the licences are complete',
+    'staff_disabled' => 'Offering parcels for sale is off: owners see no listing, and approving one does not publish it.',
     'empty' => 'No parcels are listed right now',
     'privacy_note' => 'No price, deed, owner name or number is shown — Sukooki arranges the contact between you',
     'count' => ':count parcels listed',

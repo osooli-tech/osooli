@@ -818,6 +818,7 @@ curl 'https://.../api/v1/parcels' \
 | `GET /account/explorer` | مستكشف النظرة الشاملة: `owners[{id, name, color, can_manage, parcels, area, value}]` و`parcels[{id, parcel_no, plan_no, district, city, asset_type, area, value, owners[{id, share}], geometry}]`. كل قطعة مرة واحدة، و`area`/`value` بأنصبة ملاك الحساب مجتمعين | — |
 | `POST /parcels/{id}/photos` | رفع صور القطعة (multipart `photos[]`، حتى 10، jpg/png/webp ≤ 10MB)، تنتظر مراجعة الموظف | `upload_photos` |
 | `GET /parcels/{id}/photos/mine` | صور المالك على القطعة التي لم تظهر بعد: `[{id, status: pending\|rejected, original_name, rejection_reason, uploaded_at}]`. المعتمدة تظهر في `documents` | — |
+| كل مسارات `listings` | **متوقفة حاليًا** (`LISTINGS_ENABLED=false`) حتى صدور التراخيص: ترد `404` مع `message`. يُخفى قسم البيع وزر العرض في التطبيق ويظهر مكانهما «قريبًا» | — |
 | `GET /listings` | السوق: العروض المعتمدة، بلا سعر ولا صك ولا اسم بائع. `is_mine` و`my_interest` لكل عرض | — |
 | `GET /listings/{id}` | عرض واحد | — |
 | `GET /listings/mine` | عروض المالك الحالي وحالاتها | — |

@@ -647,7 +647,12 @@
 
 {{-- ── Offer for sale ─────────────────────────────────────────────────── --}}
 @php $owner = auth('owner')->user(); @endphp
-@if ($portalCan['sell'])
+@if (! config('listings.enabled'))
+<div class="mt-5 flex items-center gap-3 bg-surface-container-lowest dark:bg-[#1a1f2e] rounded-2xl p-5 border border-outline-variant dark:border-white/10 shadow-sm">
+    <span class="material-symbols-outlined text-[20px] text-tertiary dark:text-tertiary-container">storefront</span>
+    <p class="text-sm font-medium">{{ __('listings.soon_text') }}</p>
+</div>
+@elseif ($portalCan['sell'])
 <div class="mt-5 bg-surface-container-lowest dark:bg-[#1a1f2e] rounded-2xl p-5 border border-outline-variant dark:border-white/10 shadow-sm">
     <div class="flex items-center gap-2 mb-1">
         <span class="material-symbols-outlined text-[18px] text-tertiary">sell</span>

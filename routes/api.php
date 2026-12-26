@@ -72,13 +72,15 @@ Route::middleware(['auth:sanctum', 'portal.account', 'throttle:120,1'])->group(f
     Route::get('documents/{document}/download', [DocumentController::class, 'download'])->middleware('portal.manage:documents')->name('api.documents.download');
 
     // Parcels owners offer for sale; others see an approved one without price, deed or name.
-    Route::get('listings', [ListingController::class, 'index'])->name('api.listings.index');
-    Route::get('listings/mine', [ListingController::class, 'mine'])->name('api.listings.mine');
-    Route::get('listings/interests', [ListingController::class, 'interests'])->name('api.listings.interests');
-    Route::get('listings/{listing}', [ListingController::class, 'show'])->whereNumber('listing')->name('api.listings.show');
-    Route::post('listings/{listing}/interest', [ListingController::class, 'interest'])->whereNumber('listing')->middleware(['portal.manage', 'throttle:10,1'])->name('api.listings.interest');
-    Route::delete('listings/{listing}', [ListingController::class, 'destroy'])->whereNumber('listing')->middleware('portal.manage:sell')->name('api.listings.destroy');
-    Route::post('parcels/{parcel}/listing', [ListingController::class, 'store'])->whereNumber('parcel')->middleware(['portal.manage:sell', 'throttle:10,1'])->name('api.listings.store');
+    Route::middleware('listings.enabled')->group(function (): void {
+        Route::get('listings', [ListingController::class, 'index'])->name('api.listings.index');
+        Route::get('listings/mine', [ListingController::class, 'mine'])->name('api.listings.mine');
+        Route::get('listings/interests', [ListingController::class, 'interests'])->name('api.listings.interests');
+        Route::get('listings/{listing}', [ListingController::class, 'show'])->whereNumber('listing')->name('api.listings.show');
+        Route::post('listings/{listing}/interest', [ListingController::class, 'interest'])->whereNumber('listing')->middleware(['portal.manage', 'throttle:10,1'])->name('api.listings.interest');
+        Route::delete('listings/{listing}', [ListingController::class, 'destroy'])->whereNumber('listing')->middleware('portal.manage:sell')->name('api.listings.destroy');
+        Route::post('parcels/{parcel}/listing', [ListingController::class, 'store'])->whereNumber('parcel')->middleware(['portal.manage:sell', 'throttle:10,1'])->name('api.listings.store');
+    });
 
     Route::get('modification-requests', [ModificationRequestController::class, 'index'])->name('api.modification-requests.index');
     Route::post('modification-requests', [ModificationRequestController::class, 'store'])->middleware('portal.manage:request_changes')->name('api.modification-requests.store');

@@ -79,6 +79,11 @@ function listingsReviewMap(collection, labels) {
 @section('content')
     <div class="mb-5">
         <p class="text-sm text-on-surface-variant dark:text-on-primary-container">{{ __('listings.staff_subtitle') }}</p>
+        @unless (config('listings.enabled'))
+            <p class="mt-3 flex items-center gap-2 rounded-xl px-4 py-3 text-sm bg-tertiary-container/20 text-on-surface dark:text-white">
+                <span class="material-symbols-outlined text-[18px] text-tertiary dark:text-tertiary-container">visibility_off</span>{{ __('listings.staff_disabled') }}
+            </p>
+        @endunless
     </div>
 
     <livewire:listings.listing-index />

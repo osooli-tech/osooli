@@ -63,7 +63,7 @@
                 ['route' => 'portal.dashboard', 'label' => 'portal.nav_dashboard', 'icon' => 'grid_view'],
                 ['route' => 'portal.parcels.index', 'label' => 'portal.nav_parcels', 'icon' => 'map'],
                 ...(($hasLinkedParcels ?? false) ? [['route' => 'portal.linked.index', 'label' => 'portal.nav_linked', 'icon' => 'family_restroom']] : []),
-                ['route' => 'portal.listings.index', 'label' => 'listings.nav', 'icon' => 'storefront'],
+                ['route' => 'portal.listings.index', 'label' => 'listings.nav', 'icon' => 'storefront', 'soon' => ! config('listings.enabled')],
                 ...(\App\Models\PortalSetting::allows(\App\Models\PortalSetting::SHOW_VALUE) ? [['route' => 'portal.services.valuation', 'label' => 'nav.services_valuation', 'icon' => 'assessment']] : []),
                 ...(($portalCan['documents_any'] ?? true) ? [['route' => 'portal.documents.index', 'label' => 'portal.nav_documents', 'icon' => 'folder']] : []),
                 ['route' => 'portal.modification-requests.index', 'label' => 'portal.nav_requests', 'icon' => 'edit_note'],
@@ -75,6 +75,15 @@
                         || ($item['route'] === 'portal.linked.index' && request()->routeIs('portal.linked.*'))
                         || ($item['route'] === 'portal.listings.index' && request()->routeIs('portal.listings.*'));
                 @endphp
+                @if ($item['soon'] ?? false)
+                    {{-- Not open yet: shown with its badge, and nothing to click --}}
+                    <div aria-disabled="true" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-primary-fixed-dim/70 cursor-default">
+                        <span class="material-symbols-outlined text-[22px] shrink-0">{{ $item['icon'] }}</span>
+                        <span class="flex-1">{{ __($item['label']) }}</span>
+                        <span class="text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-tertiary-container/40 text-tertiary-container shrink-0">{{ __('nav.services_coming_soon_badge') }}</span>
+                    </div>
+                    @continue
+                @endif
                 <a href="{{ route($item['route'], $item['params'] ?? []) }}"
                    class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-150
                           {{ $isActive
