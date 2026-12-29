@@ -137,30 +137,23 @@ function ownersMap() {
                     id: 'parcels-outline', type: 'line', source: 'parcels',
                     paint: { 'line-color': '#39ff14', 'line-width': 1.75 },
                 });
-                this.map.addLayer({
-                    id: 'parcels-labels', type: 'symbol', source: 'parcels',
-                    layout: {
-                        'text-field': ['to-string', ['get', 'parcel_no']],
-                        'text-size': 11,
-                        'text-font': ['Open Sans Bold', 'Arial Unicode MS Bold'],
-                    },
-                    paint: {
-                        'text-color': '#002444',
-                        'text-halo-color': '#ffffff',
-                        'text-halo-width': 1.5,
-                    },
+                this.map.addSource('parcel-pins', { type: 'geojson', data: this.empty() });
+                window.sakukiParcelPins(this.map, {
+                    source: 'parcel-pins', pins: 'parcels-pins', labels: 'parcels-labels', colour: '#00b386', number: 'parcel_no',
                 });
 
                 this.mapReady = true;
                 this.apply();
             });
 
-            this.map.on('click', 'parcels-fill', (e) => {
-                const id = e.features[0].properties.id;
-                if (id) window.location.href = '/parcels/' + id;
+            ['parcels-fill', 'parcels-pins'].forEach((layer) => {
+                this.map.on('click', layer, (e) => {
+                    const id = e.features[0].properties.id;
+                    if (id) window.location.href = '/parcels/' + id;
+                });
+                this.map.on('mouseenter', layer, () => { this.map.getCanvas().style.cursor = 'pointer'; });
+                this.map.on('mouseleave', layer, () => { this.map.getCanvas().style.cursor = ''; });
             });
-            this.map.on('mouseenter', 'parcels-fill', () => { this.map.getCanvas().style.cursor = 'pointer'; });
-            this.map.on('mouseleave', 'parcels-fill', () => { this.map.getCanvas().style.cursor = ''; });
 
             // Raised by the owners table when a row's map button is pressed
             window.addEventListener('owner-map-select', (e) => {
@@ -240,6 +233,7 @@ function ownersMap() {
 
         render(features) {
             this.map.getSource('parcels').setData({ type: 'FeatureCollection', features });
+            this.map.getSource('parcel-pins').setData(window.sakukiPinPoints(features));
 
             if (! features.length) return;
 

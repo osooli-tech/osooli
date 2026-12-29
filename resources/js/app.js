@@ -192,6 +192,59 @@ window.sakukiMapLabels = function sakukiMapLabels(map) {
     });
 };
 
+// ── Parcel pins ────────────────────────────────────────────────────────────
+// Seen from the whole city a small parcel is under a pixel, and Mapbox leaves
+// it out. A numbered pin stands for it on every map until its shape is legible.
+window.sakukiPinPoints = function sakukiPinPoints(features) {
+    const centreOf = (geometry) => {
+        const points = geometry.coordinates.flat(geometry.type === 'MultiPolygon' ? 2 : 1);
+        const middle = (axis) => {
+            const values = points.map((point) => point[axis]);
+            return (Math.min(...values) + Math.max(...values)) / 2;
+        };
+        return [middle(0), middle(1)];
+    };
+
+    return {
+        type: 'FeatureCollection',
+        features: features
+            .filter((feature) => feature.geometry?.coordinates?.length)
+            .map((feature) => ({ ...feature, geometry: { type: 'Point', coordinates: centreOf(feature.geometry) } })),
+    };
+};
+
+// The number sits above the pin, then moves onto the shape as the pin fades.
+window.sakukiParcelPins = function sakukiParcelPins(map, { source, pins, labels, colour, number, labelPaint = {} }) {
+    const fade = ['interpolate', ['linear'], ['zoom'], 15, 1, 16.5, 0];
+
+    map.addLayer({
+        id: pins,
+        type: 'circle',
+        source,
+        maxzoom: 16.5,
+        paint: {
+            'circle-color': colour,
+            'circle-radius': ['interpolate', ['linear'], ['zoom'], 5, 7, 9, 9, 15, 7, 16.5, 3],
+            'circle-stroke-color': '#ffffff',
+            'circle-stroke-width': 2.5,
+            'circle-opacity': fade,
+            'circle-stroke-opacity': fade,
+        },
+    });
+    map.addLayer({
+        id: labels,
+        type: 'symbol',
+        source,
+        layout: {
+            'text-field': ['to-string', ['coalesce', ['get', number], '']],
+            'text-size': ['interpolate', ['linear'], ['zoom'], 9, 12, 18, 15],
+            'text-font': ['Open Sans Bold', 'Arial Unicode MS Bold'],
+            'text-offset': ['interpolate', ['linear'], ['zoom'], 15, ['literal', [0, -1.5]], 16.5, ['literal', [0, 0]]],
+        },
+        paint: { 'text-color': '#ffffff', 'text-halo-color': '#0b1c30', 'text-halo-width': 2, ...labelPaint },
+    });
+};
+
 // ── Basemap switch ─────────────────────────────────────────────────────────
 // One Mapbox control for every map on the site: flips between the aerial and
 // the street background. setStyle() wipes the map's own layers, so each map

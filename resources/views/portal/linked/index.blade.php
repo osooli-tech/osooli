@@ -155,13 +155,16 @@ document.addEventListener('alpine:init', () => {
                 map.addSource('lk', { type: 'geojson', data: this.features() });
                 map.addLayer({ id: 'lk-fill', type: 'fill', source: 'lk', paint: { 'fill-color': ['get', 'color'], 'fill-opacity': 0.55 } });
                 map.addLayer({ id: 'lk-edge', type: 'line', source: 'lk', paint: { 'line-color': '#ffffff', 'line-width': 1.6 } });
-                map.addLayer({ id: 'lk-label', type: 'symbol', source: 'lk', minzoom: 14, layout: { 'text-field': ['get', 'no'], 'text-size': 12 }, paint: { 'text-color': '#ffffff', 'text-halo-color': '#0b1c30', 'text-halo-width': 2 } });
+                map.addSource('lk-points', { type: 'geojson', data: window.sakukiPinPoints(this.features().features) });
+                window.sakukiParcelPins(map, { source: 'lk-points', pins: 'lk-pin', labels: 'lk-label', colour: ['get', 'color'], number: 'no' });
                 if (framed) return;
                 framed = true;
                 this.fit(0);
-                map.on('click', 'lk-fill', (e) => { window.location.href = e.features[0].properties.url; });
-                map.on('mouseenter', 'lk-fill', () => { map.getCanvas().style.cursor = 'pointer'; });
-                map.on('mouseleave', 'lk-fill', () => { map.getCanvas().style.cursor = ''; });
+                ['lk-fill', 'lk-pin'].forEach((layer) => {
+                    map.on('click', layer, (e) => { window.location.href = e.features[0].properties.url; });
+                    map.on('mouseenter', layer, () => { map.getCanvas().style.cursor = 'pointer'; });
+                    map.on('mouseleave', layer, () => { map.getCanvas().style.cursor = ''; });
+                });
             });
         },
         show(index) {
@@ -169,6 +172,7 @@ document.addEventListener('alpine:init', () => {
             this.$root.scrollIntoView({ behavior: 'smooth', block: 'start' });
             if (! this.map || ! this.map.getSource('lk')) return;
             this.map.getSource('lk').setData(this.features());
+            this.map.getSource('lk-points').setData(window.sakukiPinPoints(this.features().features));
             this.fit();
         },
         fit(duration = 800) {

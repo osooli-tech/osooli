@@ -92,32 +92,34 @@ if (! container) {
             return points.map(([lng, lat]) => ({ lat, lng }));
         }
 
+        // Highlights one parcel and opens its details beside the map.
+        function selectParcel(id, feature, lngLat) {
+            if (selectedId !== null) {
+                map.setFeatureState({ source: 'parcels', id: selectedId }, { selected: false });
+            }
+            selectedId = id;
+            selectedLngLat = lngLat;
+            map.setFeatureState({ source: 'parcels', id }, { selected: true });
+
+            window.dispatchEvent(new CustomEvent('parcel-selected', {
+                detail: { ...feature.properties, corners: extractCorners(feature.geometry) },
+            }));
+        }
+
+        function flyToParcel(feature) {
+            const coords = feature.geometry?.coordinates;
+            if (! coords) return;
+            const bounds = new mapboxgl.LngLatBounds();
+            (feature.geometry.type === 'Polygon' ? coords[0] : coords.flat(2)).forEach((c) => bounds.extend(c));
+            map.fitBounds(bounds, { padding: 120, maxZoom: 18 });
+            selectParcel(feature.properties.id, feature, bounds.getCenter());
+        }
+
         function addParcelLayers() {
             const geoUrl = container.dataset.geojsonUrl;
             if (! geoUrl) return;
 
             map.addSource('parcels', { type: 'geojson', data: geoUrl, promoteId: 'id' });
-
-            // A dot at each parcel's centroid, prominent at a wide zoom range
-            // and fading out by the zoom where the real polygon is legible.
-            // Without this, a parcel a few pixels across at medium zoom was
-            // only findable by its number label — this makes it a deliberate,
-            // visible mark that yields to the real shape as the user zooms in,
-            // rather than the shape simply staying invisible until then.
-            map.addSource('parcel-markers', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
-
-            map.addLayer({
-                id: 'parcels-markers',
-                type: 'circle',
-                source: 'parcel-markers',
-                paint: {
-                    'circle-radius': ['interpolate', ['linear'], ['zoom'], 5, 3, 12, 7, 16, 0],
-                    'circle-color': colours.parcels_fill,
-                    'circle-opacity': ['interpolate', ['linear'], ['zoom'], 5, 0.9, 12, 0.8, 16, 0],
-                    'circle-stroke-color': isDarkMode ? '#0d1420' : '#ffffff',
-                    'circle-stroke-width': 1.5,
-                },
-            });
 
             map.addLayer({
                 id: 'parcels-fill',
@@ -152,31 +154,18 @@ if (! container) {
                 },
             });
 
-            // Parcel number labels. Both size and halo grow with zoom — at a
-            // medium default zoom a small parcel's polygon is only a few
-            // pixels across, and a full-size halo at that scale used to
-            // paint the whole shape a flat white instead of the fill colour
-            // showing through around a small dark parcel number.
-            //
-            // Text colour is theme-aware for the same reason: the fixed navy
-            // '#002444' effectively disappeared against the dark-v11 basemap,
-            // leaving only its white halo visible — which read as "the parcel
-            // itself is white" rather than as a label.
-            map.addLayer({
-                id: 'parcels-labels',
-                type: 'symbol',
-                source: 'parcels',
-                layout: {
-                    'text-field': ['to-string', ['get', 'parcel_no']],
-                    'text-size': ['interpolate', ['linear'], ['zoom'], 10, 8, 14, 11, 18, 15],
-                    'text-font': ['Open Sans Bold', 'Arial Unicode MS Bold'],
-                    'text-allow-overlap': false,
-                    'text-ignore-placement': false,
-                },
-                paint: {
+            // Pins and numbers share one point source, filled with the parcels below.
+            // The number follows the theme: navy text vanished on the dark basemap.
+            map.addSource('parcel-markers', { type: 'geojson', data: window.sakukiPinPoints([]) });
+            window.sakukiParcelPins(map, {
+                source: 'parcel-markers',
+                pins: 'parcels-markers',
+                labels: 'parcels-labels',
+                colour: colours.parcels_fill,
+                number: 'parcel_no',
+                labelPaint: {
                     'text-color': isDarkMode ? '#e8ecf5' : '#002444',
                     'text-halo-color': isDarkMode ? '#0d1420' : '#ffffff',
-                    'text-halo-width': ['interpolate', ['linear'], ['zoom'], 10, 0.4, 14, 1.5],
                 },
             });
 
@@ -189,9 +178,7 @@ if (! container) {
             // which hid every other cluster entirely — a real problem once a
             // production check showed parcels spread across ~300km in
             // several separate groups, not one city's worth close together.
-            // The centroid-dot layer above is what makes framing everything
-            // workable here: without it, a view wide enough to show every
-            // cluster left individual parcels too small to see at all.
+            // The pins above are what makes framing everything workable here.
             const positionCamera = (features) => {
                 if (cameraPositioned || ! features.length) return;
                 const bounds = new mapboxgl.LngLatBounds();
@@ -207,29 +194,10 @@ if (! container) {
                 }
             };
 
-            // The centroid-dot layer's own source data, built from the same
-            // centroid_lat/centroid_lng the camera centring above uses. Runs
-            // every time this function's caller does — including after a
-            // basemap switch, which rebuilds every source and layer from
-            // scratch and would otherwise leave this one permanently empty.
-            const populateMarkers = (features) => {
-                if (! features.length) return;
-
-                const points = features
-                    .filter((f) => typeof f.properties?.centroid_lng === 'number' && typeof f.properties?.centroid_lat === 'number')
-                    .map((f) => ({
-                        type: 'Feature',
-                        geometry: { type: 'Point', coordinates: [f.properties.centroid_lng, f.properties.centroid_lat] },
-                        properties: f.properties,
-                    }));
-
-                map.getSource('parcel-markers')?.setData({ type: 'FeatureCollection', features: points });
-            };
-
             const applyBounds = (data) => {
                 if (! data.features?.length) return;
                 allFeatures = data.features;
-                populateMarkers(allFeatures);
+                map.getSource('parcel-markers')?.setData(window.sakukiPinPoints(allFeatures));
                 populateCityFilter(allFeatures);
                 activeFilter ? paintFilter() : positionCamera(allFeatures);
             };
@@ -246,17 +214,17 @@ if (! container) {
             // Click: highlight the parcel and dispatch event for Alpine parcel-detail panel
             map.on('click', 'parcels-fill', (e) => {
                 const feature = e.features[0];
-                if (selectedId !== null) {
-                    map.setFeatureState({ source: 'parcels', id: selectedId }, { selected: false });
-                }
-                selectedId = feature.id;
-                selectedLngLat = e.lngLat;
-                map.setFeatureState({ source: 'parcels', id: selectedId }, { selected: true });
-
-                window.dispatchEvent(new CustomEvent('parcel-selected', {
-                    detail: { ...feature.properties, corners: extractCorners(feature.geometry) },
-                }));
+                selectParcel(feature.id, feature, e.lngLat);
             });
+
+            // A pin is all there is to press from far out: fly to its parcel and open it.
+            map.on('click', 'parcels-markers', (e) => {
+                if (map.queryRenderedFeatures(e.point, { layers: ['parcels-fill'] }).length) return;
+                const match = allFeatures.find((f) => f.properties.id === e.features[0].properties.id);
+                if (match) flyToParcel(match);
+            });
+            map.on('mouseenter', 'parcels-markers', () => { map.getCanvas().style.cursor = 'pointer'; });
+            map.on('mouseleave', 'parcels-markers', () => { map.getCanvas().style.cursor = ''; });
 
             map.on('mousemove', 'parcels-fill', (e) => {
                 if (! e.features.length) return;
@@ -657,6 +625,7 @@ if (! container) {
         function applyColourMode() {
             if (! map.getLayer('parcels-fill')) return;
             map.setPaintProperty('parcels-fill', 'fill-color', fillColourExpression(colourMode));
+            map.setPaintProperty('parcels-markers', 'circle-color', fillColourExpression(colourMode));
             renderLegend(colourMode);
         }
 
@@ -811,23 +780,7 @@ if (! container) {
                     return String(p.parcel_no ?? '').includes(term) || String(p.deed_no ?? '').includes(term);
                 });
 
-                if (! match) return;
-
-                if (selectedId !== null) {
-                    map.setFeatureState({ source: 'parcels', id: selectedId }, { selected: false });
-                }
-                selectedId = match.properties.id;
-                map.setFeatureState({ source: 'parcels', id: selectedId }, { selected: true });
-
-                const coords = match.geometry?.coordinates;
-                const flat = match.geometry?.type === 'Polygon' ? coords[0] : coords.flat(2);
-                const bounds = new mapboxgl.LngLatBounds();
-                flat.forEach((c) => bounds.extend(c));
-                selectedLngLat = bounds.getCenter();
-                map.fitBounds(bounds, { padding: 120, maxZoom: 18 });
-                window.dispatchEvent(new CustomEvent('parcel-selected', {
-                    detail: { ...match.properties, corners: extractCorners(match.geometry) },
-                }));
+                if (match) flyToParcel(match);
             });
         }
         }).catch(() => {

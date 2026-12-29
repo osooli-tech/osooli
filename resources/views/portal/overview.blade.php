@@ -385,13 +385,7 @@ function accountExplorer(data, labels, urlTemplate, showValue) {
                 map.addLayer({ id: 'ex-focus', type: 'line', source: 'ex-shapes', filter: focus, paint: { 'line-color': '#ffe08f', 'line-width': 4 } });
                 // A pin for every parcel, so even a small one is seen from far out; it fades as the shapes take over.
                 map.addLayer({ id: 'ex-pulse', type: 'circle', source: 'ex-points', filter: focus, paint: { 'circle-color': '#ffe08f', 'circle-opacity': 0.35, 'circle-radius': 18 } });
-                map.addLayer({ id: 'ex-pin', type: 'circle', source: 'ex-points', paint: {
-                    'circle-color': ['get', 'color'], 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 2.5,
-                    'circle-radius': ['interpolate', ['linear'], ['zoom'], 5, 9, 12, 8, 15, 6, 17, 0],
-                    'circle-opacity': ['interpolate', ['linear'], ['zoom'], 14, 1, 16.5, 0],
-                    'circle-stroke-opacity': ['interpolate', ['linear'], ['zoom'], 14, 1, 16.5, 0],
-                } });
-                map.addLayer({ id: 'ex-label', type: 'symbol', source: 'ex-points', minzoom: 13.5, layout: { 'text-field': ['get', 'no'], 'text-size': 13, 'text-font': ['Open Sans Bold', 'Arial Unicode MS Bold'] }, paint: { 'text-color': '#ffffff', 'text-halo-color': '#0b1c30', 'text-halo-width': 2 } });
+                window.sakukiParcelPins(map, { source: 'ex-points', pins: 'ex-pin', labels: 'ex-label', colour: ['get', 'color'], number: 'no' });
 
                 if (framed) return;
                 framed = true;
