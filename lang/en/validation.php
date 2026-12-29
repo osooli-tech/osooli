@@ -126,6 +126,8 @@ return [
         'symbols' => 'The :attribute field must contain at least one symbol.',
         'uncompromised' => 'The given :attribute has appeared in a data leak. Please choose a different :attribute.',
     ],
+    'phone_number' => 'The :attribute is not valid. A Saudi number starts with 05, and any other with its country code, such as +962.',
+    'phone_office' => 'The :attribute is not valid. Write a Saudi number in full, and any other starting with its country code, such as +962.',
     'present' => 'The :attribute field must be present.',
     'present_if' => 'The :attribute field must be present when :other is :value.',
     'present_unless' => 'The :attribute field must be present unless :other is :value.',

@@ -13,6 +13,7 @@ use App\Support\Database\Spatial;
 use App\Support\DatabaseEnum;
 use App\Support\Geo\Locator;
 use App\Support\NationalId;
+use App\Support\PhoneNumber;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 use Throwable;
@@ -79,6 +80,9 @@ final class ParcelGeoJsonImporter implements Importer
      * @var array<string, list<string>>
      */
     private array $sharedPhones = [];
+
+    /** @var list<string> owners whose phone in the file is not a full number, so it was left out */
+    private array $invalidPhones = [];
 
     /**
      * Plans the file puts in a district other than the one on record,
@@ -207,6 +211,7 @@ final class ParcelGeoJsonImporter implements Importer
         $this->unknown = [];
         $this->pendingPhones = [];
         $this->sharedPhones = [];
+        $this->invalidPhones = [];
         $this->planConflicts = [];
         $this->pendingParents = [];
 
@@ -286,6 +291,10 @@ final class ParcelGeoJsonImporter implements Importer
 
         foreach ($this->pendingPhones as $phone => $names) {
             $warnings[] = __('imports.warnings.pending_phone', ['phone' => $phone, 'owners' => implode('، ', array_unique($names))]);
+        }
+
+        if ($this->invalidPhones !== []) {
+            $warnings[] = __('imports.warnings.invalid_phone', ['owners' => implode('، ', array_unique($this->invalidPhones))]);
         }
 
         $written = DB::table('parcels')->whereIn('geo_id', array_map(strval(...), array_keys($outcomes)))->whereNotNull('deleted_at')
@@ -738,11 +747,18 @@ final class ParcelGeoJsonImporter implements Importer
     private function portalPhone(int $ownerId, string $phone, bool $sharedPhones): void
     {
         $owner = Owner::query()->find($ownerId);
-        $normalised = Owner::normalisePhone($phone);
 
-        if ($owner === null || $normalised === '') {
+        if ($owner === null) {
             return;
         }
+
+        if (! PhoneNumber::isValid($phone)) {
+            $this->invalidPhones[] = (string) $owner->name;
+
+            return;
+        }
+
+        $normalised = PhoneNumber::normalise($phone);
 
         $access = app(PortalAccessService::class);
         $current = Owner::normalisePhone((string) $owner->phone);

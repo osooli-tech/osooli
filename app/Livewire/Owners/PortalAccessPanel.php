@@ -9,6 +9,7 @@ use App\Enums\PortalRelation;
 use App\Models\Owner;
 use App\Models\PortalAccountOwner;
 use App\Models\User;
+use App\Rules\Phone;
 use App\Services\Portal\PortalAccessService;
 use App\Support\OwnerScope;
 use Illuminate\Contracts\View\View;
@@ -41,7 +42,7 @@ class PortalAccessPanel extends Component
         $this->authorizeManage();
 
         $this->validate([
-            'phone' => ['required', 'string', 'regex:/^(?:\+?966|0)?5\d{8}$/'],
+            'phone' => ['required', 'string', 'max:30', new Phone],
             'relation' => ['required', 'in:self,delegate'],
         ], [], ['phone' => __('portal_accounts.phone')]);
 

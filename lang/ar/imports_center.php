@@ -135,6 +135,7 @@ return [
         'owner_without_name' => 'مالك بلا اسم ولا رقم هوية.',
         'owner_not_in_file' => 'المالك «:detail» مرتبط بالصك في النظام وليس في الملف؛ سيبقى مرتبطًا.',
         'owner_archived' => 'المالك «:detail» مؤرشف.',
+        'owner_phone_invalid' => 'رقم المالك «:detail» غير صحيح ولن يُحفظ. الرقم الدولي يبدأ برمز الدولة.',
         'shares_not_100' => 'مجموع نسب الملكية :detail% وليس 100%.',
         'area_mismatch' => 'مساحة الصك ومساحة المضلع مختلفتان بأكثر من 20% (:detail م²).',
         'not_a_number' => 'قيمة «:field» ليست رقمًا: :detail',

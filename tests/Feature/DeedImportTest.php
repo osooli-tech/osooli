@@ -118,6 +118,19 @@ class DeedImportTest extends TestCase
         $this->assertSame('0500000001', $this->salem->fresh()->phone);
     }
 
+    public function test_an_incomplete_owner_phone_is_flagged_and_the_one_on_record_stays(): void
+    {
+        $file = $this->exported();
+        $file['features'][0]['properties']['owners'][0]['phone'] = '055123456';
+
+        $run = $this->analyse($file);
+        $item = $this->items($run['id'])[0];
+
+        $this->assertContains('owner_phone_invalid', array_column($item['warnings'], 'code'));
+        $this->assertSame('link', $item['owners'][0]['action']);
+        $this->assertSame('0500000001', $this->salem->fresh()->phone);
+    }
+
     public function test_a_new_deed_with_a_new_owner_is_created_and_undo_removes_it(): void
     {
         $file = $this->exported();

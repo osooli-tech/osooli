@@ -102,6 +102,7 @@
                         dir="ltr"
                         class="w-full px-4 py-2.5 rounded-xl border border-surface-container-highest dark:border-[#2a3f55] bg-surface dark:bg-[#1a2e42] text-on-surface dark:text-white placeholder-on-surface-variant/60 focus:outline-none focus:ring-2 focus:ring-secondary focus:border-secondary text-sm transition-all"
                     >
+                    <p class="text-xs mt-1 text-on-surface-variant dark:text-white/60">{{ __('common.phone_hint') }}</p>
                     @error('phone')
                         <p class="text-error text-xs mt-1 flex items-center gap-1">
                             <span class="material-symbols-outlined text-xs">error</span>

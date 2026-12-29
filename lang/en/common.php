@@ -52,4 +52,7 @@ return [
     'unauthorized' => 'You do not have permission for this action',
 
     'conflict' => 'Someone else changed this record after you opened it. Your edit was not saved, so their work is not lost. Reopen the record to see its current state, then re-apply your change.',
+
+    // Under every phone field.
+    'phone_hint' => 'In Saudi Arabia: 05xxxxxxxx. Elsewhere: start with the country code, such as +962.',
 ];

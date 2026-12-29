@@ -6,6 +6,7 @@ namespace App\Livewire\Forms;
 
 use App\Models\Owner;
 use App\Models\User;
+use App\Rules\Phone;
 use App\Services\Portal\PortalAccessService;
 use App\Support\Concerns\WritesSafely;
 use Closure;
@@ -59,9 +60,9 @@ class OwnerForm extends Form
                 },
             ],
 
-            'phone' => ['nullable', 'string', 'regex:/^(?:\+?966|0)?5\d{8}$/'],
+            'phone' => ['nullable', 'string', 'max:30', new Phone],
             'email' => ['nullable', 'email', 'max:255'],
-            'whatsapp' => ['nullable', 'string', 'regex:/^(?:\+?966|0)?5\d{8}$/'],
+            'whatsapp' => ['nullable', 'string', 'max:30', new Phone],
         ];
     }
 

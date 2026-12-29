@@ -8,6 +8,7 @@ use App\Casts\EncryptedNationalId;
 use App\Enums\DeedStatus;
 use App\Support\Concerns\Archivable;
 use App\Support\NationalId;
+use App\Support\PhoneNumber;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -67,23 +68,10 @@ class Owner extends Authenticatable
         });
     }
 
-    /**
-     * Reduces any accepted phone format (05…, +9665…, 009665…) to one
-     * comparable national form: digits only, country prefix and leading
-     * zeros stripped.
-     */
+    /** See PhoneNumber: a Saudi number without its country code, any other with it. */
     public static function normalisePhone(string $phone): string
     {
-        $digits = preg_replace('/\D/', '', $phone) ?? '';
-
-        foreach (['00966', '966'] as $prefix) {
-            if (str_starts_with($digits, $prefix)) {
-                $digits = substr($digits, strlen($prefix));
-                break;
-            }
-        }
-
-        return ltrim($digits, '0');
+        return PhoneNumber::normalise($phone);
     }
 
     /** Every deed this owner has ever been linked to — includes a deed a

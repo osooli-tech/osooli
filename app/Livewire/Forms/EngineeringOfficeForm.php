@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Livewire\Forms;
 
 use App\Models\EngineeringOffice;
+use App\Rules\Phone;
 use App\Support\Concerns\WritesSafely;
 use Livewire\Form;
 
@@ -41,9 +42,7 @@ class EngineeringOfficeForm extends Form
             'name' => ['required', 'string', 'max:255'],
             'licenseNo' => ['nullable', 'string', 'max:100'],
 
-            // Same Saudi mobile shape OwnerForm accepts, but the column here is
-            // an office line, so a landline prefix has to pass as well.
-            'phone' => ['nullable', 'string', 'max:30', 'regex:/^(?:\+?966|0)?[1-9]\d{7,9}$/'],
+            'phone' => ['nullable', 'string', 'max:30', new Phone(office: true)],
 
             'email' => ['nullable', 'email', 'max:255'],
         ];

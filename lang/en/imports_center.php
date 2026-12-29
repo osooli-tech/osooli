@@ -135,6 +135,7 @@ return [
         'owner_without_name' => 'Owner with neither name nor national ID.',
         'owner_not_in_file' => 'Owner «:detail» is on this deed but not in the file; stays linked.',
         'owner_archived' => 'Owner «:detail» is archived.',
+        'owner_phone_invalid' => 'The phone of owner «:detail» is not valid and will not be saved. An international number starts with its country code.',
         'shares_not_100' => 'Ownership shares add up to :detail%, not 100%.',
         'area_mismatch' => 'Deed area and polygon area differ by more than 20% (:detail m²).',
         'not_a_number' => '«:field» is not a number: :detail',

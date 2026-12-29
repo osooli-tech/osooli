@@ -59,6 +59,19 @@ class ImportPortalAccountsTest extends TestCase
         $this->assertSame(5, Owner::where('phone_normalized', '536664026')->count());
     }
 
+    public function test_another_countrys_phone_opens_an_account_and_an_incomplete_one_is_named_and_left_out(): void
+    {
+        $abroad = app(ParcelGeoJsonImporter::class)->importFeatures([$this->binTalibFile('+962791234567')[0]]);
+
+        $this->assertCount(1, PortalAccount::findByPhone('00962791234567')?->usableOwnerIds() ?? []);
+        $this->assertStringNotContainsString('نجلاء', implode(' ', $abroad->warnings));
+
+        $short = app(ParcelGeoJsonImporter::class)->importFeatures([$this->binTalibFile('055123456')[1]]);
+
+        $this->assertStringContainsString('سعود عبدالله سعود', implode(' ', $short->warnings));
+        $this->assertSame(1, PortalAccount::count(), 'no account for a number nobody can receive a code on');
+    }
+
     public function test_with_shared_phones_off_one_owner_opens_and_four_wait_for_review(): void
     {
         $result = app(ParcelGeoJsonImporter::class)->importFeatures($this->binTalibFile());

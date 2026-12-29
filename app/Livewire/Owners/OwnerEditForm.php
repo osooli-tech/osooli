@@ -6,6 +6,7 @@ namespace App\Livewire\Owners;
 
 use App\Models\Owner;
 use App\Models\User;
+use App\Rules\Phone;
 use App\Services\Portal\PortalAccessService;
 use Closure;
 use Illuminate\Contracts\View\View;
@@ -72,7 +73,7 @@ class OwnerEditForm extends Component
                     $fail(__('validation.unique', ['attribute' => __('owners.national_id')]));
                 }
             }],
-            'phone' => ['nullable', 'string', 'regex:/^(?:\+?966|0)?5\d{8}$/'],
+            'phone' => ['nullable', 'string', 'max:30', new Phone],
         ], [], [
             'name' => __('owners.name'),
             'nationalId' => __('owners.national_id'),

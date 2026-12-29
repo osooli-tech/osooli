@@ -48,6 +48,7 @@
                 <span class="material-symbols-outlined text-[14px]">add</span>{{ __('portal_accounts.panel_add') }}
             </button>
         </form>
+        <p class="text-[11px] text-on-surface-variant dark:text-on-primary-container">{{ __('common.phone_hint') }}</p>
         @error('phone') <p class="text-xs text-error">{{ $message }}</p> @enderror
     @endif
 </div>

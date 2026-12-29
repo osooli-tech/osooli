@@ -6,6 +6,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StorePresentationRequest;
 use App\Models\PresentationRequest;
+use App\Support\PhoneNumber;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -42,7 +43,7 @@ class PresentationRequestController extends Controller
         $body = __('landing.request_mail_body', [
             'name' => $demoRequest->name,
             'phone' => $demoRequest->phone,
-            'whatsapp' => 'https://wa.me/'.$this->internationalise($demoRequest->phone),
+            'whatsapp' => 'https://wa.me/'.ltrim((string) PhoneNumber::international($demoRequest->phone), '+'),
             'message' => $demoRequest->message ?: __('landing.request_mail_no_message'),
             'date' => $demoRequest->created_at->format('Y-m-d H:i'),
         ]);
@@ -57,20 +58,5 @@ class PresentationRequestController extends Controller
                 'exception' => $e->getMessage(),
             ]);
         }
-    }
-
-    /**
-     * Turn any of the shapes the form accepts — 05XXXXXXXX, 5XXXXXXXX,
-     * +9665XXXXXXXX — into the bare 9665XXXXXXXX that wa.me links need.
-     */
-    private function internationalise(string $phone): string
-    {
-        $digits = preg_replace('/\D/', '', $phone) ?? '';
-
-        if (str_starts_with($digits, '966')) {
-            return $digits;
-        }
-
-        return '966'.ltrim($digits, '0');
     }
 }

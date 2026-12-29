@@ -100,6 +100,7 @@ return [
         'unknown_values' => 'Unknown values in «:field» were not written: :values',
         'shared_phone' => 'Phone :phone is now one account opening these owners: :owners. Check they all belong together; any of them can be revoked under Portal accounts.',
         'parcel_archived' => 'These parcels are archived: :parcels. An import updates them but does not bring them back to the lists; restore them from the Archive page.',
+        'invalid_phone' => 'Phone numbers that are not valid were not saved for: :owners. Write a Saudi number in full, or an international one with its country code such as +962, then import again or add it on the Owners page.',
         'pending_phone' => 'Phone :phone was not enabled for portal sign-in for: :owners, because it opens another owner or differs from the phone on record. Review it under Portal accounts → Waiting for review.',
     ],
     'gdb' => [

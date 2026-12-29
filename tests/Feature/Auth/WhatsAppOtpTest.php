@@ -48,6 +48,26 @@ class WhatsAppOtpTest extends TestCase
         });
     }
 
+    public function test_another_countrys_number_gets_the_code_under_its_own_country_code(): void
+    {
+        Http::fake(['api.ultramsg.test/*' => Http::response(['sent' => 'true', 'message' => 'ok', 'id' => 1])]);
+        $owner = Owner::create(['name' => 'مالك من الأردن', 'national_id' => '1000000034', 'phone' => '00962791234567']);
+
+        app(OwnerOtpService::class)->issue($this->portalAccountFor($owner));
+
+        Http::assertSent(fn (Request $request): bool => $request['to'] === '+962791234567');
+    }
+
+    public function test_an_incomplete_number_is_sent_nothing(): void
+    {
+        Http::fake();
+        $owner = Owner::create(['name' => 'مالك', 'national_id' => '1000000035', 'phone' => '055123456']);
+
+        app(OwnerOtpService::class)->issue($this->portalAccountFor($owner));
+
+        Http::assertNothingSent();
+    }
+
     public function test_a_refusal_is_logged_and_does_not_break_sign_in(): void
     {
         Http::fake(['api.ultramsg.test/*' => Http::response(['error' => 'Wrong token. Please provide token as a GET parameter.'], 401)]);

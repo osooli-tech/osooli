@@ -12,7 +12,6 @@ return [
     'create_title' => 'Add owner',
     'edit_title' => 'Edit owner',
     'national_id_hint' => 'Leave empty if not yet verified. No two owners may share one.',
-    'phone_hint' => 'Saudi number, with or without the country code.',
     'whatsapp' => 'WhatsApp',
     'parcel_count' => 'Parcels',
     'deed_count' => 'Deeds',

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Auth;
 
-use App\Models\Owner;
+use App\Support\PhoneNumber;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -24,10 +24,10 @@ class WhatsAppOtpSender
     {
         $instance = (string) config('services.ultramsg.instance');
         $token = (string) config('services.ultramsg.token');
-        $national = Owner::normalisePhone($phone);
+        $to = PhoneNumber::international($phone);
 
-        if ($instance === '' || $token === '' || $national === '') {
-            Log::error('WhatsApp OTP not sent: UltraMsg is not configured or the phone is empty.');
+        if ($instance === '' || $token === '' || $to === null) {
+            Log::error('WhatsApp OTP not sent: UltraMsg is not configured or the phone is not a full number.');
 
             return false;
         }
@@ -37,7 +37,7 @@ class WhatsAppOtpSender
                 ->timeout(self::TIMEOUT_SECONDS)
                 ->post(rtrim((string) config('services.ultramsg.url'), '/').'/'.$instance.'/messages/chat', [
                     'token' => $token,
-                    'to' => '+966'.$national,
+                    'to' => $to,
                     'body' => __('portal.otp_whatsapp_message', ['code' => $code, 'minutes' => $minutes], 'ar'),
                 ]);
         } catch (ConnectionException $e) {

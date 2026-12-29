@@ -9,6 +9,7 @@ use App\Support\Database\Spatial;
 use App\Support\DatabaseEnum;
 use App\Support\Geo\ParcelPlacement;
 use App\Support\ParcelGeometry;
+use App\Support\PhoneNumber;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
@@ -42,6 +43,9 @@ final class DeedImportAnalyzer
     public const DEED_FIELDS = ['deed_no', 'deed_date_hijri', 'deed_area', 'deed_status', 'deed_class'];
 
     public const OWNER_FIELDS = ['name', 'phone', 'email', 'whatsapp'];
+
+    /** Left out, with a warning, when the file's value is not a full number. */
+    private const PHONE_FIELDS = ['phone', 'whatsapp'];
 
     public const BOUNDARY_FIELDS = ['n_border', 'n_dim', 's_border', 's_dim', 'e_border', 'e_dim', 'w_border', 'w_dim', 'measured_area', 'survey_date', 'matches_deed'];
 
@@ -584,6 +588,12 @@ final class DeedImportAnalyzer
             }
 
             $key = OwnerMatcher::key($owner);
+            foreach (self::PHONE_FIELDS as $field) {
+                if ($owner[$field] !== null && ! PhoneNumber::isValid($owner[$field])) {
+                    $item['warnings'][] = ['code' => 'owner_phone_invalid', 'detail' => ($owner['name'] ?? $owner['national_id']).': '.$owner[$field]];
+                    $owner[$field] = null;
+                }
+            }
             $share = $owner['ownership_share'];
             if ($share !== null && ! is_numeric($share)) {
                 $item['errors'][] = ['code' => 'not_a_number', 'field' => 'ownership_share', 'detail' => $share];

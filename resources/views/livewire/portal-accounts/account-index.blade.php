@@ -50,6 +50,7 @@
                     <div>
                         <label for="new-phone" class="block text-xs font-medium mb-1">{{ __('portal_accounts.phone') }}</label>
                         <input id="new-phone" type="tel" dir="ltr" wire:model="newPhone" placeholder="05XXXXXXXX" class="{{ $inputCls }}">
+                        <p class="text-xs mt-1 text-on-surface-variant dark:text-on-primary-container">{{ __('common.phone_hint') }}</p>
                         @error('newPhone') <p class="text-xs text-error mt-1">{{ $message }}</p> @enderror
                     </div>
                     <div>

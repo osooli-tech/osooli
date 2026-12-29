@@ -44,6 +44,7 @@
                 <span>{{ __('landing.request_form_phone') }}</span>
                 <input type="tel" name="phone" required autocomplete="tel"
                        placeholder="{{ __('landing.request_form_phone_placeholder') }}">
+                <small>{{ __('common.phone_hint') }}</small>
             </label>
 
             <label class="modal-field">

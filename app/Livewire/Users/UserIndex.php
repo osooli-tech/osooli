@@ -7,6 +7,7 @@ namespace App\Livewire\Users;
 use App\Livewire\Concerns\FiltersByCreatedAt;
 use App\Models\AuditLog;
 use App\Models\User;
+use App\Rules\Phone;
 use Illuminate\Contracts\View\View;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Auth;
@@ -100,7 +101,7 @@ class UserIndex extends Component
             'formName' => ['required', 'string', 'max:255'],
             'formEmail' => ['required', 'email', 'max:255',
                 Rule::unique('users', 'email')->ignore($this->editingId)],
-            'formPhone' => ['nullable', 'string', 'max:30'],
+            'formPhone' => ['nullable', 'string', 'max:30', new Phone],
             'formRole' => ['required', 'string', Rule::exists('roles', 'name')],
         ];
 

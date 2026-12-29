@@ -211,6 +211,9 @@ class AccountApiTest extends TestCase
             ->patchJson('/api/v1/me', ['whatsapp' => '0512345678'])
             ->assertOk()
             ->assertJsonPath('data.whatsapp', '0512345678');
+
+        $this->patchJson('/api/v1/me', ['whatsapp' => '+962791234567'])->assertOk();
+        $this->patchJson('/api/v1/me', ['whatsapp' => '055123456'])->assertUnprocessable();
     }
 
     private function apiToken(Owner $owner, PortalAccount $account): string

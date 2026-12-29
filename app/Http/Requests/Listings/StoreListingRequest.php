@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Listings;
 
+use App\Rules\Phone;
 use App\Services\Listings\ParcelListingService;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -14,9 +15,6 @@ use Illuminate\Foundation\Http\FormRequest;
  */
 class StoreListingRequest extends FormRequest
 {
-    /** A Saudi mobile number, with or without the country code. */
-    public const PHONE_RULE = 'regex:/^(?:\+?966|0)?5\d{8}$/';
-
     /** @var string */
     protected $errorBag = ParcelListingService::ERROR_BAG;
 
@@ -30,11 +28,11 @@ class StoreListingRequest extends FormRequest
         $this->merge(['contact_phone' => preg_replace('/[\s-]+/', '', (string) $this->input('contact_phone'))]);
     }
 
-    /** @return array<string, list<string>> */
+    /** @return array<string, list<string|Phone>> */
     public function rules(): array
     {
         return [
-            'contact_phone' => ['required', 'string', self::PHONE_RULE],
+            'contact_phone' => ['required', 'string', 'max:20', new Phone],
         ];
     }
 

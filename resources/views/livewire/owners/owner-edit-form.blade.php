@@ -59,6 +59,7 @@
                        class="w-full px-2.5 py-1.5 text-sm rounded-lg data-tabular
                               bg-surface dark:bg-[#1a2435] border border-outline-variant dark:border-white/10
                               text-on-surface dark:text-white focus:outline-none focus:ring-2 focus:ring-secondary/40">
+                <p class="text-[11px] mt-1 text-on-surface-variant dark:text-on-primary-container">{{ __('common.phone_hint') }}</p>
                 @error('phone') <p class="text-[11px] text-error mt-1">{{ $message }}</p> @enderror
                 @if ($sharedWith !== [])
                     <div class="mt-2 rounded-lg p-2 text-[11px] bg-tertiary-container/30">

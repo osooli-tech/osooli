@@ -38,6 +38,7 @@
                            class="w-full bg-transparent border-0 rounded-[15px] py-4 ps-12 pe-4 text-lg tracking-[0.12em] data-tabular text-on-surface dark:text-white placeholder:tracking-normal placeholder:text-outline dark:placeholder:text-on-primary-container/50 focus:outline-none focus:ring-0">
                 </div>
             </div>
+            <p class="text-xs text-on-surface-variant dark:text-on-primary-container">{{ __('common.phone_hint') }}</p>
         </div>
 
         <button type="submit"

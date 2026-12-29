@@ -117,6 +117,7 @@
                 <div>
                     <label class="{{ $labelCls }}">{{ __('portal.profile_whatsapp') }}</label>
                     <input type="text" name="whatsapp" value="{{ old('whatsapp', $owner->whatsapp) }}" maxlength="30" dir="ltr" class="{{ $inputCls }}">
+                    <p class="text-xs mt-1 text-on-surface-variant dark:text-on-primary-container">{{ __('common.phone_hint') }}</p>
                     @error('whatsapp') <p class="text-xs text-error mt-1">{{ $message }}</p> @enderror
                 </div>
             </div>

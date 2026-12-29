@@ -59,7 +59,7 @@ class PresentationRequestTest extends TestCase
     }
 
     /** @dataProvider invalidPhoneProvider */
-    public function test_the_phone_must_look_like_a_saudi_mobile_number(string $phone): void
+    public function test_an_incomplete_phone_is_refused(string $phone): void
     {
         $this->postJson('/presentation-requests', [
             'name' => 'سالم العتيبي',
@@ -74,11 +74,12 @@ class PresentationRequestTest extends TestCase
             'too short' => ['05123'],
             'wrong leading digit' => ['0412345678'],
             'letters' => ['05abcdefgh'],
+            'another country without its code' => ['0791234567'],
         ];
     }
 
     /** @dataProvider validPhoneProvider */
-    public function test_accepted_saudi_mobile_number_formats(string $phone): void
+    public function test_accepted_phone_formats(string $phone): void
     {
         $this->postJson('/presentation-requests', [
             'name' => 'سالم العتيبي',
@@ -93,6 +94,7 @@ class PresentationRequestTest extends TestCase
             'local with leading zero' => ['0512345678'],
             'international with plus' => ['+966512345678'],
             'international without plus' => ['966512345678'],
+            'another country' => ['+962791234567'],
         ];
     }
 

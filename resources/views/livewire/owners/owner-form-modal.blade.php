@@ -36,7 +36,7 @@
                     <x-form.input name="form.phone"
                                   type="tel"
                                   :label="__('owners.phone')"
-                                  :hint="__('owners.phone_hint')"
+                                  :hint="__('common.phone_hint')"
                                   ltr />
                     @if ($sharedWith !== [])
                         <div class="rounded-lg p-3 text-sm bg-tertiary-container/30" role="alert">
@@ -53,7 +53,7 @@
                     <x-form.input name="form.whatsapp"
                                   type="tel"
                                   :label="__('owners.whatsapp')"
-                                  :hint="__('owners.phone_hint')"
+                                  :hint="__('common.phone_hint')"
                                   ltr />
 
                     <div class="flex items-center gap-3 pt-2">

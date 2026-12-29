@@ -48,6 +48,16 @@ class PortalAccountSignInTest extends TestCase
         $this->get(route('portal.dashboard'))->assertOk();
     }
 
+    public function test_an_owner_abroad_signs_in_with_the_country_code_written_either_way(): void
+    {
+        $owner = $this->owner('1', '00962791234567');
+        $this->ownAccount($owner);
+
+        foreach (['+962791234567', '00962791234567', '+٩٦٢ ٧٩١٢٣٤٥٦٧'] as $written) {
+            $this->post(route('portal.login.submit'), ['phone' => $written])->assertRedirect(route('portal.otp'));
+        }
+    }
+
     public function test_a_phone_whose_only_grant_is_pending_is_not_registered(): void
     {
         $owner = $this->owner('1', null);

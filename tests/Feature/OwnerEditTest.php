@@ -63,6 +63,21 @@ class OwnerEditTest extends TestCase
             ->assertHasErrors(['phone']);
     }
 
+    public function test_an_owner_abroad_keeps_their_number_while_the_name_is_corrected(): void
+    {
+        $owner = Owner::create(['name' => 'اسم قديم', 'national_id' => '1000000002', 'phone' => '00962791234567']);
+
+        Livewire::actingAs($this->editor())
+            ->test(OwnerEditForm::class, ['ownerId' => $owner->id])
+            ->call('edit')
+            ->set('name', 'الاسم الصحيح')
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $this->assertSame('الاسم الصحيح', $owner->refresh()->name);
+        $this->assertSame('00962791234567', $owner->phone);
+    }
+
     private function editor(): User
     {
         $user = User::create([

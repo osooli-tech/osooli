@@ -288,6 +288,7 @@
                                       border border-outline-variant dark:border-white/10
                                       text-on-surface dark:text-white focus:outline-none focus:ring-2 focus:ring-primary/40
                                       @error('formPhone') border-error ring-1 ring-error/40 @enderror" />
+                        <p class="mt-1 text-xs text-on-surface-variant dark:text-on-primary-container">{{ __('common.phone_hint') }}</p>
                         @error('formPhone')
                             <p class="mt-1 text-xs text-error">{{ $message }}</p>
                         @enderror

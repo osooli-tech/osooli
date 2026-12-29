@@ -101,6 +101,8 @@ return [
     'not_in' => ':attribute المختار غير صحيح.',
     'not_regex' => 'صيغة :attribute غير صحيحة.',
     'numeric' => 'يجب أن يكون :attribute رقماً.',
+    'phone_number' => ":attribute غير صحيح. السعودي يبدأ بـ 05، والدولي يبدأ برمز الدولة مثل \u{2066}+962\u{2069}.",
+    'phone_office' => ":attribute غير صحيح. اكتب الرقم السعودي كاملاً، والدولي يبدأ برمز الدولة مثل \u{2066}+962\u{2069}.",
     'present' => 'يجب إرسال حقل :attribute.',
     'prohibited' => 'حقل :attribute ممنوع.',
     'regex' => 'صيغة :attribute غير صحيحة.',

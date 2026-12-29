@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests;
 
+use App\Rules\Phone;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StorePresentationRequest extends FormRequest
@@ -14,14 +15,13 @@ class StorePresentationRequest extends FormRequest
     }
 
     /**
-     * @return array<string, list<string>>
+     * @return array<string, list<string|Phone>>
      */
     public function rules(): array
     {
         return [
             'name' => ['required', 'string', 'max:150'],
-            // Accepts 05XXXXXXXX, 5XXXXXXXX, +9665XXXXXXXX and 9665XXXXXXXX.
-            'phone' => ['required', 'string', 'regex:/^(?:\+?966|0)?5\d{8}$/'],
+            'phone' => ['required', 'string', 'max:20', new Phone],
             'message' => ['nullable', 'string', 'max:1000'],
         ];
     }
