@@ -14,11 +14,13 @@ use App\Models\Owner;
 use App\Models\Parcel;
 use App\Models\Plan;
 use App\Models\Region;
+use App\Models\User;
 use App\Services\Owner\OwnerPortfolioService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 use Livewire\Livewire;
+use Spatie\Permission\Models\Permission;
 use Tests\TestCase;
 
 class OwnerPortfolioTest extends TestCase
@@ -151,6 +153,71 @@ class OwnerPortfolioTest extends TestCase
         Livewire::test(PortfolioManager::class, ['ownerId' => $this->owner->id])
             ->assertViewHas('restIds', [$second->id])
             ->assertSee(__('owners.portfolio_unassigned'));
+    }
+
+    public function test_staff_without_the_edit_permission_read_portfolios_but_change_nothing(): void
+    {
+        $portfolio = $this->service->create($this->owner, 'مشروع أ');
+        $this->service->assign($this->owner, $this->ownedParcel, $portfolio);
+        $this->actingAs($this->staff([]));
+
+        $page = fn () => Livewire::test(PortfolioManager::class, ['ownerId' => $this->owner->id]);
+
+        $page()->assertOk()
+            ->assertSee('مشروع أ')
+            ->assertDontSee('createPortfolio')
+            ->assertDontSee('deletePortfolio')
+            ->assertDontSee('assign(');
+
+        $page()->set('newPortfolioName', 'مشروع ب')->call('createPortfolio')->assertForbidden();
+        $page()->set('renaming.'.$portfolio->id, 'اسم آخر')->call('renamePortfolio', $portfolio->id)->assertForbidden();
+        $page()->call('deletePortfolio', $portfolio->id)->assertForbidden();
+        $page()->call('assign', $this->ownedParcel->id, '')->assertForbidden();
+
+        $this->assertSame(['مشروع أ'], $this->owner->portfolios()->pluck('name')->all());
+        $this->assertSame(1, $this->service->summary($portfolio)['parcels']);
+    }
+
+    public function test_staff_with_the_edit_permission_manage_portfolios(): void
+    {
+        $this->actingAs($this->staff(['owners.edit']));
+
+        $page = Livewire::test(PortfolioManager::class, ['ownerId' => $this->owner->id])
+            ->set('newPortfolioName', 'مشروع أ')
+            ->call('createPortfolio')
+            ->assertHasNoErrors()
+            ->assertSee('deletePortfolio');
+
+        $portfolio = $this->owner->portfolios()->firstOrFail();
+
+        $page->call('assign', $this->ownedParcel->id, (string) $portfolio->id)->assertOk();
+        $this->assertSame(1, $this->service->summary($portfolio)['parcels']);
+
+        $page->set('renaming.'.$portfolio->id, 'مشروع ب')->call('renamePortfolio', $portfolio->id)->assertOk();
+        $this->assertSame('مشروع ب', $portfolio->refresh()->name);
+
+        $page->call('deletePortfolio', $portfolio->id)->assertOk();
+        $this->assertModelMissing($portfolio);
+    }
+
+    public function test_staff_limited_to_other_owners_cannot_open_this_one(): void
+    {
+        $staff = $this->staff(['owners.edit']);
+        $staff->scopedOwners()->attach(Owner::where('id', '!=', $this->owner->id)->firstOrFail());
+        $this->actingAs($staff);
+
+        Livewire::test(PortfolioManager::class, ['ownerId' => $this->owner->id])->assertForbidden();
+    }
+
+    /** @param  list<string>  $permissions */
+    private function staff(array $permissions): User
+    {
+        $user = User::factory()->create(['is_active' => true]);
+        foreach ($permissions as $name) {
+            Permission::findOrCreate($name, 'web');
+        }
+
+        return $user->givePermissionTo($permissions);
     }
 
     private function makeParcel(int $planId, string $parcelNo, ?float $price, Owner $owner): Parcel

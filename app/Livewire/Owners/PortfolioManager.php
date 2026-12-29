@@ -6,7 +6,9 @@ namespace App\Livewire\Owners;
 
 use App\Models\Owner;
 use App\Models\Parcel;
+use App\Models\User;
 use App\Services\Owner\OwnerPortfolioService;
+use App\Support\OwnerScope;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
@@ -28,6 +30,8 @@ class PortfolioManager extends Component
 
     public function createPortfolio(OwnerPortfolioService $service): void
     {
+        $this->authorizeEdit();
+
         $this->validate(['newPortfolioName' => ['required', 'string', 'max:100']], [], [
             'newPortfolioName' => __('owners.portfolio_name'),
         ]);
@@ -38,6 +42,8 @@ class PortfolioManager extends Component
 
     public function renamePortfolio(int $portfolioId, OwnerPortfolioService $service): void
     {
+        $this->authorizeEdit();
+
         $name = trim($this->renaming[$portfolioId] ?? '');
 
         if ($name === '') {
@@ -51,12 +57,16 @@ class PortfolioManager extends Component
 
     public function deletePortfolio(int $portfolioId, OwnerPortfolioService $service): void
     {
+        $this->authorizeEdit();
+
         $portfolio = $this->owner()->portfolios()->findOrFail($portfolioId);
         $service->delete($portfolio);
     }
 
     public function assign(int $parcelId, string $portfolioId, OwnerPortfolioService $service): void
     {
+        $this->authorizeEdit();
+
         $parcel = Parcel::findOrFail($parcelId);
 
         if ($portfolioId === '') {
@@ -87,11 +97,30 @@ class PortfolioManager extends Component
                 ]),
             'parcelRows' => $parcelRows,
             'ownerName' => $owner->name,
+            'mayEdit' => (bool) $this->user()?->can('owners.edit'),
         ]);
     }
 
+    /** Hiding the buttons does not stop a request sent straight at an action. */
+    private function authorizeEdit(): void
+    {
+        abort_unless($this->user()?->can('owners.edit') ?? false, 403);
+    }
+
+    /** The owner, refused when outside the signed-in user's scope. */
     private function owner(): Owner
     {
+        $scope = OwnerScope::ownerIds($this->user());
+        abort_unless($scope === null || in_array($this->ownerId, $scope, true), 403);
+
         return Owner::findOrFail($this->ownerId);
+    }
+
+    private function user(): ?User
+    {
+        /** @var User|null $user */
+        $user = auth()->user();
+
+        return $user;
     }
 }

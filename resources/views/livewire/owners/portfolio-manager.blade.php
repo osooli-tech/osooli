@@ -6,19 +6,21 @@
             <p class="text-xs font-semibold text-on-surface-variant dark:text-on-primary-container uppercase tracking-wide">
                 {{ __('owners.portfolios') }}
             </p>
-            <form wire:submit="createPortfolio" class="flex items-center gap-2">
-                <input type="text" wire:model="newPortfolioName"
-                       placeholder="{{ __('owners.portfolio_name') }}"
-                       class="w-40 px-2.5 py-1.5 text-xs rounded-lg
-                              bg-surface dark:bg-[#1a2435] border border-outline-variant dark:border-white/10
-                              text-on-surface dark:text-white focus:outline-none focus:ring-2 focus:ring-secondary/40">
-                <button type="submit"
-                        class="flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-lg
-                               bg-secondary/10 text-secondary hover:bg-secondary/20 transition-colors">
-                    <span class="material-symbols-outlined text-[14px]">add</span>
-                    {{ __('owners.add_portfolio') }}
-                </button>
-            </form>
+            @if ($mayEdit)
+                <form wire:submit="createPortfolio" class="flex items-center gap-2">
+                    <input type="text" wire:model="newPortfolioName"
+                           placeholder="{{ __('owners.portfolio_name') }}"
+                           class="w-40 px-2.5 py-1.5 text-xs rounded-lg
+                                  bg-surface dark:bg-[#1a2435] border border-outline-variant dark:border-white/10
+                                  text-on-surface dark:text-white focus:outline-none focus:ring-2 focus:ring-secondary/40">
+                    <button type="submit"
+                            class="flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-lg
+                                   bg-secondary/10 text-secondary hover:bg-secondary/20 transition-colors">
+                        <span class="material-symbols-outlined text-[14px]">add</span>
+                        {{ __('owners.add_portfolio') }}
+                    </button>
+                </form>
+            @endif
         </div>
         @error('newPortfolioName') <p class="text-xs text-error mb-2">{{ $message }}</p> @enderror
 
@@ -32,7 +34,9 @@
                     @php [$portfolio, $summary, $parcelIds] = [$row['portfolio'], $row['summary'], $row['parcelIds']]; @endphp
                     <div class="bg-surface dark:bg-[#1a2435] rounded-xl p-3 border border-outline-variant dark:border-white/10">
                         <div class="flex items-start justify-between gap-2 mb-1.5">
-                            @if (isset($renaming[$portfolio->id]))
+                            @if (! $mayEdit)
+                                <p class="font-semibold text-sm text-on-surface dark:text-white truncate">{{ $portfolio->name }}</p>
+                            @elseif (isset($renaming[$portfolio->id]))
                                 <input type="text" wire:model="renaming.{{ $portfolio->id }}"
                                        wire:keydown.enter="renamePortfolio({{ $portfolio->id }})"
                                        wire:blur="renamePortfolio({{ $portfolio->id }})"
@@ -45,11 +49,13 @@
                                     {{ $portfolio->name }}
                                 </button>
                             @endif
-                            <button type="button" wire:click="deletePortfolio({{ $portfolio->id }})"
-                                    wire:confirm="{{ __('owners.confirm_delete_portfolio') }}"
-                                    class="text-on-surface-variant dark:text-on-primary-container hover:text-error shrink-0">
-                                <span class="material-symbols-outlined text-[16px]">delete</span>
-                            </button>
+                            @if ($mayEdit)
+                                <button type="button" wire:click="deletePortfolio({{ $portfolio->id }})"
+                                        wire:confirm="{{ __('owners.confirm_delete_portfolio') }}"
+                                        class="text-on-surface-variant dark:text-on-primary-container hover:text-error shrink-0">
+                                    <span class="material-symbols-outlined text-[16px]">delete</span>
+                                </button>
+                            @endif
                         </div>
                         <div class="flex items-center gap-3 text-xs text-on-surface-variant dark:text-on-primary-container">
                             <span class="data-tabular">{{ $summary['parcels'] }} {{ __('owners.portfolio_parcels_unit') }}</span>
@@ -102,7 +108,7 @@
     {{-- Parcel assignment --}}
     <div>
         <p class="text-xs font-semibold text-on-surface-variant dark:text-on-primary-container uppercase tracking-wide mb-2">
-            {{ __('owners.assign_parcels') }}
+            {{ $mayEdit ? __('owners.assign_parcels') : __('owners.view_parcels') }}
         </p>
         <div class="overflow-x-auto rounded-xl border border-outline-variant dark:border-white/10">
             <table class="w-full text-xs">
@@ -120,17 +126,21 @@
                             <td class="px-3 py-2 font-medium text-on-surface dark:text-white data-tabular">{{ $parcel->parcel_no }}</td>
                             <td class="px-3 py-2 text-on-surface-variant dark:text-on-primary-container">{{ $parcel->plan?->district?->name_ar ?? '—' }}</td>
                             <td class="px-3 py-2">
-                                <select wire:change="assign({{ $parcel->id }}, $event.target.value)"
-                                        class="px-2 py-1 text-xs rounded-lg bg-surface dark:bg-[#1a2435]
-                                               border border-outline-variant dark:border-white/10
-                                               text-on-surface dark:text-white focus:outline-none focus:ring-2 focus:ring-secondary/40">
-                                    <option value="" @selected($portfolioId === null)>{{ __('owners.unassigned') }}</option>
-                                    @foreach ($portfolios as $row2)
-                                        <option value="{{ $row2['portfolio']->id }}" @selected($portfolioId === $row2['portfolio']->id)>
-                                            {{ $row2['portfolio']->name }}
-                                        </option>
-                                    @endforeach
-                                </select>
+                                @if ($mayEdit)
+                                    <select wire:change="assign({{ $parcel->id }}, $event.target.value)"
+                                            class="px-2 py-1 text-xs rounded-lg bg-surface dark:bg-[#1a2435]
+                                                   border border-outline-variant dark:border-white/10
+                                                   text-on-surface dark:text-white focus:outline-none focus:ring-2 focus:ring-secondary/40">
+                                        <option value="" @selected($portfolioId === null)>{{ __('owners.unassigned') }}</option>
+                                        @foreach ($portfolios as $row2)
+                                            <option value="{{ $row2['portfolio']->id }}" @selected($portfolioId === $row2['portfolio']->id)>
+                                                {{ $row2['portfolio']->name }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                @else
+                                    <span class="text-on-surface dark:text-white">{{ $portfolios->firstWhere('portfolio.id', $portfolioId)['portfolio']->name ?? __('owners.unassigned') }}</span>
+                                @endif
                             </td>
                         </tr>
                     @empty
