@@ -29,7 +29,7 @@
                 <h1 class="text-3xl font-bold data-tabular">{{ __('parcels.parcel_no') }} {{ $parcel->parcel_no }}</h1>
                 @if ($frontage && $frontage['is_corner'])
                     <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-tertiary-container text-on-tertiary-container">
-                        <span class="material-symbols-outlined text-[15px]">turn_right</span>{{ __('portal.lot_corner') }}
+                        <span class="material-symbols-outlined text-[15px]">turn_right</span>{{ \App\Support\ParcelFrontage::lotLabel($frontage) }}
                     </span>
                 @endif
             </div>
@@ -68,7 +68,13 @@
                         <span class="material-symbols-outlined text-[18px]">assessment</span>{{ __('valuation.smart') }}
                     </a>
                 @endif
-                <a href="{{ route('portal.parcels.print', $parcel) }}"
+                @if ($portalCan['request_changes'])
+                    <button type="button" x-data @click="$dispatch('request-field', null)"
+                            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-medium bg-white/10 ring-1 ring-white/20 hover:bg-white/20 transition">
+                        <span class="material-symbols-outlined text-[18px]">edit_note</span>{{ __('portal.request_edit') }}
+                    </button>
+                @endif
+                <a href="{{ route('portal.parcels.print', $parcel) }}" data-report-download
                    class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-medium bg-white/10 ring-1 ring-white/20 hover:bg-white/20 transition">
                     <span class="material-symbols-outlined text-[18px]">print</span>{{ __('parcels.print_report') }}
                 </a>
@@ -195,7 +201,7 @@
                 </h2>
                 <span class="text-sm font-bold data-tabular">{{ $done['filled'] }}/{{ $done['total'] }}</span>
             </div>
-            <x-portal.data-fingerprint :completeness="$done" />
+            <x-portal.data-fingerprint :completeness="$done" :requestable="$portalCan['request_changes'] ? $editableFields : []" />
         </div>
 
         <div class="{{ $cardCls }}">
@@ -262,7 +268,7 @@
                         <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium
                                      bg-secondary-container/40 text-on-surface dark:text-white/80"
                               title="{{ __('parcels.ownership_basis') }}">
-                            {{ $parcel->fall_in }}
+                            {{ \App\Support\DatabaseEnum::text($parcel->fall_in) }}
                         </span>
                     @endif
                     <span class="text-xs text-on-surface-variant dark:text-on-primary-container">
@@ -299,7 +305,7 @@
                                 @if ($deed->deed_class)
                                     <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium
                                                  bg-tertiary-container/30 text-on-surface dark:text-white/80">
-                                        {{ $deed->deed_class }}
+                                        {{ \App\Support\DatabaseEnum::text($deed->deed_class) }}
                                     </span>
                                 @endif
                             </div>
@@ -331,7 +337,7 @@
                                         {{ __('parcels.deed_class') }}
                                     </dt>
                                     <dd class="font-medium text-on-surface dark:text-white">
-                                        {{ $deed->deed_class ?? '—' }}
+                                        {{ \App\Support\DatabaseEnum::text($deed->deed_class) ?? '—' }}
                                     </dd>
                                 </div>
                             </dl>
@@ -425,7 +431,7 @@
                                         {{ $decision->qrar_no ?? '—' }}
                                     </td>
                                     <td class="px-4 py-3 text-on-surface-variant dark:text-on-primary-container">
-                                        {{ $decision->qrar_source ?? '—' }}
+                                        {{ \App\Support\DatabaseEnum::text($decision->qrar_source) ?? '—' }}
                                     </td>
                                 </tr>
                             @endforeach
@@ -504,7 +510,7 @@
                         {{ __('parcels.allocation_method') }}
                     </dt>
                     <dd class="font-medium text-on-surface dark:text-white text-end">
-                        {{ $parcel->allocation_method ?? '—' }}
+                        {{ \App\Support\DatabaseEnum::text($parcel->allocation_method) ?? '—' }}
                     </dd>
                 </div>
                 <div class="flex justify-between gap-2">
@@ -707,22 +713,29 @@
         'land_transaction' => __('parcels.land_transactions'),
         'deed_status' => __('parcels.deed_statuses'),
     ];
+    // Opened on the field a link asked for, or to correct a refused request; otherwise folded away.
+    $asked = in_array(request()->query('request'), $editableFields, true) ? request()->query('request') : null;
+    $requestOpen = $asked !== null || $errors->hasAny(['field_name', 'new_value', 'notes']);
 @endphp
-<div class="mt-5 bg-surface-container-lowest dark:bg-[#1a1f2e] rounded-2xl p-5
+<div id="request" class="mt-5 bg-surface-container-lowest dark:bg-[#1a1f2e] rounded-2xl p-5
             border border-outline-variant dark:border-white/10 shadow-sm"
-     x-data="{ field: @js(old('field_name', $editableFields[0])), options: @js($requestOptions) }">
+     x-data="{ open: @js($requestOpen), field: @js(old('field_name', $asked ?? $editableFields[0])), options: @js($requestOptions) }"
+     @request-field.window="field = $event.detail ?? field; open = true; $nextTick(() => $el.scrollIntoView({ behavior: 'smooth', block: 'center' }))">
     <div class="flex items-center gap-2 mb-1">
         <span class="material-symbols-outlined text-[18px] text-primary">edit_note</span>
         <h2 class="font-semibold text-on-surface dark:text-white text-sm">{{ __('portal.request_edit') }}</h2>
+        <button type="button" @click="open = ! open" :aria-expanded="open" class="ms-auto text-on-surface-variant dark:text-on-primary-container hover:text-secondary" title="{{ __('portal.request_edit') }}">
+            <span class="material-symbols-outlined text-[22px] transition-transform" :class="open && 'rotate-180'">expand_more</span>
+        </button>
     </div>
-    <p class="text-xs text-on-surface-variant dark:text-on-primary-container mb-4">{{ __('portal.request_edit_hint') }}</p>
-
     @if (session('status'))
         <p class="mb-3 text-sm text-secondary font-medium">{{ session('status') }}</p>
     @endif
     @if ($errors->any())
         <p class="mb-3 text-sm text-error">{{ $errors->first() }}</p>
     @endif
+    <div x-show="open" x-cloak>
+    <p class="text-xs text-on-surface-variant dark:text-on-primary-container mb-4">{{ __('portal.request_edit_hint') }}</p>
 
     <form method="POST" action="{{ route('portal.parcels.modification-requests.store', $parcel) }}"
           class="grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
@@ -761,13 +774,14 @@
             {{ __('portal.request_submit') }}
         </button>
     </form>
+    </div>
 
     <div class="mt-5 pt-4 border-t border-outline-variant dark:border-white/10">
         <p class="text-xs font-semibold text-on-surface-variant dark:text-on-primary-container mb-2">{{ __('portal.request_history') }}</p>
         @forelse ($modificationRequests as $req)
             <div class="flex flex-wrap items-center justify-between gap-2 py-2 text-sm border-b border-outline-variant dark:border-white/10 last:border-0">
                 <span class="font-medium">{{ $req->fieldLabel() }}</span>
-                <span class="text-on-surface-variant dark:text-on-primary-container">{{ $req->old_value ?? '—' }} ← {{ $req->new_value }}</span>
+                <span class="text-on-surface-variant dark:text-on-primary-container">{{ \App\Support\DatabaseEnum::text($req->old_value) ?? '—' }} ← {{ \App\Support\DatabaseEnum::text($req->new_value) }}</span>
                 <span class="text-xs px-2 py-0.5 rounded-full bg-tertiary-container/30">{{ __('modification_requests.status.'.$req->status->value) }}</span>
             </div>
         @empty

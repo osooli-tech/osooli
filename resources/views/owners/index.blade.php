@@ -116,6 +116,7 @@ function ownersMap() {
                 zoom: 5,
             });
 
+            window.sakukiMapLabels(this.map);
             this.map.addControl(new mapboxgl.NavigationControl(), 'bottom-left');
             this.map.addControl(new mapboxgl.ScaleControl(), 'bottom-right');
             this.map.addControl(window.sakukiBasemapToggle({

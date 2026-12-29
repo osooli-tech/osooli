@@ -92,8 +92,8 @@ final class ParcelGeoJsonImporter implements Importer
      */
     private array $planConflicts = [];
 
-    /** How many archived parcels a warning names before it only counts them. */
-    private const ARCHIVED_NAMED = 10;
+    /** How many parcels a warning names before it only counts them. */
+    private const WARNING_NAMED = 10;
 
     /**
      * Parents named by a feature but not on record when its group ran — the
@@ -139,6 +139,7 @@ final class ParcelGeoJsonImporter implements Importer
         $geoIds = [];
         $deedGroups = 0;
         $blank = 0;
+        $mismatched = [];
 
         foreach ($groups as $group) {
             $geoId = (string) ($group[0]['properties']['Geo_ID'] ?? '');
@@ -151,12 +152,21 @@ final class ParcelGeoJsonImporter implements Importer
 
             $geoIds[$geoId] = $geoId;
             $deedGroups++;
+
+            $parcelNo = $this->str($group[0]['properties']['Parcel'] ?? null);
+            if ($parcelNo !== null && array_diff(self::numbersIn($parcelNo), self::numbersIn($geoId)) !== []) {
+                $mismatched[$geoId] = "{$parcelNo} ({$geoId})";
+            }
         }
 
         $warnings = [];
 
         if ($blank > 0) {
             $warnings[] = trans_choice('imports.warnings.no_geo_id', $blank);
+        }
+
+        if ($mismatched !== []) {
+            $warnings[] = __('imports.warnings.geo_id_mismatch', ['parcels' => self::firstOf(array_values($mismatched))]);
         }
 
         // Read-only: this single lookup is the only query analyze() is allowed
@@ -350,10 +360,23 @@ final class ParcelGeoJsonImporter implements Importer
             return [];
         }
 
-        $more = count($names) - self::ARCHIVED_NAMED;
-        $list = implode('، ', array_slice($names, 0, self::ARCHIVED_NAMED)).($more > 0 ? " (+{$more})" : '');
+        return [__('imports.warnings.parcel_archived', ['parcels' => self::firstOf($names)])];
+    }
 
-        return [__('imports.warnings.parcel_archived', ['parcels' => $list])];
+    /** @param  list<string>  $names */
+    private static function firstOf(array $names): string
+    {
+        $more = count($names) - self::WARNING_NAMED;
+
+        return implode('، ', array_slice($names, 0, self::WARNING_NAMED)).($more > 0 ? " (+{$more})" : '');
+    }
+
+    /** @return list<int> every number in a parcel number or GEO ID, so a mistyped one shows ("1314" against "1414") */
+    private static function numbersIn(string $text): array
+    {
+        preg_match_all('/\d+/', $text, $found);
+
+        return array_values(array_unique(array_map(intval(...), $found[0])));
     }
 
     /**

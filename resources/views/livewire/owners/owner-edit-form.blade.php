@@ -26,7 +26,7 @@
             </div>
             <div>
                 <p class="text-[11px] text-on-surface-variant dark:text-on-primary-container">{{ __('owners.phone') }}</p>
-                <p class="font-medium text-on-surface dark:text-white data-tabular" dir="ltr">{{ $owner->phone ?? '—' }}</p>
+                <p class="font-medium text-on-surface dark:text-white data-tabular" dir="ltr">{{ \App\Support\PhoneNumber::display($owner->phone) ?? '—' }}</p>
             </div>
         </div>
     @else

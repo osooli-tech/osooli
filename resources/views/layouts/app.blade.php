@@ -57,7 +57,11 @@
             'arabic' => __('common.report_arabic'),
             'english' => __('common.report_english'),
             'cancel' => __('common.cancel'),
+            'preparing' => __('common.report_preparing'),
+            'wait' => __('common.report_wait'),
         ]);
+        // Stored values in the reader's language, for figures the maps' scripts show.
+        window.sakukiValues = @js((object) \App\Support\DatabaseEnum::translations());
     </script>
 
     @livewireStyles

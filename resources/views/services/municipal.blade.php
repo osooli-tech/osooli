@@ -11,9 +11,7 @@
         :subtitle="__('services.municipal_subtitle')"
         :badges="[
             ['icon' => 'schedule', 'label' => __('services.municipal_badge_time_saving')],
-            ['icon' => 'my_location', 'label' => __('services.municipal_badge_tracking')],
-            ['icon' => 'verified_user', 'label' => __('services.municipal_badge_secure_payment')],
-            ['icon' => 'notifications_active', 'label' => __('services.municipal_badge_notifications')],
+            ['icon' => 'chat', 'label' => __('services.municipal_badge_whatsapp')],
         ]"
     />
 
@@ -57,7 +55,7 @@
             {{ __('services.municipal_features_heading') }}
         </h2>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            @foreach (['available', 'tracking', 'payment', 'notifications'] as $key)
+            @foreach (['available', 'follow_up'] as $key)
                 <div class="flex items-center gap-2.5">
                     <span class="material-symbols-outlined text-[18px] text-secondary shrink-0">check_circle</span>
                     <p class="text-sm text-on-surface dark:text-white">

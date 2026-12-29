@@ -8,6 +8,7 @@ use App\Enums\ModificationRequestStatus;
 use App\Enums\PhotoType;
 use App\Models\Owner;
 use App\Models\Parcel;
+use App\Models\SurveyDecision;
 use App\Queries\OwnerParcelQuery;
 use App\Services\Parcel\DigitalTwinService;
 use App\Support\HijriDate;
@@ -28,6 +29,9 @@ class OwnerInsightsService
     private const FOOTBALL_PITCH_SQM = 7140;
 
     private const TOP_PARCELS = 5;
+
+    /** How many parcels an alert names; the rest are counted. */
+    private const ALERT_PARCELS = 6;
 
     /**
      * A district average is only shown when at least this many other owners'
@@ -104,6 +108,8 @@ class OwnerInsightsService
             'value' => $twin['valuation']['total'],
             'completeness' => $twin['completeness']['percent'],
             'missing' => $twin['completeness']['missing']->all(),
+            'has_qrar_no' => $parcel->surveyDecisions->contains(fn (SurveyDecision $d): bool => filled($d->qrar_no)),
+            'has_survey_document' => $parcel->photos->whereIn('photo_type', [PhotoType::BoundarySurvey, PhotoType::SurveyReport])->isNotEmpty(),
             'has_deed_scan' => $parcel->photos->contains('photo_type', PhotoType::Deed),
             'area_mismatch' => $deedArea && $computed && abs($deedArea - $computed) / $deedArea > self::AREA_MISMATCH_RATIO,
             'deed_year' => $this->hijriYear($parcel->heldDeed?->deed_date_hijri),
@@ -156,7 +162,10 @@ class OwnerInsightsService
 
     /**
      * @param  Collection<int, array<string, mixed>>  $rows
-     * @return list<array{key: string, tone: string, icon: string, count: int, parcels: list<string|null>}>
+     *                                                       Each problem on its own, naming the parcels it is about so the page can
+     *                                                       lead to them. A boundary nobody has compared with the deed is reported
+     *                                                       as unchecked, not as a mismatch.
+     * @return list<array{key: string, tone: string, icon: string, count: int, parcels: list<array{id: int, no: string|null}>}>
      */
     private function alerts(Collection $rows, Owner $owner): array
     {
@@ -164,6 +173,10 @@ class OwnerInsightsService
 
         foreach ([
             ['key' => 'area_mismatch', 'tone' => 'warning', 'icon' => 'straighten', 'rows' => $rows->where('area_mismatch', true)],
+            ['key' => 'boundary_mismatch', 'tone' => 'warning', 'icon' => 'wrong_location', 'rows' => $rows->filter(fn (array $r): bool => $r['matches_deed'] === false)],
+            ['key' => 'boundary_unchecked', 'tone' => 'info', 'icon' => 'rule', 'rows' => $rows->filter(fn (array $r): bool => $r['matches_deed'] === null)],
+            ['key' => 'no_qrar_no', 'tone' => 'warning', 'icon' => 'pin', 'rows' => $rows->where('has_qrar_no', false)],
+            ['key' => 'no_survey_document', 'tone' => 'info', 'icon' => 'draft', 'rows' => $rows->where('has_survey_document', false)],
             ['key' => 'no_deed_scan', 'tone' => 'warning', 'icon' => 'description', 'rows' => $rows->where('has_deed_scan', false)],
             ['key' => 'unpriced', 'tone' => 'info', 'icon' => 'sell', 'rows' => $rows->whereNull('value')],
         ] as $rule) {
@@ -173,7 +186,7 @@ class OwnerInsightsService
                     'tone' => $rule['tone'],
                     'icon' => $rule['icon'],
                     'count' => $rule['rows']->count(),
-                    'parcels' => $rule['rows']->pluck('parcel_no')->take(6)->values()->all(),
+                    'parcels' => $rule['rows']->take(self::ALERT_PARCELS)->map(fn (array $r): array => ['id' => $r['id'], 'no' => $r['parcel_no']])->values()->all(),
                 ];
             }
         }

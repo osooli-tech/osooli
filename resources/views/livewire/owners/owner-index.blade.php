@@ -118,7 +118,7 @@
 
                             {{-- Phone --}}
                             <td class="px-4 py-3 text-on-surface-variant dark:text-on-primary-container data-tabular" dir="ltr">
-                                {{ $owner->phone ?? '—' }}
+                                {{ \App\Support\PhoneNumber::display($owner->phone) ?? '—' }}
                             </td>
 
                             {{-- Parcel count --}}

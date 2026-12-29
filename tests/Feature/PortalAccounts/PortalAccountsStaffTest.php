@@ -77,6 +77,18 @@ class PortalAccountsStaffTest extends TestCase
         $this->assertCount(5, $account->usableOwnerIds());
     }
 
+    public function test_searching_by_name_finds_that_account_only(): void
+    {
+        $this->office();
+        PortalAccount::create(['phone' => '0500000077', 'name' => 'حساب آخر']);
+        $this->actingAs($this->staff);
+
+        Livewire::test(AccountIndex::class)->set('search', 'ركن')
+            ->assertViewHas('accounts', fn ($accounts): bool => $accounts->pluck('phone_normalized')->all() === ['536664026']);
+        Livewire::test(AccountIndex::class)->set('search', '05000000')
+            ->assertViewHas('accounts', fn ($accounts): bool => $accounts->pluck('phone_normalized')->all() === ['500000077']);
+    }
+
     public function test_the_review_tab_lists_pending_grants_and_approving_one_activates_it(): void
     {
         $account = app(PortalAccessService::class)->accountForPhone('0536664026');

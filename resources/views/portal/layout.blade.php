@@ -33,6 +33,12 @@
         }());
     </script>
 
+    {{-- Texts and stored values the scripts show (resources/js/app.js, the map panel). --}}
+    <script>
+        window.reportLanguageText = @js(['preparing' => __('common.report_preparing'), 'wait' => __('common.report_wait')]);
+        window.sakukiValues = @js((object) \App\Support\DatabaseEnum::translations());
+    </script>
+
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     {{-- Alpine.js ships bundled inside Livewire's own script, not app.js —
          without this, every x-data directive on the page (the theme toggle,

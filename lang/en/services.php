@@ -148,12 +148,10 @@ return [
 
     // ── Municipal services ──────────────────────────────────────
     'municipal_title' => 'Municipal Services',
-    'municipal_subtitle' => 'Every municipal e-service in one place.',
+    'municipal_subtitle' => 'Pick a service and send your request on WhatsApp; our team will contact you.',
 
     'municipal_badge_time_saving' => 'Saves time and effort',
-    'municipal_badge_tracking' => 'Track requests as they progress',
-    'municipal_badge_secure_payment' => 'Secure electronic fee payment',
-    'municipal_badge_notifications' => 'Instant status notifications',
+    'municipal_badge_whatsapp' => 'Requests on WhatsApp',
 
     'municipal_building_permits_title' => 'Building permits',
     'municipal_building_permits_description' => 'Issue new building permits, and amend or add floors.',
@@ -186,13 +184,11 @@ return [
     'municipal_other_description' => 'Various other municipal services.',
 
     'municipal_about_heading' => 'About this service',
-    'municipal_about_body' => 'We provide every municipal e-service in one place, saving you time and effort.',
+    'municipal_about_body' => 'We help with municipal services: pick one, send your request on WhatsApp, and our team contacts you to complete it.',
 
     'municipal_features_heading' => 'Service features',
-    'municipal_feature_available' => 'Submit requests electronically, around the clock',
-    'municipal_feature_tracking' => 'Track your request status in real time',
-    'municipal_feature_payment' => 'Pay fees electronically',
-    'municipal_feature_notifications' => 'Instant notifications on your request status',
+    'municipal_feature_available' => 'Send your request on WhatsApp at any time',
+    'municipal_feature_follow_up' => 'Follow-up in the same conversation',
 
     'municipal_cta_button' => 'Request a municipal service',
     'municipal_cta_subject' => 'Municipal service request: :service',

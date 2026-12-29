@@ -24,7 +24,7 @@ return [
     'status' => [
         'all' => 'All',
         'pending' => 'Pending',
-        'sent_to_arcgis' => 'Sent to ArcGIS',
+        'sent_to_arcgis' => 'In progress',
         'applied' => 'Applied',
         'rejected' => 'Rejected',
     ],

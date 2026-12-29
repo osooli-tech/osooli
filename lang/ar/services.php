@@ -148,12 +148,10 @@ return [
 
     // ── Municipal services ──────────────────────────────────────
     'municipal_title' => 'خدمات البلدية',
-    'municipal_subtitle' => 'جميع الخدمات البلدية الإلكترونية في مكان واحد.',
+    'municipal_subtitle' => 'اختر الخدمة وأرسل طلبك عبر واتساب، ويتواصل معك فريق صكوكي.',
 
     'municipal_badge_time_saving' => 'توفير الوقت والجهد',
-    'municipal_badge_tracking' => 'متابعة الطلبات لحظة بلحظة',
-    'municipal_badge_secure_payment' => 'دفع الرسوم إلكترونياً بأمان',
-    'municipal_badge_notifications' => 'إشعارات فورية بحالة الطلب',
+    'municipal_badge_whatsapp' => 'الطلب عبر واتساب',
 
     'municipal_building_permits_title' => 'رخص البناء',
     'municipal_building_permits_description' => 'إصدار رخص البناء الجديدة وتعديل وإضافة الأدوار.',
@@ -186,13 +184,11 @@ return [
     'municipal_other_description' => 'خدمات بلدية أخرى متنوعة.',
 
     'municipal_about_heading' => 'نبذة عن الخدمة',
-    'municipal_about_body' => 'نوفر لك جميع الخدمات البلدية الإلكترونية لتسهيل الإجراءات وتوفير الوقت والجهد.',
+    'municipal_about_body' => 'نساعدك في الخدمات البلدية: تختار الخدمة، ترسل طلبك عبر واتساب، ويتواصل معك فريقنا لاستكمالها.',
 
     'municipal_features_heading' => 'مميزات الخدمة',
-    'municipal_feature_available' => 'تقديم الطلبات إلكترونياً على مدار الساعة',
-    'municipal_feature_tracking' => 'متابعة حالة الطلب لحظة بلحظة',
-    'municipal_feature_payment' => 'دفع الرسوم إلكترونياً',
-    'municipal_feature_notifications' => 'إشعارات فورية بحالة الطلب',
+    'municipal_feature_available' => 'إرسال الطلب عبر واتساب في أي وقت',
+    'municipal_feature_follow_up' => 'التواصل بشأن الطلب في المحادثة نفسها',
 
     'municipal_cta_button' => 'طلب خدمة بلدية',
     'municipal_cta_subject' => 'طلب خدمة بلدية: :service',

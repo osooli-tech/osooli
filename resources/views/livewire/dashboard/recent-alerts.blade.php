@@ -43,7 +43,7 @@
                             {{ __('parcels.parcel_no') }}: {{ $alert->parcel?->parcel_no ?? '—' }}
                         </p>
                     </div>
-                    <span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-error-container text-error">
+                    <span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-error-container text-on-error-container">
                         {{ __('parcels.deed_statuses.قديم') }}
                     </span>
                     @if ($alert->parcel)

@@ -26,7 +26,7 @@
                     <div class="text-sm">
                         <span class="font-semibold">{{ $grant->owner?->name }}</span>
                         <span class="text-on-surface-variant dark:text-on-primary-container"> ← </span>
-                        <span dir="ltr" class="data-tabular">{{ $grant->account?->phone }}</span>
+                        <span dir="ltr" class="data-tabular">{{ \App\Support\PhoneNumber::display($grant->account?->phone) }}</span>
                         <span class="ms-2 text-xs text-on-surface-variant dark:text-on-primary-container">{{ $grant->relation->label() }} · {{ __('portal_accounts.source.'.$grant->source->value) }}</span>
                     </div>
                     @if ($canManage)
@@ -111,7 +111,7 @@
                                 </p>
                             @endif
                             <p class="text-xs text-on-surface-variant dark:text-on-primary-container">
-                                <span dir="ltr" class="data-tabular">{{ $account->phone }}</span> ·
+                                <span dir="ltr" class="data-tabular">{{ \App\Support\PhoneNumber::display($account->phone) }}</span> ·
                                 {{ __('portal_accounts.last_login') }}: {{ $account->last_login_at?->diffForHumans() ?? __('portal_accounts.never') }}
                             </p>
                         </div>
@@ -125,7 +125,7 @@
                                 <button type="button" wire:click="openSettings({{ $account->id }})" class="{{ $btnCls }} bg-primary/10 text-primary dark:text-white">{{ __('portal_accounts.settings') }}</button>
                                 <button type="button" wire:click="signOutEverywhere({{ $account->id }})" wire:confirm="{{ __('portal_accounts.sign_out_everywhere') }}؟" class="{{ $btnCls }} bg-surface-container dark:bg-white/5">{{ __('portal_accounts.sign_out_everywhere') }}</button>
                                 @if ($account->is_active)
-                                    <button type="button" wire:click="deactivate({{ $account->id }})" wire:confirm="{{ __('portal_accounts.deactivate') }} {{ $account->phone }}؟" class="{{ $btnCls }} bg-error/10 text-error">{{ __('portal_accounts.deactivate') }}</button>
+                                    <button type="button" wire:click="deactivate({{ $account->id }})" wire:confirm="{{ __('portal_accounts.deactivate') }} {{ \App\Support\PhoneNumber::display($account->phone) }}؟" class="{{ $btnCls }} bg-error/10 text-error">{{ __('portal_accounts.deactivate') }}</button>
                                 @else
                                     <button type="button" wire:click="activate({{ $account->id }})" class="{{ $btnCls }} bg-secondary/10 text-secondary">{{ __('portal_accounts.activate') }}</button>
                                 @endif

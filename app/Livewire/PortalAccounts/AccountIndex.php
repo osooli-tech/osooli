@@ -210,12 +210,15 @@ class AccountIndex extends Component
 
         $scope = OwnerScope::ownerIds($this->user());
 
+        $searchPhone = Owner::normalisePhone($this->search);
+
         $accounts = PortalAccount::query()
             ->with(['grants' => fn ($q) => $q->with('owner:id,name')->orderBy('id')])
             ->when($scope !== null, fn (Builder $q) => $q->whereHas('grants', fn (Builder $g) => $g->whereIn('owner_id', $scope)))
             ->when($this->search !== '', fn (Builder $q) => $q->where(fn (Builder $w) => $w
                 ->whereLike('name', '%'.$this->search.'%')
-                ->orWhere('phone_normalized', 'like', '%'.Owner::normalisePhone($this->search).'%')))
+                // A name has no digits, and an empty phone would match every account.
+                ->when($searchPhone !== '', fn (Builder $p) => $p->orWhere('phone_normalized', 'like', '%'.$searchPhone.'%'))))
             ->orderByDesc('id')
             ->paginate(20);
 

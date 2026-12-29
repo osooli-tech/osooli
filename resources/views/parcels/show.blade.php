@@ -113,7 +113,7 @@
                         <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium
                                      bg-secondary-container/40 text-on-surface dark:text-white/80"
                               title="{{ __('parcels.ownership_basis') }}">
-                            {{ $parcel->fall_in }}
+                            {{ \App\Support\DatabaseEnum::text($parcel->fall_in) }}
                         </span>
                     @endif
                     <span class="text-xs text-on-surface-variant dark:text-on-primary-container">
@@ -160,7 +160,7 @@
                                 @if ($deed->deed_class)
                                     <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium
                                                  bg-tertiary-container/30 text-on-surface dark:text-white/80">
-                                        {{ $deed->deed_class }}
+                                        {{ \App\Support\DatabaseEnum::text($deed->deed_class) }}
                                     </span>
                                 @endif
 
@@ -220,7 +220,7 @@
                                         {{ __('parcels.deed_class') }}
                                     </dt>
                                     <dd class="font-medium text-on-surface dark:text-white">
-                                        {{ $deed->deed_class ?? '—' }}
+                                        {{ \App\Support\DatabaseEnum::text($deed->deed_class) ?? '—' }}
                                     </dd>
                                 </div>
                             </dl>
@@ -350,7 +350,7 @@
                                         {{ $decision->qrar_no ?? '—' }}
                                     </td>
                                     <td class="px-4 py-3 text-on-surface-variant dark:text-on-primary-container">
-                                        {{ $decision->qrar_source ?? '—' }}
+                                        {{ \App\Support\DatabaseEnum::text($decision->qrar_source) ?? '—' }}
                                     </td>
                                     @can('survey_decisions.edit')
                                         <td class="px-4 py-3">
@@ -454,7 +454,7 @@
                         {{ __('parcels.allocation_method') }}
                     </dt>
                     <dd class="font-medium text-on-surface dark:text-white text-end">
-                        {{ $parcel->allocation_method ?? '—' }}
+                        {{ \App\Support\DatabaseEnum::text($parcel->allocation_method) ?? '—' }}
                     </dd>
                 </div>
                 <div class="flex justify-between gap-2">
@@ -726,7 +726,7 @@
                 <button type="button"
                         onclick="Livewire.dispatch('parcel-geometry-edit', { parcelId: {{ $parcel->id }} })"
                         class="absolute top-3 end-3 z-10 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg
-                               text-xs font-medium shadow-md bg-white/95 text-primary hover:bg-white transition-colors">
+                               text-xs font-medium shadow-md bg-white/95 text-primary dark:text-primary hover:bg-white transition-colors">
                     <span class="material-symbols-outlined text-[16px]">edit_location_alt</span>
                     {{ __('parcels.geometry_edit') }}
                 </button>

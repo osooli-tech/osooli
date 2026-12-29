@@ -17,6 +17,12 @@ class StoreModificationRequest extends FormRequest
         'fall_in',
         'deed_status',
         'deed_class',
+        'deed_no',
+        'deed_date',
+        'boundaries',
+        'measured_area',
+        'qrar_no',
+        'report_no',
     ];
 
     public function authorize(): bool

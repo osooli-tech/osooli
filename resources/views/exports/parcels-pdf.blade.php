@@ -102,7 +102,7 @@
                         'deed_date' => $deed?->deed_date_hijri ?? '—',
                         'area_deed' => $deed?->deed_area ?? '—',
                         'deed_status' => $deed?->deed_status ? __('parcels.deed_statuses.'.$deed->deed_status) : '—',
-                        'deed_class' => $deed?->deed_class ?? '—',
+                        'deed_class' => \App\Support\DatabaseEnum::text($deed?->deed_class) ?? '—',
                     ];
                 @endphp
                 <tr>

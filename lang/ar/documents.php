@@ -5,7 +5,7 @@ declare(strict_types=1);
 return [
     'title' => 'المستندات والصور',
     'search_placeholder' => 'ابحث برقم القطعة',
-    'photo_type' => 'نوع الصورة',
+    'photo_type' => 'نوع المستند',
     'all' => 'الكل',
     'clear_filters' => 'مسح الفلاتر',
     'no_results' => 'لا توجد مستندات',

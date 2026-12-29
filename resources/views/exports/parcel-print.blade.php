@@ -233,8 +233,8 @@
                             <x-print.kv-row :label="__('parcels.plan_no')" :value="$twin['identity']['plan_no'] ?? '—'" />
                             <x-print.kv-row :label="__('parcels.geo_id')" :value="$parcel->geo_id ?? '—'" />
                             <x-print.kv-row :label="__('parcels.land_transaction')" :value="$twin['identity']['land_transaction'] ? __('parcels.land_transactions.'.$twin['identity']['land_transaction']) : '—'" />
-                            <x-print.kv-row :label="__('parcels.allocation_method')" :value="$twin['identity']['allocation_method'] ?? '—'" />
-                            <x-print.kv-row :label="__('parcels.fall_in')" :value="$twin['identity']['fall_in'] ?? '—'" />
+                            <x-print.kv-row :label="__('parcels.allocation_method')" :value="\App\Support\DatabaseEnum::text($twin['identity']['allocation_method']) ?? '—'" />
+                            <x-print.kv-row :label="__('parcels.fall_in')" :value="\App\Support\DatabaseEnum::text($twin['identity']['fall_in']) ?? '—'" />
                         </table>
                     </div>
                 </td>

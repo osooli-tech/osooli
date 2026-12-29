@@ -363,6 +363,7 @@ function accountExplorer(data, labels, urlTemplate, showValue) {
             const street = () => document.documentElement.classList.contains('dark') ? 'mapbox://styles/mapbox/dark-v11' : 'mapbox://styles/mapbox/light-v11';
             const map = new mapboxgl.Map({ container: this.$refs.map, style: street(), center: [46.7, 24.7], zoom: 9, attributionControl: false });
             this.map = map;
+            window.sakukiMapLabels(map);
             map.addControl(new mapboxgl.NavigationControl({ showCompass: true }), 'bottom-left');
             map.addControl(window.sakukiBasemapToggle({
                 street,

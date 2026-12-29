@@ -71,7 +71,7 @@
                 'parcels.plan_no'    => $id['plan_no'],
                 'parcels.district'   => $id['district'],
                 'parcels.city'       => $id['city'],
-                'parcels.asset_type' => $id['asset_type'],
+                'parcels.asset_type' => \App\Support\DatabaseEnum::text($id['asset_type']),
             ] as $key => $val)
                 <div class="min-w-0">
                     <dt class="text-xs text-on-surface-variant dark:text-on-primary-container mb-0.5">{{ __($key) }}</dt>
@@ -238,8 +238,8 @@
                         @foreach ([
                             'parcels.deed_no'     => $deed->deed_no,
                             'parcels.deed_date'   => $deed->deed_date_hijri,
-                            'parcels.deed_status' => $deed->deed_status,
-                            'parcels.deed_class'  => $deed->deed_class,
+                            'parcels.deed_status' => \App\Support\DatabaseEnum::text($deed->deed_status),
+                            'parcels.deed_class'  => \App\Support\DatabaseEnum::text($deed->deed_class),
                         ] as $label => $val)
                             <div class="flex justify-between gap-2">
                                 <dt class="text-on-surface-variant dark:text-on-primary-container">{{ __($label) }}</dt>
@@ -348,7 +348,7 @@
                     @foreach ([
                         'parcels.qrar_no'     => $decision->qrar_no,
                         'parcels.report_no'   => $decision->report_no,
-                        'parcels.qrar_source' => $decision->qrar_source?->value,
+                        'parcels.qrar_source' => \App\Support\DatabaseEnum::text($decision->qrar_source),
                         'parcels.folder'      => $decision->folder,
                     ] as $label => $val)
                         <div class="flex justify-between gap-3">

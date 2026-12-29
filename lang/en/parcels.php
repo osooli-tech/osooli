@@ -16,7 +16,7 @@ return [
     'unpriced' => 'Unpriced',
     'asset_type' => 'Asset Type',
     'land_transaction' => 'Transaction Status',
-    'allocation_method' => 'Allocation Method',
+    'allocation_method' => 'Location Method',
     'fall_in' => 'Falls Within',
     'ownership_basis' => 'Ownership Basis',
     'deed_area' => 'Deed Area',
@@ -71,6 +71,24 @@ return [
     'photos_section' => 'Photos',
     'no_photos' => 'No photos available',
 
+    // Column values with no list of their own here; Arabic shows them as stored (DatabaseEnum::text).
+    'values' => [
+        'محدد بدقة' => 'Located precisely',
+        'محدد حسب الموقع العام' => 'Located by general area',
+        'لم يتم تحديد الموقع' => 'Not located',
+        'مخطط زراعي' => 'Agricultural plan',
+        'مخطط بلدية' => 'Municipal plan',
+        'طلبات احكام' => 'Title claims',
+        'حجة استحكام' => 'Title confirmation deed',
+        'مخطط' => 'Plan',
+        'الصك' => 'Deed',
+        'زراعي' => 'Agricultural',
+        'سكني' => 'Residential',
+        'صناعي' => 'Industrial',
+        'بلدي' => 'Balady',
+        'مكتب هندسي' => 'Engineering office',
+        'بدون' => 'None',
+    ],
     'asset_types' => [
         'أرض' => 'Land',
         'شقة' => 'Apartment',

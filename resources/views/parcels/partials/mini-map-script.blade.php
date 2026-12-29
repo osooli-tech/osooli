@@ -32,6 +32,7 @@ function parcelMiniMap(geojson, neighboursJson, parcelNo, opts = {}) {
                 attributionControl: false,
             });
 
+            window.sakukiMapLabels(map);
             map.addControl(new mapboxgl.NavigationControl({ showCompass: true, showZoom: true }), 'bottom-left');
             const basemapControl = window.sakukiBasemapToggle({
                 street: streetStyle,

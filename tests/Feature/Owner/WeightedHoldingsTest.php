@@ -66,7 +66,7 @@ class WeightedHoldingsTest extends TestCase
         $area = (new OwnerStatisticsService($this->abdullah))->summary()['area_total_sqm'];
 
         // A third of 750 plus the 600 m² deed in force; the superseded 999 m² is gone.
-        $this->assertEqualsWithDelta(750 * 0.3333 + 600, $area, 0.01);
+        $this->assertEqualsWithDelta(750 / 3 + 600, $area, 0.01);
     }
 
     public function test_portfolio_value_uses_the_held_deed_share(): void
@@ -77,15 +77,15 @@ class WeightedHoldingsTest extends TestCase
 
         $value = (new OwnerStatisticsService($this->ahmad))->portfolio()['total_value'];
 
-        $this->assertEqualsWithDelta(6937500 * 0.3333, $value, 0.01);
+        $this->assertEqualsWithDelta(6937500 / 3, $value, 0.01);
     }
 
     public function test_insights_area_and_value_are_weighted(): void
     {
         $portfolio = app(OwnerInsightsService::class)->for($this->bandar)['portfolio'];
 
-        $this->assertEqualsWithDelta(750 * 0.3333, $portfolio['area'], 0.01);
-        $this->assertEqualsWithDelta(6937500 * 0.3333, $portfolio['value'], 0.01);
+        $this->assertEqualsWithDelta(750 / 3, $portfolio['area'], 0.01);
+        $this->assertEqualsWithDelta(6937500 / 3, $portfolio['value'], 0.01);
     }
 
     public function test_linked_groups_show_a_shared_deed_under_each_holder(): void
@@ -98,9 +98,9 @@ class WeightedHoldingsTest extends TestCase
             $this->assertSame(1, $group['parcels_count']);
             $row = $group['parcels'][0];
             $this->assertSame($this->shared->id, $row['id']);
-            $this->assertEqualsWithDelta(0.3333, $row['share'], 0.00001);
-            $this->assertEqualsWithDelta(750 * 0.3333, $row['area'], 0.01);
-            $this->assertEqualsWithDelta(6937500 * 0.3333, $row['value'], 0.01);
+            $this->assertEqualsWithDelta(1 / 3, $row['share'], 0.00001);
+            $this->assertEqualsWithDelta(750 / 3, $row['area'], 0.01);
+            $this->assertEqualsWithDelta(6937500 / 3, $row['value'], 0.01);
             $this->assertSame(Owner::find($holderId)->name, $group['holder']);
         }
     }
@@ -110,8 +110,8 @@ class WeightedHoldingsTest extends TestCase
         $totals = app(LinkedParcelsService::class)->totals($this->office, forStaff: true);
 
         $this->assertSame(1, $totals['parcels']);
-        $this->assertEqualsWithDelta(750 * 0.9999, $totals['area'], 0.01);
-        $this->assertEqualsWithDelta(6937500 * 0.9999, $totals['value'], 0.1);
+        $this->assertEqualsWithDelta(750, $totals['area'], 0.01);
+        $this->assertEqualsWithDelta(6937500, $totals['value'], 0.1);
     }
 
     public function test_portfolio_summaries_are_weighted_by_share(): void
@@ -125,12 +125,12 @@ class WeightedHoldingsTest extends TestCase
 
         $summary = $portfolios->summary($portfolio);
         $this->assertSame(1, $summary['parcels']);
-        $this->assertEqualsWithDelta($geomArea * 0.3333, $summary['area'], 0.01);
-        $this->assertEqualsWithDelta(9250 * $geomArea * 0.3333, $summary['value'], 0.01);
+        $this->assertEqualsWithDelta($geomArea / 3, $summary['area'], 0.01);
+        $this->assertEqualsWithDelta(9250 * $geomArea / 3, $summary['value'], 0.01);
 
         // Ahmad never split his land: the same parcel, his third, outside any portfolio.
         $unassigned = $portfolios->unassignedSummary($this->ahmad);
-        $this->assertEqualsWithDelta($geomArea * 0.3333, $unassigned['area'], 0.01);
+        $this->assertEqualsWithDelta($geomArea / 3, $unassigned['area'], 0.01);
     }
 
     /** @param array<int, float|int|null> $shares */

@@ -49,11 +49,17 @@ class ProfileController extends Controller
                 ->latest('id')
                 ->limit(5)
                 ->get(),
-            'recentDownloads' => AuditLog::where('owner_id', $owner->getKey())
+            'recentDownloads' => $downloads = AuditLog::where('owner_id', $owner->getKey())
                 ->where('action', 'download')
+                ->where('target_type', 'document')
                 ->latest('id')
                 ->limit(5)
                 ->get(),
+            'downloadedFiles' => ParcelPhoto::query()
+                ->whereIn('id', $downloads->pluck('target_id'))
+                ->with('parcel:id,parcel_no')
+                ->get()
+                ->keyBy('id'),
         ]);
     }
 

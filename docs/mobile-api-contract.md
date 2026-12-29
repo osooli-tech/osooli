@@ -686,7 +686,7 @@ POST /modification-requests
 ```
 
 **الحقول القابلة للتعديل** (`field_name`):
-`asset_type` · `land_transaction` · `allocation_method` · `fall_in` · `deed_status` · `deed_class`
+`asset_type` · `land_transaction` · `allocation_method` · `fall_in` · `deed_status` · `deed_class` · `deed_no` · `deed_date` · `boundaries` · `measured_area` · `qrar_no` · `report_no`
 
 > `422` إذا كان `parcel_id` غير مملوك أو `field_name` غير مسموح.
 

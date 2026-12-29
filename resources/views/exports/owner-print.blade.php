@@ -178,7 +178,7 @@
                 <table class="kv">
                     <x-print.kv-row :label="__('owners.name')" :value="$owner->name" />
                     <x-print.kv-row :label="__('owners.national_id')" :value="$owner->national_id ?? '—'" />
-                    <x-print.kv-row :label="__('owners.phone')" :value="$owner->phone ?? '—'" />
+                    <x-print.kv-row :label="__('owners.phone')" :value="\App\Support\PhoneNumber::display($owner->phone) ?? '—'" />
                     <x-print.kv-row :label="__('owners.email')" :value="$owner->email ?? '—'" />
                 </table>
             </div>

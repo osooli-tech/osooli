@@ -29,6 +29,8 @@ return [
     'confirm_archive' => 'Archive this record? It can be restored later.',
     'confirm_delete' => 'This deletes permanently and cannot be undone. Continue?',
     'no_results' => 'No results',
+    'report_preparing' => 'Preparing the report…',
+    'report_wait' => 'This can take a few seconds',
     'report_language' => 'Which language should the report be in?',
     'report_arabic' => 'العربية',
     'report_english' => 'English',

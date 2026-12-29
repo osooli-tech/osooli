@@ -63,6 +63,7 @@ if (! container) {
             zoom: 5,
         });
 
+        window.sakukiMapLabels(map);
         map.addControl(new mapboxgl.NavigationControl(), 'bottom-left');
         map.addControl(new mapboxgl.ScaleControl(), 'bottom-right');
 
@@ -200,7 +201,8 @@ if (! container) {
                     if (typeof lng === 'number' && typeof lat === 'number') bounds.extend([lng, lat]);
                 });
                 if (! bounds.isEmpty()) {
-                    map.fitBounds(bounds, { padding: 60, maxZoom: 15 });
+                    // At once: animated, the page sat on the whole country for seconds.
+                    map.fitBounds(bounds, { padding: 60, maxZoom: 15, duration: 0 });
                     cameraPositioned = true;
                 }
             };

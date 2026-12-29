@@ -16,7 +16,7 @@ return [
     'unpriced' => 'غير مسعّرة',
     'asset_type' => 'نوع الأصل',
     'land_transaction' => 'حالة التصرف',
-    'allocation_method' => 'طريقة التملك',
+    'allocation_method' => 'طريقة التحديد',
     'fall_in' => 'يقع في',
     'ownership_basis' => 'أساس الملكية',
     'deed_area' => 'المساحة في الصك',

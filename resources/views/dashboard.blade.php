@@ -320,7 +320,7 @@
                                 </div>
                                 <div class="flex justify-between items-start gap-2">
                                     <dt class="text-on-surface-variant dark:text-on-primary-container shrink-0">{{ __('parcels.asset_type') }}</dt>
-                                    <dd class="font-semibold text-on-surface dark:text-white text-end" x-text="parcel.asset_type ?? '—'"></dd>
+                                    <dd class="font-semibold text-on-surface dark:text-white text-end" x-text="window.sakukiValues[parcel.asset_type] ?? parcel.asset_type ?? '—'"></dd>
                                 </div>
                                 <div class="flex justify-between items-start gap-2">
                                     <dt class="text-on-surface-variant dark:text-on-primary-container shrink-0">{{ __('parcels.plan_no') }}</dt>
@@ -332,7 +332,7 @@
                                 </div>
                                 <div class="flex justify-between items-start gap-2">
                                     <dt class="text-on-surface-variant dark:text-on-primary-container shrink-0">{{ __('parcels.ownership_basis') }}</dt>
-                                    <dd class="font-semibold text-on-surface dark:text-white text-end" x-text="parcel.fall_in ?? '—'"></dd>
+                                    <dd class="font-semibold text-on-surface dark:text-white text-end" x-text="window.sakukiValues[parcel.fall_in] ?? parcel.fall_in ?? '—'"></dd>
                                 </div>
                                 {{-- A parcel may be co-owned, so this can list several names --}}
                                 <div class="flex justify-between items-start gap-2">

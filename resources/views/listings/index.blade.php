@@ -30,6 +30,7 @@ function listingsReviewMap(collection, labels) {
                 center: [45.0, 24.5],
                 zoom: 5,
             });
+            window.sakukiMapLabels(map);
             map.addControl(new mapboxgl.NavigationControl({ showCompass: false }), 'top-left');
             map.addControl(window.sakukiBasemapToggle({
                 street: () => document.documentElement.classList.contains('dark') ? 'mapbox://styles/mapbox/dark-v11' : 'mapbox://styles/mapbox/light-v11',

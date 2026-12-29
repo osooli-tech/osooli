@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Support;
 
 use App\Support\Database\Dialect;
+use BackedEnum;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
@@ -114,6 +115,26 @@ final class DatabaseEnum
         $labels = self::for($column);
 
         return $labels === [] ? 'string' : 'in:'.implode(',', $labels);
+    }
+
+    /** A stored value in the reader's language: as stored in Arabic, translated where another locale has it. */
+    public static function text(BackedEnum|string|null $value): ?string
+    {
+        $value = $value instanceof BackedEnum ? (string) $value->value : $value;
+
+        return $value === null ? null : (self::translations()[$value] ?? $value);
+    }
+
+    /** @return array<string, string> stored value => text in the current locale; empty in Arabic */
+    public static function translations(): array
+    {
+        if (app()->isLocale('ar')) {
+            return [];
+        }
+
+        $lists = array_map(static fn (string $key): mixed => __('parcels.'.$key), ['values', 'asset_types', 'land_transactions', 'deed_statuses']);
+
+        return array_merge(...array_filter($lists, is_array(...)));
     }
 
     /** Drops the cached labels for one type, or for all of them. */

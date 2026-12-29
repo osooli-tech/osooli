@@ -143,7 +143,7 @@
                     <span class="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-l {{ $frontage && $frontage['is_corner'] ? 'from-tertiary-container to-tertiary-fixed' : 'from-secondary to-secondary-fixed-dim' }}"></span>
                     @if ($frontage && $frontage['is_corner'])
                         <span class="absolute top-3 end-3 inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-tertiary-container text-on-tertiary-container">
-                            <span class="material-symbols-outlined text-[13px]">turn_right</span>{{ __('portal.lot_corner') }}
+                            <span class="material-symbols-outlined text-[13px]">turn_right</span>{{ \App\Support\ParcelFrontage::lotLabel($frontage) }}
                         </span>
                     @endif
                     <div class="flex items-start gap-3">
@@ -347,7 +347,7 @@
 
                             @if ($showAllColumns || $populated['deed_class'])
                                 <td class="px-4 py-3 text-on-surface-variant dark:text-on-primary-container">
-                                    {{ $parcel->latestDeed?->deed_class ?? '—' }}
+                                    {{ \App\Support\DatabaseEnum::text($parcel->latestDeed?->deed_class) ?? '—' }}
                                 </td>
                             @endif
 

@@ -30,13 +30,13 @@
                     <p class="text-xs text-on-surface-variant dark:text-on-primary-container">{{ __('portal.profile_company_title') }}</p>
                     <h1 class="text-lg font-bold truncate">{{ $company->name }}</h1>
                     <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-on-surface-variant dark:text-on-primary-container mt-1">
-                        <span class="flex items-center gap-1"><span class="material-symbols-outlined text-[15px]">call</span><span dir="ltr">{{ $company->phone ?? '—' }}</span></span>
+                        <span class="flex items-center gap-1"><span class="material-symbols-outlined text-[15px]">call</span><span dir="ltr">{{ \App\Support\PhoneNumber::display($company->phone) ?? '—' }}</span></span>
                         <span class="flex items-center gap-1"><span class="material-symbols-outlined text-[15px]">badge</span>{{ __('portal.profile_cr') }} <span dir="ltr" class="data-tabular">{{ $company->cr_number ?? '—' }}</span></span>
                     </div>
                 @else
                     <h1 class="text-lg font-bold truncate">{{ $owner->name }}</h1>
                     <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-on-surface-variant dark:text-on-primary-container mt-1">
-                        <span class="flex items-center gap-1"><span class="material-symbols-outlined text-[15px]">call</span><span dir="ltr">{{ $owner->phone ?? '—' }}</span></span>
+                        <span class="flex items-center gap-1"><span class="material-symbols-outlined text-[15px]">call</span><span dir="ltr">{{ \App\Support\PhoneNumber::display($owner->phone) ?? '—' }}</span></span>
                         <span class="flex items-center gap-1"><span class="material-symbols-outlined text-[15px]">badge</span><span dir="ltr">{{ $owner->national_id ?? '—' }}</span></span>
                         @if ($owner->email)
                             <span class="flex items-center gap-1"><span class="material-symbols-outlined text-[15px]">mail</span><span dir="ltr">{{ $owner->email }}</span></span>
@@ -136,7 +136,7 @@
             </div>
             <div class="rounded-xl bg-surface-container dark:bg-white/5 p-3 text-xs space-y-2">
                 <p class="flex items-center gap-2"><span class="material-symbols-outlined text-[16px] text-secondary">sms</span>{{ __('portal.profile_signin_method') }}</p>
-                <p class="flex items-center gap-2"><span class="material-symbols-outlined text-[16px] text-secondary">call</span><span dir="ltr">{{ $company?->phone ?? $owner->phone ?? '—' }}</span></p>
+                <p class="flex items-center gap-2"><span class="material-symbols-outlined text-[16px] text-secondary">call</span><span dir="ltr">{{ \App\Support\PhoneNumber::display($company?->phone ?? $owner->phone) ?? '—' }}</span></p>
             </div>
             <p class="text-xs text-on-surface-variant dark:text-on-primary-container">{{ __('portal.profile_readonly_hint') }}</p>
         </div>
@@ -163,8 +163,17 @@
             <h2 class="font-semibold text-sm mb-3">{{ __('portal.profile_recent_downloads') }}</h2>
             @forelse ($recentDownloads as $log)
                 <div class="flex items-center justify-between gap-3 py-2 text-sm border-b border-outline-variant dark:border-white/10 last:border-0">
-                    <span class="flex items-center gap-2"><span class="material-symbols-outlined text-[16px] text-secondary">download</span>{{ __('portal.profile_document_downloaded') }}</span>
-                    <span class="text-xs text-on-surface-variant dark:text-on-primary-container data-tabular" dir="ltr">{{ $log->created_at?->format('Y-m-d H:i') }}</span>
+                    @php $file = $downloadedFiles->get($log->target_id); @endphp
+                    <span class="flex items-center gap-2 min-w-0">
+                        <span class="material-symbols-outlined text-[16px] text-secondary">download</span>
+                        <span class="min-w-0">
+                            <span class="block truncate" dir="auto" title="{{ $file?->original_name }}">{{ $file?->original_name ?? __('portal.profile_document_downloaded') }}</span>
+                            @if ($file?->parcel)
+                                <span class="block truncate text-xs text-on-surface-variant dark:text-on-primary-container">{{ __('parcels.parcel_no') }} <span class="data-tabular">{{ $file->parcel->parcel_no }}</span></span>
+                            @endif
+                        </span>
+                    </span>
+                    <span class="shrink-0 text-xs text-on-surface-variant dark:text-on-primary-container data-tabular" dir="ltr">{{ $log->created_at?->format('Y-m-d H:i') }}</span>
                 </div>
             @empty
                 <p class="text-sm text-on-surface-variant dark:text-on-primary-container">{{ __('portal.profile_no_downloads') }}</p>

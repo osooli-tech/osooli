@@ -82,7 +82,7 @@
                                         'login'    => ['bg-secondary-container text-on-secondary-container', 'login'],
                                         'logout'   => ['bg-surface-container text-on-surface-variant', 'logout'],
                                         'download' => ['bg-primary-fixed text-on-primary-fixed', 'download'],
-                                        'export'   => ['bg-tertiary-container text-tertiary', 'table_chart'],
+                                        'export'   => ['bg-tertiary-container text-on-tertiary-container', 'table_chart'],
                                         'create'   => ['bg-secondary/10 text-secondary', 'add_circle'],
                                         'update'   => ['bg-primary/10 text-primary', 'edit'],
                                         'geometry' => ['bg-primary/10 text-primary', 'pentagon'],

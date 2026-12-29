@@ -16,6 +16,9 @@ final class ParcelFrontage
 {
     public const SIDES = ['n', 'e', 's', 'w'];
 
+    /** No street here is wider; a larger number in the text is something else. */
+    private const MAX_STREET_WIDTH = 100.0;
+
     /** Tolerance for calling opposite sides equal (a rectangular lot). */
     private const REGULAR_TOLERANCE = 0.02;
 
@@ -44,8 +47,8 @@ final class ParcelFrontage
             $dims[$side] = is_numeric($boundary->{$side.'_dim'}) ? (float) $boundary->{$side.'_dim'} : null;
 
             if (str_contains($text, 'شارع') || str_contains($text, 'ممر')) {
-                // Width is the number in the text, if one was written; a street without one still counts.
-                $streets[$side] = preg_match('/(\d+(?:\.\d+)?)/u', self::latinDigits($text), $m) ? (float) $m[1] : null;
+                // A street without a written width still counts.
+                $streets[$side] = self::widthIn($text);
             }
         }
 
@@ -77,6 +80,38 @@ final class ParcelFrontage
         $sides = array_values(array_intersect(self::SIDES, array_keys($frontage['streets'])));
 
         return $sides === [] ? null : implode(' ', array_map(static fn (string $s) => __('portal.side.'.$s), $sides));
+    }
+
+    /**
+     * What the lot is by the streets it faces: a corner, or three sides and
+     * more; null for the rest.
+     *
+     * @param  array{frontage_count: int}  $frontage
+     */
+    public static function lotLabel(array $frontage): ?string
+    {
+        return match (true) {
+            $frontage['frontage_count'] >= 3 => __('portal.lot_three_plus'),
+            $frontage['frontage_count'] === 2 => __('portal.lot_corner'),
+            default => null,
+        };
+    }
+
+    /**
+     * The width written in a boundary's text: the number after "عرض", else the
+     * first number — never the street's own number ("شارع رقم 538").
+     */
+    private static function widthIn(string $text): ?float
+    {
+        $text = (string) preg_replace('/رقم\s*[\d\/]+/u', '', self::latinDigits($text));
+
+        if (! preg_match('/عرض\D{0,5}(\d+(?:\.\d+)?)/u', $text, $m) && ! preg_match('/(\d+(?:\.\d+)?)/u', $text, $m)) {
+            return null;
+        }
+
+        $width = (float) $m[1];
+
+        return $width > 0 && $width <= self::MAX_STREET_WIDTH ? $width : null;
     }
 
     private static function close(?float $a, ?float $b): bool

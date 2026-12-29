@@ -32,6 +32,8 @@ return [
     'confirm_archive' => 'أرشفة هذا السجل؟ يمكن استرجاعه لاحقاً.',
     'confirm_delete' => 'حذف نهائي لا يمكن التراجع عنه. متأكد؟',
     'no_results' => 'لا توجد نتائج',
+    'report_preparing' => 'جارٍ تجهيز التقرير…',
+    'report_wait' => 'قد يأخذ بضع ثوانٍ',
     'report_language' => 'بأي لغة تريد التقرير؟',
     'report_arabic' => 'العربية',
     'report_english' => 'English',

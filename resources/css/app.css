@@ -9,6 +9,26 @@
 
 @tailwind base;
 @tailwind components;
+
+/* The navy, green, brown and red of the light theme cannot be read on the dark
+   surfaces (1.04 to 2.6 to 1), so as text they turn to their light pairs there.
+   Placed before the utilities: a `dark:text-…` on the element still wins. */
+.dark .text-primary,
+.dark .hover\:text-primary:hover {
+    color: theme('colors.primary-fixed-dim');
+}
+.dark .text-secondary,
+.dark .hover\:text-secondary:hover,
+.dark .group:hover .group-hover\:text-secondary {
+    color: theme('colors.secondary-fixed-dim');
+}
+.dark .text-tertiary {
+    color: theme('colors.tertiary-container');
+}
+.dark .text-error,
+.dark .hover\:text-error:hover {
+    color: theme('colors.error-container');
+}
 @tailwind utilities;
 
 /*

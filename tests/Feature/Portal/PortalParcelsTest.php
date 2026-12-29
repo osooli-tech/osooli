@@ -5,14 +5,18 @@ declare(strict_types=1);
 namespace Tests\Feature\Portal;
 
 use App\Enums\DeedStatus;
+use App\Models\AuditLog;
 use App\Models\City;
 use App\Models\Country;
 use App\Models\Deed;
 use App\Models\District;
 use App\Models\Owner;
 use App\Models\Parcel;
+use App\Models\ParcelBoundary;
+use App\Models\ParcelPhoto;
 use App\Models\Plan;
 use App\Models\Region;
+use App\Models\SurveyDecision;
 use App\Services\Owner\OwnerInsightsService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -211,6 +215,76 @@ class PortalParcelsTest extends TestCase
         $this->assertSame(1, $insights['portfolio']['parcels']);
         $this->assertSame(['101'], array_column($insights['topParcels'], 'parcel_no'));
         $this->assertSame(1000.0, $insights['portfolio']['area']);
+    }
+
+    public function test_each_problem_is_an_alert_of_its_own_leading_to_the_parcel(): void
+    {
+        ParcelBoundary::create(['parcel_id' => $this->ownedParcel->id, 'matches_deed' => false]);
+
+        $alerts = collect(app(OwnerInsightsService::class)->for($this->owner->fresh())['alerts'])->keyBy('key');
+
+        foreach (['boundary_mismatch', 'no_qrar_no', 'no_survey_document', 'no_deed_scan'] as $key) {
+            $this->assertSame([['id' => $this->ownedParcel->id, 'no' => '101']], $alerts[$key]['parcels'] ?? null, $key);
+        }
+        $this->assertArrayNotHasKey('boundary_unchecked', $alerts->all());
+
+        $this->actingAsOwner($this->owner)->get(route('portal.dashboard'))->assertOk()
+            ->assertDontSee(__('portal.attention_all_clear'))
+            ->assertSee(route('portal.parcels.show', ['parcel' => $this->ownedParcel->id, 'request' => 'qrar_no']).'#request', false);
+    }
+
+    public function test_a_recorded_decision_number_clears_its_alert(): void
+    {
+        SurveyDecision::create(['parcel_id' => $this->ownedParcel->id, 'qrar_no' => '4410']);
+
+        $keys = array_column(app(OwnerInsightsService::class)->for($this->owner->fresh())['alerts'], 'key');
+
+        $this->assertNotContains('no_qrar_no', $keys);
+        $this->assertContains('boundary_unchecked', $keys);
+    }
+
+    public function test_the_change_form_is_folded_until_a_field_is_asked_for(): void
+    {
+        $page = route('portal.parcels.show', $this->ownedParcel);
+
+        $this->actingAsOwner($this->owner)->get($page)->assertOk()->assertSee('open: false', false);
+        $this->get($page.'?request=qrar_no')->assertOk()->assertSee('open: true', false);
+        $this->get($page.'?request=national_id')->assertOk()->assertSee('open: false', false);
+    }
+
+    public function test_the_decision_number_can_be_asked_for_with_its_present_value(): void
+    {
+        SurveyDecision::create(['parcel_id' => $this->ownedParcel->id, 'qrar_no' => '4410']);
+
+        $this->actingAsOwner($this->owner)
+            ->post(route('portal.parcels.modification-requests.store', $this->ownedParcel), ['field_name' => 'qrar_no', 'new_value' => '4411'])
+            ->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('modification_requests', ['field_name' => 'qrar_no', 'old_value' => '4410', 'new_value' => '4411']);
+    }
+
+    public function test_the_download_log_names_the_owners_file_and_nothing_else(): void
+    {
+        $file = fn (Parcel $parcel, string $name): ParcelPhoto => ParcelPhoto::create(['parcel_id' => $parcel->id, 'photo_url' => $name, 'photo_type' => 'صك', 'original_name' => $name, 'status' => ParcelPhoto::STATUS_APPROVED]);
+        $mine = $file($this->ownedParcel, 'deed-of-101.pdf');
+        $theirs = $file($this->foreignParcel, 'deed-of-202.pdf');
+        AuditLog::create(['owner_id' => $this->owner->id, 'action' => 'download', 'target_type' => 'document', 'target_id' => $mine->id]);
+        // Same action on something that is not a document, whose id happens to be a stranger's file.
+        AuditLog::create(['owner_id' => $this->owner->id, 'action' => 'download', 'target_type' => 'export', 'target_id' => $theirs->id]);
+
+        $this->actingAsOwner($this->owner)->get(route('portal.profile'))->assertOk()
+            ->assertSee('deed-of-101.pdf')
+            ->assertDontSee('deed-of-202.pdf');
+    }
+
+    public function test_stored_values_read_in_english_on_the_english_page(): void
+    {
+        $this->ownedParcel->deeds()->firstOrFail()->update(['deed_class' => 'زراعي']);
+
+        $this->actingAsOwner($this->owner)->withSession(['locale' => 'en'])
+            ->get(route('portal.parcels.show', $this->ownedParcel))->assertOk()
+            ->assertSee('Agricultural')
+            ->assertDontSee('زراعي');
     }
 
     public function test_the_service_pages_render_inside_the_portal(): void

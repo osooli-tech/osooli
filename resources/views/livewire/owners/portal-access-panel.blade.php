@@ -6,7 +6,7 @@
     @forelse ($grants as $grant)
         <div wire:key="grant-{{ $grant->id }}" class="flex flex-wrap items-center justify-between gap-2 rounded-xl px-3 py-2 bg-surface dark:bg-[#1a2435] border border-outline-variant dark:border-white/10">
             <div class="text-sm">
-                <span dir="ltr" class="data-tabular font-medium">{{ $grant->account?->phone }}</span>
+                <span dir="ltr" class="data-tabular font-medium">{{ \App\Support\PhoneNumber::display($grant->account?->phone) }}</span>
                 @if ($grant->account?->name)<span class="text-on-surface-variant dark:text-on-primary-container"> · {{ $grant->account->name }}</span>@endif
                 <span class="ms-1 text-xs text-on-surface-variant dark:text-on-primary-container">
                     {{ $grant->relation->label() }} · {{ $grant->can_manage ? __('portal_accounts.manage') : __('portal_accounts.view_only') }}
@@ -19,7 +19,7 @@
                     <button type="button" wire:click="toggleManage({{ $grant->id }})" class="px-2 py-1 text-xs rounded-lg bg-surface-container dark:bg-white/5">
                         {{ $grant->can_manage ? __('portal_accounts.view_only') : __('portal_accounts.manage') }}
                     </button>
-                    <button type="button" wire:click="revoke({{ $grant->id }})" wire:confirm="{{ __('portal_accounts.revoke') }} {{ $grant->account?->phone }}؟" class="px-2 py-1 text-xs rounded-lg bg-error/10 text-error">
+                    <button type="button" wire:click="revoke({{ $grant->id }})" wire:confirm="{{ __('portal_accounts.revoke') }} {{ \App\Support\PhoneNumber::display($grant->account?->phone) }}؟" class="px-2 py-1 text-xs rounded-lg bg-error/10 text-error">
                         {{ __('portal_accounts.revoke') }}
                     </button>
                 </div>

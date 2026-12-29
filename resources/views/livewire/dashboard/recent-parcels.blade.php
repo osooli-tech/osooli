@@ -54,7 +54,7 @@
                                         {{ __('parcels.deed_statuses.محدث') }}
                                     </span>
                                 @elseif ($latestDeed?->deed_status === 'قديم')
-                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-error-container text-error">
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-error-container text-on-error-container">
                                         <span class="material-symbols-outlined text-[12px]" style="font-variation-settings: 'FILL' 1;">warning</span>
                                         {{ __('parcels.deed_statuses.قديم') }}
                                     </span>

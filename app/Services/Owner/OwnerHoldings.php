@@ -14,12 +14,16 @@ use App\Models\Parcel;
  * A recorded share is used, clamped to 0..100. A missing one means the share
  * is only written as prose inside the deed, so the holders without one split
  * equally what the recorded shares leave. Recorded shares that add up past
- * the whole are scaled down, so a parcel is never held more than once over.
+ * the whole are scaled down, so a parcel is never held more than once over,
+ * and shares short of it only by rounding (33.33 three times) are made whole.
  * An owner who is not on the held deed holds nothing, even if an older deed
  * still names them.
  */
 class OwnerHoldings
 {
+    /** Two decimals lose at most half a hundredth of a percent for each holder. */
+    private const ROUNDING_PER_HOLDER = 0.00005;
+
     /** Eager-load these on a parcel query before asking for shares. */
     public const RELATIONS = ['heldDeed.deedOwners'];
 
@@ -77,9 +81,9 @@ class OwnerHoldings
             $shares[$ownerId] = $left / count($blank);
         }
 
-        // Recorded shares past the whole are read as proportions of it.
+        // Recorded shares past the whole, or short of it by rounding alone, are read as proportions of it.
         $total = array_sum($shares);
-        if ($total > 1.0) {
+        if ($total > 1.0 || ($total < 1.0 && 1.0 - $total <= self::ROUNDING_PER_HOLDER * count($shares) + 1e-9)) {
             $shares = array_map(static fn (float $share): float => $share / $total, $shares);
         }
 

@@ -334,6 +334,7 @@
                 });
                 draw = new MapboxDraw({ displayControlsDefault: false, controls: { polygon: true, trash: true } });
 
+                window.sakukiMapLabels(map);
                 map.addControl(new mapboxgl.NavigationControl(), 'bottom-left');
                 map.addControl(draw, 'top-left');
 

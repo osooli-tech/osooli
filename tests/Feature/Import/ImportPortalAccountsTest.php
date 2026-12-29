@@ -41,7 +41,7 @@ class ImportPortalAccountsTest extends TestCase
         return array_map(function (array $row) use ($base, $phone): array {
             $feature = $base;
             $feature['properties'] = array_merge($base['properties'], [
-                'Geo_ID' => $row[0], 'Deed_No' => $row[1], 'Name' => $row[2], 'Woner_ID' => $row[3], 'Share' => $row[4],
+                'Geo_ID' => $row[0], 'Parcel' => explode('-', $row[0])[0], 'Deed_No' => $row[1], 'Name' => $row[2], 'Woner_ID' => $row[3], 'Share' => $row[4],
                 'Phone' => $phone, 'Email' => 'goldenorth@outlook.com', 'Parent_Owner_ID' => null,
             ]);
 
@@ -70,6 +70,16 @@ class ImportPortalAccountsTest extends TestCase
 
         $this->assertStringContainsString('سعود عبدالله سعود', implode(' ', $short->warnings));
         $this->assertSame(1, PortalAccount::count(), 'no account for a number nobody can receive a code on');
+    }
+
+    public function test_a_parcel_number_missing_from_its_geo_id_is_named_before_confirming(): void
+    {
+        $file = $this->binTalibFile();
+        $file[1]['properties']['Geo_ID'] = '1408-1637';
+
+        $warnings = app(ParcelGeoJsonImporter::class)->previewFeatures($file)->warnings;
+
+        $this->assertSame([__('imports.warnings.geo_id_mismatch', ['parcels' => '1308 (1408-1637)'])], $warnings);
     }
 
     public function test_with_shared_phones_off_one_owner_opens_and_four_wait_for_review(): void

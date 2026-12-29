@@ -71,6 +71,18 @@ final class PhoneNumber
         return ! $saudi && preg_match(self::INTERNATIONAL, $written) === 1 ? '+'.$written : null;
     }
 
+    /** As people write it here: 05… for a Saudi mobile, + and the code for another country's; anything else as stored. */
+    public static function display(?string $phone): ?string
+    {
+        $international = self::international((string) $phone);
+
+        return match (true) {
+            $international === null => $phone,
+            str_starts_with($international, '+'.self::SAUDI_CODE) => '0'.self::normalise($international),
+            default => $international,
+        };
+    }
+
     private static function namesOtherCountry(string $phone): bool
     {
         $written = self::afterCodeMark($phone);

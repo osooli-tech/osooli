@@ -272,7 +272,7 @@
                             ] as $label => $expr)
                                 <div class="flex justify-between items-start gap-2">
                                     <dt class="text-on-surface-variant dark:text-on-primary-container shrink-0">{{ __($label) }}</dt>
-                                    <dd class="font-semibold data-tabular text-end" x-text="{{ $expr }} ?? '—'"></dd>
+                                    <dd class="font-semibold data-tabular text-end" x-text="window.sakukiValues[{{ $expr }}] ?? {{ $expr }} ?? '—'"></dd>
                                 </div>
                             @endforeach
                             <div class="flex justify-between items-start gap-2">
@@ -418,7 +418,7 @@
                         chart: { type: 'radialBar', height: 300, background: 'transparent', fontFamily: '{{ $font }}', animations: { speed: 1200 } },
                         series: @js(array_column($rings, 'value')),
                         labels: @js(array_column($rings, 'label')),
-                        colors: ['#006c4e', '#002444', '#c9a84c', '#68dbae'],
+                        colors: dark ? ['#00a878', '#abc9f2', '#c9a84c', '#68dbae'] : ['#006c4e', '#002444', '#c9a84c', '#68dbae'],
                         theme: { mode: dark ? 'dark' : 'light' },
                         plotOptions: { radialBar: {
                             hollow: { size: '28%' },
@@ -452,20 +452,33 @@
                         $tone = $alert['tone'] === 'warning'
                             ? 'bg-tertiary-container/25 border-tertiary-container/50 text-on-surface dark:text-white'
                             : 'bg-primary/5 dark:bg-white/5 border-outline-variant dark:border-white/10 text-on-surface dark:text-white';
-                        $href = $alert['key'] === 'pending_requests' ? route('portal.modification-requests.index') : route('portal.parcels.index');
+                        // Where each parcel's link leads: the field to correct, the calculator, or the parcel itself.
+                        $fixField = ['no_qrar_no' => 'qrar_no', 'area_mismatch' => 'measured_area'][$alert['key']] ?? null;
                     @endphp
-                    <a href="{{ $href }}" class="flex gap-3 rounded-2xl p-4 border {{ $tone }} hover:shadow-sm transition-shadow">
+                    <div class="flex gap-3 rounded-2xl p-4 border {{ $tone }}">
                         <span class="material-symbols-outlined text-[24px] {{ $alert['tone'] === 'warning' ? 'text-tertiary' : 'text-primary dark:text-primary-fixed-dim' }}">{{ $alert['icon'] }}</span>
-                        <span class="min-w-0">
-                            <span class="block text-2xl font-bold data-tabular leading-none">{{ $alert['count'] }}</span>
-                            <span class="block text-sm mt-1">{{ __('portal.alert_'.$alert['key']) }}</span>
-                            @if (! empty($alert['parcels']))
-                                <span class="block text-xs text-on-surface-variant dark:text-on-primary-container mt-1 truncate data-tabular">
-                                    {{ __('parcels.parcel_no') }}: {{ implode('، ', $alert['parcels']) }}
-                                </span>
+                        <div class="min-w-0 flex-1">
+                            <p class="text-2xl font-bold data-tabular leading-none">{{ $alert['count'] }}</p>
+                            <p class="text-sm mt-1">{{ __('portal.alert_'.$alert['key']) }}</p>
+                            @if ($alert['key'] === 'pending_requests')
+                                <a href="{{ route('portal.modification-requests.index') }}" class="inline-block mt-2 text-xs font-bold text-secondary hover:underline">{{ __('portal.alert_action.pending_requests') }}</a>
+                            @elseif ($alert['parcels'] !== [])
+                                <p class="text-xs mt-2 text-on-surface-variant dark:text-on-primary-container">{{ __('portal.alert_action.'.$alert['key']) }}:</p>
+                                <div class="flex flex-wrap gap-1.5 mt-1">
+                                    @foreach ($alert['parcels'] as $p)
+                                        <a href="{{ $alert['key'] === 'unpriced' && \App\Models\PortalSetting::allows(\App\Models\PortalSetting::SHOW_VALUE)
+                                                ? route('portal.services.valuation', ['parcel' => $p['id']])
+                                                : route('portal.parcels.show', array_filter(['parcel' => $p['id'], 'request' => $fixField])).($fixField ? '#request' : '') }}"
+                                           title="{{ $p['no'] }}"
+                                           class="max-w-full truncate px-2 py-0.5 rounded-lg text-xs font-medium data-tabular bg-white/70 dark:bg-white/10 ring-1 ring-outline-variant/60 dark:ring-white/10 hover:ring-secondary transition-shadow">{{ $p['no'] ?? '—' }}</a>
+                                    @endforeach
+                                    @if ($alert['count'] > count($alert['parcels']))
+                                        <a href="{{ route('portal.parcels.index') }}" class="px-2 py-0.5 text-xs font-medium text-secondary hover:underline data-tabular">+{{ $alert['count'] - count($alert['parcels']) }}</a>
+                                    @endif
+                                </div>
                             @endif
-                        </span>
-                    </a>
+                        </div>
+                    </div>
                 @endforeach
             </div>
         @endif

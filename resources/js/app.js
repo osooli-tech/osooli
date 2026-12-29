@@ -56,9 +56,52 @@ document.addEventListener('click', (event) => {
 
         const url = new URL(link.href, window.location.origin);
         url.searchParams.set('lang', result.isConfirmed ? 'ar' : 'en');
-        window.location.href = url.toString();
+        downloadReport(url.toString());
     });
 });
+
+// The portal's own report link: no question first, the same wait shown.
+document.addEventListener('click', (event) => {
+    const link = event.target.closest('a[data-report-download]');
+    if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.button !== 0) {
+        return;
+    }
+
+    event.preventDefault();
+    downloadReport(link.href);
+});
+
+// A report takes seconds to draw. Fetch it with a notice on screen, then save
+// it; anything that is not a PDF (a redirect, an error) opens as a normal page.
+async function downloadReport(url) {
+    const text = window.reportLanguageText ?? {};
+    Swal.fire({
+        title: text.preparing ?? '…',
+        text: text.wait ?? '',
+        allowOutsideClick: false,
+        showConfirmButton: false,
+        didOpen: () => Swal.showLoading(),
+    });
+
+    try {
+        const response = await fetch(url, { credentials: 'same-origin' });
+        if (!response.ok || !(response.headers.get('Content-Type') ?? '').includes('pdf')) {
+            throw new Error('not a report');
+        }
+
+        const disposition = response.headers.get('Content-Disposition') ?? '';
+        const encoded = disposition.match(/filename\*=utf-8''([^;]+)/i)?.[1];
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(await response.blob());
+        link.download = encoded ? decodeURIComponent(encoded) : (disposition.match(/filename="?([^";]+)/i)?.[1] ?? 'report.pdf');
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+        Swal.close();
+    } catch {
+        Swal.close();
+        window.location.href = url;
+    }
+}
 
 // ── Notification sound (dispatched from NotificationBell when unread count rises) ─
 window.addEventListener('play-notification-sound', () => {
@@ -130,6 +173,23 @@ window.loadMapbox = function loadMapbox() {
     });
 
     return mapboxLoading;
+};
+
+// ── Basemap labels ─────────────────────────────────────────────────────────
+// The basemap writes places and streets in English first; in the Arabic
+// interface they read in Arabic, wherever the map has the name.
+window.sakukiMapLabels = function sakukiMapLabels(map) {
+    if (document.documentElement.lang !== 'ar') {
+        return;
+    }
+
+    map.on('style.load', () => {
+        map.getStyle().layers.forEach((layer) => {
+            if (layer.type === 'symbol' && JSON.stringify(layer.layout?.['text-field'] ?? '').includes('name_en')) {
+                map.setLayoutProperty(layer.id, 'text-field', ['coalesce', ['get', 'name_ar'], ['get', 'name']]);
+            }
+        });
+    });
 };
 
 // ── Basemap switch ─────────────────────────────────────────────────────────

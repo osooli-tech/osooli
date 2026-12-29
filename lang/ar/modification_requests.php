@@ -24,7 +24,7 @@ return [
     'status' => [
         'all' => 'الكل',
         'pending' => 'انتظار',
-        'sent_to_arcgis' => 'أُرسل لـ ArcGIS',
+        'sent_to_arcgis' => 'قيد التنفيذ',
         'applied' => 'مُطبَّق',
         'rejected' => 'مرفوض',
     ],

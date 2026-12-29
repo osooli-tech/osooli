@@ -48,8 +48,8 @@
                         @foreach ([
                             'parcels.deed_no' => $deed->deed_no,
                             'parcels.deed_date' => $deed->deed_date_hijri,
-                            'parcels.deed_status' => $deed->deed_status,
-                            'parcels.deed_class' => $deed->deed_class,
+                            'parcels.deed_status' => \App\Support\DatabaseEnum::text($deed->deed_status),
+                            'parcels.deed_class' => \App\Support\DatabaseEnum::text($deed->deed_class),
                         ] as $label => $shown)
                             <div class="flex justify-between gap-3">
                                 <dt class="text-on-surface-variant dark:text-on-primary-container">{{ __($label) }}</dt>

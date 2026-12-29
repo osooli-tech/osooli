@@ -329,7 +329,7 @@
                             {{-- Deed Class --}}
                             @if ($showAllColumns || $populated['deed_class'])
                                 <td class="px-4 py-3 text-on-surface-variant dark:text-on-primary-container">
-                                    {{ $parcel->latestDeed?->deed_class ?? '—' }}
+                                    {{ \App\Support\DatabaseEnum::text($parcel->latestDeed?->deed_class) ?? '—' }}
                                 </td>
                             @endif
 

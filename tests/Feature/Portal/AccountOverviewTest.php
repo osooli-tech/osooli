@@ -76,10 +76,10 @@ class AccountOverviewTest extends TestCase
         foreach (['abdullah', 'ahmad', 'bandar'] as $brother) {
             $card = $cards[$this->family[$brother]->id];
             $this->assertSame(1, $card['parcels']);
-            $this->assertEqualsWithDelta(750 * 0.3333, $card['area'], 0.01);
-            $this->assertEqualsWithDelta(6937500 * 0.3333, $card['value'], 0.01);
+            $this->assertEqualsWithDelta(750 / 3, $card['area'], 0.01);
+            $this->assertEqualsWithDelta(6937500 / 3, $card['value'], 0.01);
             $this->assertSame('2018', $card['items'][0]['parcel_no']);
-            $this->assertEqualsWithDelta(0.3333, $card['items'][0]['share'], 0.00001);
+            $this->assertEqualsWithDelta(1 / 3, $card['items'][0]['share'], 0.00001);
         }
     }
 
@@ -87,9 +87,9 @@ class AccountOverviewTest extends TestCase
     {
         $totals = app(AccountOverviewService::class)->for($this->office, showValue: true)['totals'];
 
-        // The three thirds are stored as 33.33 each: 99.99% of parcel 2018.
-        $this->assertEqualsWithDelta(4560000 + 65254000 + 6937500 * 0.9999, $totals['value'], 1);
-        $this->assertEqualsWithDelta(1200 + 5530 + 750 * 0.9999, $totals['area'], 0.01);
+        // The three thirds are stored as 33.33 each, and still make the whole of parcel 2018.
+        $this->assertEqualsWithDelta(4560000 + 65254000 + 6937500, $totals['value'], 1);
+        $this->assertEqualsWithDelta(1200 + 5530 + 750, $totals['area'], 0.01);
     }
 
     public function test_a_partner_outside_the_account_leaves_only_the_insiders_share(): void
@@ -99,7 +99,7 @@ class AccountOverviewTest extends TestCase
         $totals = app(AccountOverviewService::class)->for($this->office->fresh(), showValue: true)['totals'];
 
         $this->assertSame(3, $totals['parcels']);
-        $this->assertEqualsWithDelta(4560000 + 65254000 + 6937500 * 0.6666, $totals['value'], 1);
+        $this->assertEqualsWithDelta(4560000 + 65254000 + 6937500 * 2 / 3, $totals['value'], 1);
     }
 
     public function test_values_hide_when_the_show_value_switch_is_off(): void

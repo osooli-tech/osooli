@@ -18,7 +18,10 @@ use App\Models\Parcel;
 class ModificationRequestCreator
 {
     /** Fields that live on the deed rather than the parcel. */
-    private const DEED_FIELDS = ['deed_status', 'deed_class'];
+    private const DEED_FIELDS = ['deed_status', 'deed_class', 'deed_no'];
+
+    /** Fields of the parcel's survey decision. */
+    private const DECISION_FIELDS = ['qrar_no', 'report_no'];
 
     public function create(Owner $owner, Parcel $parcel, string $fieldName, string $newValue, ?string $notes): ModificationRequest
     {
@@ -36,12 +39,25 @@ class ModificationRequestCreator
 
     private function currentValue(Parcel $parcel, string $fieldName): ?string
     {
-        $source = in_array($fieldName, self::DEED_FIELDS, true)
-            ? $parcel->latestDeed
-            : $parcel;
-
-        $value = $source?->{$fieldName};
+        $value = match (true) {
+            in_array($fieldName, self::DEED_FIELDS, true) => $parcel->latestDeed?->{$fieldName},
+            $fieldName === 'deed_date' => $parcel->latestDeed?->deed_date_hijri,
+            $fieldName === 'measured_area' => $parcel->boundary?->measured_area,
+            $fieldName === 'boundaries' => $this->bordersInWords($parcel),
+            in_array($fieldName, self::DECISION_FIELDS, true) => $parcel->surveyDecisions->first()?->{$fieldName},
+            default => $parcel->{$fieldName},
+        };
 
         return $value === null ? null : (string) $value;
+    }
+
+    private function bordersInWords(Parcel $parcel): ?string
+    {
+        $sides = array_filter(array_map(
+            static fn (string $side): ?string => $parcel->boundary?->{$side},
+            ['n_border', 's_border', 'e_border', 'w_border'],
+        ));
+
+        return $sides === [] ? null : mb_substr(implode(' · ', $sides), 0, 255);
     }
 }
