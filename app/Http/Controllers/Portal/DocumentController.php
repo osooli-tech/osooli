@@ -37,6 +37,7 @@ class DocumentController extends Controller
         return DocumentVault::response($photo, download: false, headers: ['Cache-Control' => 'private, max-age=3600']);
     }
 
+    /** Takes the document away, or with ?view=1 opens it in the browser; checked and audited alike. */
     public function download(Request $request, ParcelPhoto $photo): Response
     {
         $owner = $this->owner();
@@ -52,7 +53,7 @@ class DocumentController extends Controller
         );
 
         // Opened by the vault (files are encrypted at rest); a missing file is a 404, not a logged download.
-        $response = DocumentVault::response($photo, download: true);
+        $response = DocumentVault::response($photo, download: ! $request->boolean('view'));
 
         AuditLog::create([
             'owner_id' => $owner->id,
@@ -86,6 +87,7 @@ class DocumentController extends Controller
                 'documents' => $linked->documents($linked->find($this->owner(), $parcel))->map(fn (ParcelPhoto $photo): array => [
                     'id' => $photo->id,
                     'type' => $photo->photo_type ? __('documents.photo_types.'.$photo->photo_type->value) : null,
+                    'view_url' => route('portal.documents.download', [$photo, 'view' => 1]),
                     'download_url' => route('portal.documents.download', $photo),
                 ])->values(),
                 'images' => [],
@@ -100,6 +102,7 @@ class DocumentController extends Controller
             'documents' => $found->photos->reject($isGalleryImage)->values()->map(fn (ParcelPhoto $photo): array => [
                 'id' => $photo->id,
                 'type' => $photo->photo_type ? __('documents.photo_types.'.$photo->photo_type->value) : null,
+                'view_url' => route('portal.documents.download', [$photo, 'view' => 1]),
                 'download_url' => route('portal.documents.download', $photo),
             ]),
             'images' => $found->photos->filter($isGalleryImage)->values()->map(fn (ParcelPhoto $photo): array => [

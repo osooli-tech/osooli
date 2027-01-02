@@ -360,14 +360,14 @@
             @if ($docs['survey']->isNotEmpty())
                 <div class="mt-4 pt-3 border-t border-outline-variant dark:border-white/10">
                     @foreach ($docs['survey'] as $file)
-                        <a href="{{ route('documents.download', $file) }}" target="_blank" rel="noopener"
+                        <a href="{{ route('documents.download', [$file, 'view' => 1]) }}" target="_blank" rel="noopener"
                            class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-surface-container dark:hover:bg-white/5
                                   border border-outline-variant dark:border-white/10 mb-2 last:mb-0 transition-colors">
                             <span class="material-symbols-outlined text-[20px] text-error shrink-0">picture_as_pdf</span>
                             <span class="flex-1 min-w-0 text-sm text-on-surface dark:text-white truncate">
                                 {{ $file->photo_type ? __('documents.photo_types.'.$file->photo_type->value) : '—' }}
                             </span>
-                            <span class="material-symbols-outlined text-[18px] text-on-surface-variant dark:text-on-primary-container shrink-0">open_in_new</span>
+                            <span class="material-symbols-outlined text-[18px] text-on-surface-variant dark:text-on-primary-container shrink-0">visibility</span>
                         </a>
                     @endforeach
                 </div>
@@ -397,7 +397,7 @@
                         && $file->deed_id !== null
                         && $file->deed_id !== $parcel->currentDeed?->id;
                 @endphp
-                <a href="{{ route('documents.download', $file) }}" target="_blank" rel="noopener"
+                <a href="{{ route('documents.download', [$file, 'view' => 1]) }}" target="_blank" rel="noopener"
                    class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-surface-container dark:hover:bg-white/5
                           border border-outline-variant dark:border-white/10 mb-2 last:mb-0 transition-colors">
                     <span class="material-symbols-outlined text-[20px] text-error shrink-0">picture_as_pdf</span>
@@ -414,7 +414,7 @@
                         </span>
                     @endif
                     <span class="material-symbols-outlined text-[18px] text-on-surface-variant dark:text-on-primary-container shrink-0">
-                        download
+                        visibility
                     </span>
                 </a>
             @empty

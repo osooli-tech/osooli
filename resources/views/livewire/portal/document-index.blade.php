@@ -116,7 +116,7 @@
                             <x-table.created-cell :date="$photo->created_at" />
                             <td class="px-4 py-3">
                                 <div class="flex items-center justify-end gap-1.5">
-                                    <a href="{{ route('portal.documents.download', $photo) }}" target="_blank" rel="noopener"
+                                    <a href="{{ route('portal.documents.download', [$photo, 'view' => 1]) }}" target="_blank" rel="noopener"
                                        class="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-xl bg-primary text-white hover:brightness-110 transition-all">
                                         <span class="material-symbols-outlined text-[15px]">visibility</span>
                                         {{ __('dashboard.view_document') }}

@@ -183,7 +183,7 @@
                                     @endif
                                     @can('documents.download')
                                         @if ($surveyDocument)
-                                            <a href="{{ route('documents.download', $surveyDocument) }}" target="_blank" rel="noopener"
+                                            <a href="{{ route('documents.download', [$surveyDocument, 'view' => 1]) }}" target="_blank" rel="noopener"
                                                class="inline-flex items-center gap-1 text-xs font-medium text-secondary
                                                       hover:underline underline-offset-2 transition-colors">
                                                 <span class="material-symbols-outlined text-[15px]">description</span>

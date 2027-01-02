@@ -7,6 +7,7 @@ namespace Tests\Feature\Security;
 use App\Enums\DeedStatus;
 use App\Enums\PhotoType;
 use App\Livewire\Owners\OwnerIndex;
+use App\Models\AuditLog;
 use App\Models\Deed;
 use App\Models\Owner;
 use App\Models\Parcel;
@@ -21,6 +22,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use RuntimeException;
+use Spatie\Permission\Models\Permission;
 use Tests\TestCase;
 
 /**
@@ -122,6 +124,35 @@ class EncryptionAtRestTest extends TestCase
         $response = $this->actingAsOwner($owner)->get(route('portal.documents.download', $document));
         $response->assertOk()->assertHeader('Content-Type', 'application/pdf');
         $this->assertSame('%PDF-1.7 the deed itself', $response->streamedContent());
+    }
+
+    public function test_view_opens_a_document_in_the_browser_and_download_still_saves_it(): void
+    {
+        Storage::fake(ParcelPhoto::PRIVATE_DISK);
+        [$owner, $document] = $this->ownerWithDocument('%PDF-1.7 the deed itself');
+        $staff = User::factory()->create(['is_active' => true]);
+        $staff->givePermissionTo(Permission::findOrCreate('documents.download', 'web'));
+
+        $this->actingAs($staff);
+        $this->assertOpensAndSaves('documents.download', $document);
+
+        $this->actingAsOwner($owner);
+        $this->assertOpensAndSaves('portal.documents.download', $document);
+        $this->getJson(route('portal.parcels.documents', $document->parcel_id))
+            ->assertJsonPath('documents.0.view_url', route('portal.documents.download', [$document, 'view' => 1]));
+
+        // Looking at a deed is recorded like taking it away.
+        $this->assertSame(4, AuditLog::where('target_id', $document->id)->where('action', 'download')->count());
+    }
+
+    private function assertOpensAndSaves(string $route, ParcelPhoto $document): void
+    {
+        $view = $this->get(route($route, [$document, 'view' => 1]))->assertOk()->assertHeader('Content-Type', 'application/pdf');
+        $this->assertStringStartsWith('inline', (string) $view->headers->get('Content-Disposition'));
+        $this->assertSame('%PDF-1.7 the deed itself', $view->streamedContent());
+
+        $download = $this->get(route($route, $document))->assertOk();
+        $this->assertStringStartsWith('attachment', (string) $download->headers->get('Content-Disposition'));
     }
 
     /** @return array{0: Owner, 1: ParcelPhoto} */

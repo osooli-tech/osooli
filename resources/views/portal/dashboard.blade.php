@@ -300,7 +300,7 @@
                             <p x-show="loading" class="text-xs text-on-surface-variant dark:text-on-primary-container">…</p>
                             <p x-show="! loading && ! deedDocument()" class="text-xs text-on-surface-variant dark:text-on-primary-container">{{ __('dashboard.deed_not_available') }}</p>
                             <div class="flex items-center gap-2" x-show="! loading && deedDocument()">
-                                <a :href="deedDocument()?.download_url" target="_blank"
+                                <a :href="deedDocument()?.view_url" target="_blank"
                                    class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-primary text-white hover:opacity-90">
                                     <span class="material-symbols-outlined text-[15px]">visibility</span>{{ __('dashboard.view_deed') }}
                                 </a>
@@ -325,7 +325,7 @@
                                             <span x-text="doc.type ?? '—'"></span>
                                         </span>
                                         <div class="flex items-center gap-1.5 shrink-0">
-                                            <a :href="doc.download_url" target="_blank"
+                                            <a :href="doc.view_url" target="_blank"
                                                class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-primary text-white hover:opacity-90">
                                                 <span class="material-symbols-outlined text-[13px]">visibility</span>{{ __('dashboard.view_document') }}
                                             </a>

@@ -214,6 +214,7 @@ class ParcelController extends Controller
         $documents = $parcel->photos()->get()->map(fn (ParcelPhoto $photo) => [
             'id' => $photo->id,
             'type' => $photo->photo_type ? __('documents.photo_types.'.$photo->photo_type->value) : null,
+            'view_url' => route('documents.download', [$photo, 'view' => 1]),
             'download_url' => route('documents.download', $photo),
         ]);
 

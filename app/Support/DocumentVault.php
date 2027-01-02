@@ -114,8 +114,8 @@ final class DocumentVault
     }
 
     /**
-     * The decrypted file as an HTTP response: a download under its own name,
-     * or shown inline (a site photo in a page). 404 when the file is gone.
+     * The decrypted file as an HTTP response under its own name: a download, or
+     * opened in the browser (a deed being read, a photo in a page). 404 when gone.
      *
      * @param  array<string, string>  $headers
      */
@@ -127,11 +127,9 @@ final class DocumentVault
         $extension = strtolower(pathinfo($photo->storageLocation()['path'], PATHINFO_EXTENSION));
         $headers += ['Content-Type' => self::MIME_TYPES[$extension] ?? 'application/octet-stream'];
 
-        return $download
-            ? response()->streamDownload(static function () use ($bytes): void {
-                echo $bytes;
-            }, $photo->downloadName(), $headers)
-            : response($bytes, 200, $headers);
+        return response()->streamDownload(static function () use ($bytes): void {
+            echo $bytes;
+        }, $photo->downloadName(), $headers, $download ? 'attachment' : 'inline');
     }
 
     private static function key(): string

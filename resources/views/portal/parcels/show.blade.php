@@ -601,7 +601,7 @@
                 @endif
             </div>
 
-        {{-- Documents (deed scans, boundary survey cards) — download only,
+        {{-- Documents (deed scans, boundary survey cards) — read only,
              through the portal's own owner-scoped, audited download route. --}}
         <div class="bg-surface-container-lowest dark:bg-[#1a1f2e] rounded-2xl p-5
                     border border-outline-variant dark:border-white/10 shadow-sm">
@@ -618,7 +618,7 @@
             @if ($documents->isNotEmpty())
                 <div class="space-y-2">
                     @foreach ($documents as $doc)
-                        <a href="{{ route('portal.documents.download', $doc) }}"
+                        <a href="{{ route('portal.documents.download', [$doc, 'view' => 1]) }}"
                            target="_blank" rel="noopener"
                            class="flex items-center gap-3 p-3 rounded-xl border border-outline-variant dark:border-white/10
                                   hover:bg-surface-container dark:hover:bg-white/5 transition-colors">
@@ -635,7 +635,7 @@
                                     </span>
                                 @endif
                             </span>
-                            <span class="material-symbols-outlined text-[18px] text-on-surface-variant dark:text-on-primary-container shrink-0">download</span>
+                            <span class="material-symbols-outlined text-[18px] text-on-surface-variant dark:text-on-primary-container shrink-0">visibility</span>
                         </a>
                     @endforeach
                 </div>

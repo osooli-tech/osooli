@@ -16,7 +16,7 @@ use Symfony\Component\HttpFoundation\Response;
 class DocumentController extends Controller
 {
     /**
-     * Stream a document to an authorised user.
+     * Stream a document to an authorised user; ?view=1 opens it in the browser.
      *
      * This used to redirect to the file's public URL. That logged the access
      * and then handed the visitor a link the web server answered on its own —
@@ -55,7 +55,7 @@ class DocumentController extends Controller
 
         // Files are encrypted at rest; the vault opens them. A row whose file
         // is missing is a broken link (404), and is not logged as a download.
-        $response = DocumentVault::response($photo, download: true);
+        $response = DocumentVault::response($photo, download: ! $request->boolean('view'));
 
         AuditLog::create([
             'user_id' => Auth::id(),

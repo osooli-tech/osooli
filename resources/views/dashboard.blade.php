@@ -404,7 +404,7 @@
                                 <p class="text-on-surface-variant dark:text-on-primary-container text-xs">{{ __('dashboard.deed_not_available') }}</p>
                             </template>
                             <div class="flex items-center gap-2" x-show="! documentsLoading && deedDocument()">
-                                <a :href="deedDocument()?.download_url" target="_blank"
+                                <a :href="deedDocument()?.view_url" target="_blank"
                                    class="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium
                                           bg-primary text-white hover:opacity-90 transition-opacity">
                                     <span class="material-symbols-outlined text-[15px]">visibility</span>
@@ -438,7 +438,7 @@
                                             <span x-text="doc.type ?? '—'"></span>
                                         </span>
                                         <div class="flex items-center gap-1.5 shrink-0">
-                                            <a :href="doc.download_url" target="_blank"
+                                            <a :href="doc.view_url" target="_blank"
                                                class="flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-medium
                                                       bg-primary text-white hover:opacity-90 transition-opacity">
                                                 <span class="material-symbols-outlined text-[13px]">visibility</span>

@@ -68,13 +68,13 @@
                     <ul class="space-y-2">
                         @foreach ($documents as $document)
                             <li>
-                                <a href="{{ route('portal.documents.download', $document) }}"
+                                <a href="{{ route('portal.documents.download', [$document, 'view' => 1]) }}" target="_blank" rel="noopener"
                                    class="flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 border border-outline-variant dark:border-white/10 hover:bg-surface-container dark:hover:bg-white/5 text-sm">
                                     <span class="flex items-center gap-2 min-w-0">
                                         <span class="material-symbols-outlined text-[18px] shrink-0">description</span>
                                         <span class="truncate">{{ $document->photo_type ? __('documents.photo_types.'.$document->photo_type->value) : '—' }}</span>
                                     </span>
-                                    <span class="material-symbols-outlined text-[18px] text-secondary shrink-0">download</span>
+                                    <span class="material-symbols-outlined text-[18px] text-secondary shrink-0">visibility</span>
                                 </a>
                             </li>
                         @endforeach
