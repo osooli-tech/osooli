@@ -3,9 +3,9 @@
     {{-- Search + filters bar --}}
     <div class="bg-surface-container-lowest dark:bg-[#1a1f2e] rounded-2xl p-4
                 border border-outline-variant dark:border-white/10 shadow-sm">
-        <div class="flex flex-wrap gap-3 items-end">
+        <div class="flex flex-wrap gap-3 items-end" x-data="{ filters: false }">
 
-            <div class="flex-1 min-w-[200px]">
+            <div class="flex-1 min-w-full md:min-w-[200px]">
                 <label class="block text-xs font-medium text-on-surface-variant dark:text-on-primary-container mb-1">
                     {{ __('portal.search_parcels') }}
                 </label>
@@ -16,7 +16,7 @@
                     </span>
                     <input wire:model.live.debounce.400ms="search"
                            type="text"
-                           placeholder="{{ __('portal.search_parcels') }}"
+                           placeholder="{{ __('portal.search_parcels_example') }}"
                            class="w-full ps-9 pe-4 py-2 text-sm rounded-xl
                                   bg-surface-container dark:bg-[#252b3b]
                                   border border-outline-variant dark:border-white/10
@@ -26,6 +26,8 @@
                 </div>
             </div>
 
+            <x-portal.filter-button :active="$this->isFiltering() && $search === ''" />
+            <div :class="{ 'hidden': ! filters, 'grid': filters }" class="hidden w-full grid-cols-1 min-[360px]:grid-cols-2 gap-3 items-end max-md:[&>*]:!min-w-0 md:contents">
             <div class="min-w-[150px]">
                 <label class="block text-xs font-medium text-on-surface-variant dark:text-on-primary-container mb-1">
                     {{ __('parcels.asset_type') }}
@@ -90,6 +92,7 @@
             </div>
 
             <x-table.created-filter />
+            </div>
 
             @if ($this->isFiltering())
                 <button wire:click="clearFilters"
@@ -158,7 +161,7 @@
                         </div>
                         <div class="min-w-0 flex-1">
                             <p class="text-xs text-on-surface-variant dark:text-on-primary-container">{{ __('parcels.parcel_no') }}</p>
-                            <p class="text-xl font-bold data-tabular leading-tight">{{ $parcel->parcel_no ?? '—' }}</p>
+                            <p class="text-xl font-bold data-tabular leading-tight"><x-parcel-no :no="$parcel->parcel_no" /></p>
                             @if ($parcel->names->isNotEmpty())
                                 <p class="text-sm font-medium text-secondary truncate">{{ $parcel->names->pluck('name')->unique()->implode('، ') }}</p>
                             @endif
@@ -276,7 +279,7 @@
                             class="hover:bg-surface-container dark:hover:bg-white/5 transition-colors cursor-pointer">
 
                             <td class="px-4 py-3 font-semibold text-on-surface dark:text-white data-tabular">
-                                {{ $parcel->parcel_no ?? '—' }}
+                                <x-parcel-no :no="$parcel->parcel_no" />
                                 @if ($parcel->names->isNotEmpty())
                                     <span class="block text-xs font-medium text-secondary">{{ $parcel->names->pluck('name')->unique()->implode('، ') }}</span>
                                 @endif

@@ -12,6 +12,7 @@ return [
     // Controls
     'choose' => '— اختر —',
     'save' => 'حفظ',
+    'close' => 'إغلاق',
     'cancel' => 'إلغاء',
     'create' => 'إضافة',
     'edit' => 'تعديل',

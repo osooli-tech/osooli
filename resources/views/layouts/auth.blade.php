@@ -22,11 +22,13 @@
     <div class="flex flex-row h-screen w-full">
 
         {{-- Form Side (always on left column) --}}
-        <main class="w-full md:w-1/2 min-h-screen flex flex-col bg-surface dark:bg-[#000e20] relative overflow-hidden">
+        <main class="w-full md:w-1/2 h-dvh flex flex-col bg-surface dark:bg-[#000e20] relative overflow-x-hidden overflow-y-auto">
 
             {{-- Decorative blobs --}}
-            <div class="absolute top-0 end-0 w-64 h-64 bg-secondary opacity-5 rounded-full -translate-y-1/2 translate-x-1/2 blur-3xl pointer-events-none"></div>
-            <div class="absolute bottom-0 start-0 w-96 h-96 bg-tertiary-container opacity-5 rounded-full translate-y-1/2 -translate-x-1/2 blur-3xl pointer-events-none"></div>
+            <div class="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
+                <div class="absolute top-0 end-0 w-64 h-64 bg-secondary opacity-5 rounded-full -translate-y-1/2 translate-x-1/2 blur-3xl pointer-events-none"></div>
+                <div class="absolute bottom-0 start-0 w-96 h-96 bg-tertiary-container opacity-5 rounded-full translate-y-1/2 -translate-x-1/2 blur-3xl pointer-events-none"></div>
+            </div>
 
             {{-- Top controls: language switcher + theme toggle --}}
             <div class="flex items-center justify-between px-8 md:px-16 pt-6 z-20">
@@ -45,6 +47,10 @@
             {{-- Form content --}}
             <div class="flex-grow flex items-center justify-center px-8 md:px-16 z-10">
                 <div class="w-full max-w-md">
+                    {{-- The brand side is not shown on a phone, so the logo leads the form --}}
+                    <span class="md:hidden block w-fit mx-auto mt-4 mb-6 bg-white rounded-2xl px-4 py-3 shadow-lg shadow-black/10 ring-1 ring-black/5">
+                        <img src="{{ asset('images/logo-full-sm.png') }}" alt="{{ __('nav.app_name') }}" class="w-20 h-auto block">
+                    </span>
                     @yield('form-section')
                 </div>
             </div>

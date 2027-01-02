@@ -8,6 +8,7 @@ use App\Models\Parcel;
 use App\Models\PortalAccount;
 use App\Models\PortalAccountOwner;
 use App\Services\Owner\OwnerHoldings;
+use App\Support\ParcelNumber;
 use Illuminate\Support\Collection;
 
 /**
@@ -172,6 +173,7 @@ class AccountOverviewService
             $parcels[] = [
                 'id' => $parcel->id,
                 'parcel_no' => $parcel->parcel_no,
+                'short_no' => ParcelNumber::short($parcel->parcel_no),
                 'plan_no' => $parcel->plan?->plan_no,
                 'district' => $parcel->plan?->district?->name_ar,
                 'city' => $parcel->plan?->district?->city?->name_ar,

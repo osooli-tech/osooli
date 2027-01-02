@@ -69,13 +69,14 @@
     <div class="grid grid-cols-12 gap-5">
 
         {{-- The map tile. The selected-parcel drawer floats inside it. --}}
-        <div class="col-span-12 xl:col-span-8 relative rounded-3xl overflow-hidden shadow-lg ring-1 ring-outline-variant dark:ring-white/10"
-             style="height: 660px;"
+        <div id="map" class="scroll-mt-20 col-span-12 xl:col-span-8 relative rounded-3xl overflow-hidden shadow-lg ring-1 ring-outline-variant dark:ring-white/10
+                    h-[calc(100dvh-10rem)] min-h-[420px] md:h-[660px]"
              x-data="{
                 parcel: null,
                 documents: [],
                 images: [],
                 loading: false,
+                controls: false,
                 fetchDocuments(id) {
                     this.loading = true;
                     this.documents = [];
@@ -105,16 +106,33 @@
                 $headCls = 'text-[10px] font-semibold uppercase tracking-wide text-on-surface-variant dark:text-on-primary-container mb-1.5';
             @endphp
 
+            {{-- Phone: one button, and every control below waits in a sheet at the map's foot.
+                 From md up the sheet dissolves (md:contents) and each control floats in its own corner. --}}
+            <button type="button" x-show="! controls && ! parcel" @click="controls = true"
+                    class="md:hidden absolute top-3 start-3 z-10 flex items-center gap-2 px-4 h-11 rounded-xl text-sm font-medium {{ $floatCls }} text-on-surface dark:text-white">
+                <span class="material-symbols-outlined text-[20px]">tune</span>{{ __('portal.map_options') }}
+            </button>
+            <div :class="{ 'hidden': ! controls, 'flex': controls }"
+                 @change="if ($event.target.id === 'map-city-filter') controls = false" @keydown.enter="controls = false"
+                 class="hidden absolute inset-x-0 bottom-0 z-30 max-h-[85%] overflow-y-auto flex-col gap-3 p-4 rounded-t-3xl shadow-2xl
+                        bg-surface-container-lowest dark:bg-[#141b29] border-t border-outline-variant dark:border-white/10 md:contents">
+            <div class="md:hidden flex items-center justify-between">
+                <p class="text-sm font-semibold">{{ __('portal.map_options') }}</p>
+                <button type="button" @click="controls = false" title="{{ __('common.close') }}" class="w-11 h-11 -me-2 flex items-center justify-center text-on-surface-variant dark:text-on-primary-container">
+                    <span class="material-symbols-outlined text-[22px]">close</span>
+                </button>
+            </div>
+
             {{-- Search + city filter (options filled by map.js from the owner's own parcels) --}}
-            <div class="absolute top-3 start-3 z-10 flex flex-wrap items-center gap-2 max-w-md">
-                <div class="relative flex-1 min-w-[170px]">
+            <div class="md:absolute md:top-3 md:start-3 md:z-10 flex flex-wrap items-center gap-2 md:max-w-md">
+                <div class="relative flex-1 min-w-full md:min-w-[170px]">
                     <span class="material-symbols-outlined absolute top-1/2 -translate-y-1/2 start-3 text-[18px] text-on-surface-variant pointer-events-none">search</span>
                     <input id="map-search" type="text" placeholder="{{ __('dashboard.search_map_placeholder') }}"
                            class="w-full ps-9 pe-4 py-2.5 text-sm rounded-xl {{ $floatCls }} text-on-surface dark:text-white
                                   placeholder:text-on-surface-variant focus:outline-none focus:ring-2 focus:ring-primary/40" />
                 </div>
                 <select id="map-city-filter"
-                        class="px-3 py-2.5 text-sm rounded-xl {{ $floatCls }} text-on-surface dark:text-white focus:outline-none focus:ring-2 focus:ring-primary/40">
+                        class="flex-1 md:flex-none px-3 py-2.5 text-sm rounded-xl {{ $floatCls }} text-on-surface dark:text-white focus:outline-none focus:ring-2 focus:ring-primary/40">
                     <option value="">{{ __('dashboard.city_filter_all') }}</option>
                 </select>
                 <button id="map-filter-clear-btn" type="button" title="{{ __('dashboard.city_filter_clear') }}"
@@ -125,7 +143,7 @@
             </div>
 
             {{-- Layers: colouring, legend, visible layers, boundaries, basemap --}}
-            <div class="absolute top-3 end-3 z-10" x-data="{ open: false }">
+            <div class="md:absolute md:top-3 md:end-3 md:z-10" x-data="{ open: false }">
                 <button type="button" @click="open = ! open"
                         class="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium {{ $floatCls }} text-on-surface dark:text-white">
                     <span class="material-symbols-outlined text-[16px]">layers</span>
@@ -133,7 +151,7 @@
                 </button>
 
                 <div x-show="open" x-cloak @click.outside="open = false"
-                     class="mt-2 w-60 max-h-[70vh] overflow-y-auto rounded-xl p-3 space-y-4 {{ $floatCls }}">
+                     class="mt-2 w-full md:w-60 md:max-h-[70vh] overflow-y-auto rounded-xl p-3 space-y-4 {{ $floatCls }}">
                     <div>
                         <p class="{{ $headCls }}">{{ __('dashboard.colour_by') }}</p>
                         <div class="space-y-0.5">
@@ -206,7 +224,7 @@
             {{-- 3D switch, beside the layers button --}}
             <button id="map-3d-toggle" type="button" aria-pressed="false"
                     data-on="{{ __('portal.map_3d_on') }}" data-off="{{ __('portal.map_3d_off') }}"
-                    class="absolute top-3 end-36 z-10 flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold
+                    class="md:absolute md:top-3 md:end-36 md:z-10 w-fit flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold
                            bg-gradient-to-l from-tertiary-container to-tertiary-fixed-dim text-on-tertiary-container shadow-lg">
                 <span class="material-symbols-outlined text-[16px]">view_in_ar</span>
                 <span data-label>{{ __('portal.map_3d_off') }}</span>
@@ -214,7 +232,7 @@
 
             {{-- What the 3D blocks mean: by property type (default) or by price --}}
             <div id="map-3d-mode" role="group"
-                 class="absolute top-14 end-3 z-10 flex p-1 rounded-xl text-[11px] font-bold bg-white/75 dark:bg-[#0d1420]/70 backdrop-blur-xl border border-white/40 dark:border-white/10 shadow-lg">
+                 class="md:absolute md:top-14 md:end-3 md:z-10 w-fit flex p-1 rounded-xl text-[11px] font-bold bg-white/75 dark:bg-[#0d1420]/70 backdrop-blur-xl border border-white/40 dark:border-white/10 shadow-lg">
                 @foreach (['type' => 'category', 'price' => 'payments'] as $mode => $icon)
                     <button type="button" data-mode="{{ $mode }}" aria-pressed="{{ $mode === 'type' ? 'true' : 'false' }}"
                             class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg transition-colors text-on-surface-variant dark:text-on-primary-container
@@ -224,7 +242,7 @@
                 @endforeach
             </div>
 
-            <div class="absolute bottom-10 end-3 z-10 w-60 rounded-2xl p-3 bg-white/75 dark:bg-[#0d1420]/70 backdrop-blur-xl border border-white/40 dark:border-white/10 shadow-lg">
+            <div class="md:absolute md:bottom-10 md:end-3 md:z-10 w-full md:w-60 rounded-2xl p-3 bg-white/75 dark:bg-[#0d1420]/70 backdrop-blur-xl border border-white/40 dark:border-white/10 shadow-lg">
                 {{-- By type: only the categories this owner actually has are shown --}}
                 <div data-legend="type">
                     <p class="text-[11px] font-semibold mb-2 flex items-center gap-1"><span class="material-symbols-outlined text-[15px] text-tertiary">category</span>{{ __('portal.map_type_legend') }}</p>
@@ -242,6 +260,8 @@
                         <span>{{ __('portal.map_low') }}</span><span>{{ __('portal.map_high') }}</span>
                     </div>
                 </div>
+            </div>
+
             </div>
 
             {{-- Selected-parcel drawer — read-only: parcel data, deed file, documents and photos --}}
@@ -473,7 +493,7 @@
                                                 ? route('portal.services.valuation', ['parcel' => $p['id']])
                                                 : route('portal.parcels.show', ['parcel' => $p['id']] + $query).$anchor }}"
                                            title="{{ $p['no'] }}"
-                                           class="max-w-full truncate px-2 py-0.5 rounded-lg text-xs font-medium data-tabular bg-white/70 dark:bg-white/10 ring-1 ring-outline-variant/60 dark:ring-white/10 hover:ring-secondary transition-shadow">{{ $p['no'] ?? '—' }}</a>
+                                           class="max-w-full truncate px-2 py-0.5 rounded-lg text-xs font-medium data-tabular bg-white/70 dark:bg-white/10 ring-1 ring-outline-variant/60 dark:ring-white/10 hover:ring-secondary transition-shadow">{{ \App\Support\ParcelNumber::short($p['no']) ?? '—' }}</a>
                                     @endforeach
                                     @if ($alert['count'] > count($alert['parcels']))
                                         <a href="{{ route('portal.parcels.index') }}" class="px-2 py-0.5 text-xs font-medium text-secondary hover:underline data-tabular">+{{ $alert['count'] - count($alert['parcels']) }}</a>
@@ -789,7 +809,7 @@
                         <span class="absolute top-3 end-3 text-[11px] font-bold w-6 h-6 rounded-full flex items-center justify-center
                                      {{ $i === 0 ? 'bg-tertiary-container text-on-tertiary-container' : 'bg-surface-container dark:bg-white/10' }}">{{ $i + 1 }}</span>
                         <x-parcel-shape :geojson="$p['geom_json']" class="w-20 h-20 mx-auto my-2 transition-transform group-hover:scale-105" />
-                        <p class="text-sm font-semibold data-tabular">{{ __('parcels.parcel_no') }} {{ $p['parcel_no'] }}</p>
+                        <p class="text-sm font-semibold data-tabular">{{ __('parcels.parcel_no') }} <x-parcel-no :no="$p['parcel_no']" /></p>
                         <p class="text-xs text-on-surface-variant dark:text-on-primary-container truncate">{{ $p['district'] ?? '—' }}</p>
                         <p class="mt-auto pt-2 text-base font-bold text-secondary data-tabular">
                             {{ $pNum }} <span class="text-[11px] font-normal text-on-surface-variant dark:text-on-primary-container">{{ $pUnit }} {{ __('parcels.currency') }}</span>

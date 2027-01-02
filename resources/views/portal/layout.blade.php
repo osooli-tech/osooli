@@ -206,9 +206,9 @@
     <header class="fixed top-0 end-0 start-0 lg:start-[280px] h-16 z-40
                     bg-white/70 dark:bg-[#0d1420]/70 backdrop-blur-xl border-b border-outline-variant/60 dark:border-white/10
                     flex items-center justify-between px-5">
-        <button type="button" @click="sidebarOpen = ! sidebarOpen" class="lg:hidden text-on-surface dark:text-white">
-            <span class="material-symbols-outlined">menu</span>
-        </button>
+        <a href="{{ route('portal.dashboard') }}" class="lg:hidden flex items-center gap-2 font-bold text-on-surface dark:text-white">
+            <img src="{{ asset('images/logo-icon-sm.png') }}" alt="" class="h-9 w-auto object-contain">{{ __('nav.app_name') }}
+        </a>
         <div class="hidden lg:flex items-center gap-3 text-sm">
             <span class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container dark:bg-white/5">
                 <span class="material-symbols-outlined text-[17px] text-tertiary">calendar_month</span>
@@ -227,9 +227,30 @@
         </div>
     </header>
 
-    <main class="ms-0 lg:ms-[280px] mt-16 p-5 lg:p-7 max-w-[1680px]">
+    <main class="ms-0 lg:ms-[280px] mt-16 p-4 sm:p-5 lg:p-7 pb-28 sm:pb-28 lg:pb-7 max-w-[1680px]">
         @yield('content')
     </main>
+
+    {{-- Phone: the three places an owner goes most, and "more" for the whole menu --}}
+    <div x-show="sidebarOpen" x-cloak x-transition.opacity @click="sidebarOpen = false" class="lg:hidden fixed inset-0 z-[45] bg-black/50" aria-hidden="true"></div>
+    <nav aria-label="{{ __('portal.bar_label') }}"
+         class="lg:hidden fixed bottom-0 inset-x-0 z-40 grid grid-cols-4 pb-[env(safe-area-inset-bottom)]
+                bg-white/95 dark:bg-[#0d1420]/95 backdrop-blur-xl border-t border-outline-variant/60 dark:border-white/10">
+        @foreach ([
+            ['url' => route('portal.parcels.index'), 'label' => 'portal.bar_portfolio', 'icon' => 'real_estate_agent', 'active' => request()->routeIs('portal.parcels.*')],
+            ['url' => route('portal.dashboard').'#map', 'label' => 'portal.bar_map', 'icon' => 'map', 'active' => request()->routeIs('portal.dashboard')],
+            ['url' => route('portal.modification-requests.index'), 'label' => 'portal.bar_requests', 'icon' => 'edit_note', 'active' => request()->routeIs('portal.modification-requests.*')],
+        ] as $entry)
+            <a href="{{ $entry['url'] }}" {{ $entry['active'] ? 'aria-current=page' : '' }}
+               class="flex flex-col items-center justify-center gap-0.5 h-16 text-[11px] font-medium {{ $entry['active'] ? 'text-secondary font-bold' : 'text-on-surface-variant dark:text-on-primary-container' }}">
+                <span class="material-symbols-outlined text-[24px] w-6 h-6 overflow-hidden" style="font-variation-settings: 'FILL' {{ $entry['active'] ? 1 : 0 }}, 'wght' 300, 'GRAD' 0, 'opsz' 24;">{{ $entry['icon'] }}</span>{{ __($entry['label']) }}
+            </a>
+        @endforeach
+        <button type="button" @click="sidebarOpen = true" :aria-expanded="sidebarOpen"
+                class="flex flex-col items-center justify-center gap-0.5 h-16 text-[11px] font-medium text-on-surface-variant dark:text-on-primary-container">
+            <span class="material-symbols-outlined text-[24px] w-6 h-6 overflow-hidden">more_horiz</span>{{ __('portal.bar_more') }}
+        </button>
+    </nav>
 
     <script>
         // An ApexCharts chart built from options for the current theme, and

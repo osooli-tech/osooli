@@ -34,8 +34,8 @@
     {{-- Search + filters bar --}}
     <div class="bg-surface-container-lowest dark:bg-[#1a1f2e] rounded-2xl p-4
                 border border-outline-variant dark:border-white/10 shadow-sm">
-        <div class="flex flex-wrap gap-3 items-end">
-            <div class="flex-1 min-w-[200px]">
+        <div class="flex flex-wrap gap-3 items-end" x-data="{ filters: false }">
+            <div class="flex-1 min-w-full md:min-w-[200px]">
                 <label class="block text-xs font-medium text-on-surface-variant dark:text-on-primary-container mb-1">
                     {{ __('documents.search_placeholder') }}
                 </label>
@@ -50,6 +50,8 @@
                 </div>
             </div>
 
+            <x-portal.filter-button :active="$filterPhotoType !== '' || $this->filteringByCreatedAt()" />
+            <div :class="{ 'hidden': ! filters, 'grid': filters }" class="hidden w-full grid-cols-1 min-[360px]:grid-cols-2 gap-3 items-end max-md:[&>*]:!min-w-0 md:contents">
             <div class="min-w-[150px]">
                 <label class="block text-xs font-medium text-on-surface-variant dark:text-on-primary-container mb-1">
                     {{ __('documents.photo_type') }}
@@ -66,6 +68,7 @@
             </div>
 
             <x-table.created-filter />
+            </div>
 
             @if ($search !== '' || $filterPhotoType !== '' || $this->filteringByCreatedAt())
                 <button wire:click="clearFilters"
@@ -78,8 +81,39 @@
         </div>
     </div>
 
+    {{-- Phone: a card for each document, its two buttons always in reach --}}
+    <div class="md:hidden space-y-3">
+        @forelse ($photos as $photo)
+            <article wire:key="doc-card-{{ $photo->id }}" class="rounded-2xl p-4 bg-surface-container-lowest dark:bg-[#1a1f2e] border border-outline-variant dark:border-white/10 shadow-sm">
+                <div class="flex items-start justify-between gap-3">
+                    <div class="min-w-0">
+                        <p class="text-xs text-on-surface-variant dark:text-on-primary-container">{{ __('documents.parcel_no') }}</p>
+                        @if ($photo->parcel)
+                            <a href="{{ route('portal.parcels.show', $photo->parcel) }}" class="text-lg font-bold data-tabular text-primary"><x-parcel-no :no="$photo->parcel->parcel_no" /></a>
+                        @else — @endif
+                    </div>
+                    @if ($photo->photo_type)
+                        <span class="shrink-0 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium {{ $typeMeta[$photo->photo_type->value]['tone'] ?? '' }}">
+                            <span class="material-symbols-outlined text-[13px]">{{ $typeMeta[$photo->photo_type->value]['icon'] ?? 'description' }}</span>{{ $photo->photo_type->label() }}
+                        </span>
+                    @endif
+                </div>
+                <p class="mt-1 mb-3 text-xs text-on-surface-variant dark:text-on-primary-container">
+                    {{ __('documents.plan_no') }} <span class="data-tabular">{{ $photo->parcel?->plan?->plan_no ?? '—' }}</span> · <span class="data-tabular" dir="ltr">{{ $photo->created_at?->format('Y-m-d') ?? '—' }}</span>
+                </p>
+                <x-portal.document-actions :photo="$photo" wide />
+            </article>
+        @empty
+            <div class="flex flex-col items-center gap-3 py-16 text-on-surface-variant dark:text-on-primary-container">
+                <span class="material-symbols-outlined text-[48px] opacity-30">folder_open</span>
+                <p class="text-sm">{{ __('documents.no_results') }}</p>
+            </div>
+        @endforelse
+        @if ($photos->hasPages())<div>{{ $photos->links() }}</div>@endif
+    </div>
+
     {{-- Table --}}
-    <div class="bg-surface-container-lowest dark:bg-[#1a1f2e] rounded-2xl
+    <div class="hidden md:block bg-surface-container-lowest dark:bg-[#1a1f2e] rounded-2xl
                 border border-outline-variant dark:border-white/10 shadow-sm overflow-hidden">
         <div class="overflow-x-auto">
             <table class="w-full text-sm">
@@ -97,7 +131,7 @@
                         <tr wire:key="doc-{{ $photo->id }}" class="hover:bg-surface-container dark:hover:bg-white/5 transition-colors">
                             <td class="px-4 py-3 font-semibold data-tabular">
                                 @if ($photo->parcel)
-                                    <a href="{{ route('portal.parcels.show', $photo->parcel) }}" class="text-primary hover:underline">{{ $photo->parcel->parcel_no ?? '—' }}</a>
+                                    <a href="{{ route('portal.parcels.show', $photo->parcel) }}" class="text-primary hover:underline"><x-parcel-no :no="$photo->parcel->parcel_no" /></a>
                                 @else — @endif
                             </td>
                             <td class="px-4 py-3 text-on-surface-variant dark:text-on-primary-container data-tabular">
@@ -115,18 +149,7 @@
                             </td>
                             <x-table.created-cell :date="$photo->created_at" />
                             <td class="px-4 py-3">
-                                <div class="flex items-center justify-end gap-1.5">
-                                    <a href="{{ route('portal.documents.download', [$photo, 'view' => 1]) }}" target="_blank" rel="noopener"
-                                       class="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-xl bg-primary text-white hover:brightness-110 transition-all">
-                                        <span class="material-symbols-outlined text-[15px]">visibility</span>
-                                        {{ __('dashboard.view_document') }}
-                                    </a>
-                                    <a href="{{ route('portal.documents.download', $photo) }}" download
-                                       class="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-xl bg-secondary text-white hover:brightness-110 transition-all">
-                                        <span class="material-symbols-outlined text-[15px]">download</span>
-                                        {{ __('documents.download') }}
-                                    </a>
-                                </div>
+                                <x-portal.document-actions :photo="$photo" class="justify-end" />
                             </td>
                         </tr>
                     @empty

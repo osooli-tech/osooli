@@ -26,7 +26,7 @@
         </div>
         <div class="min-w-0">
             <div class="flex flex-wrap items-center gap-2">
-                <h1 class="text-3xl font-bold data-tabular">{{ __('parcels.parcel_no') }} {{ $parcel->parcel_no }}</h1>
+                <h1 class="text-3xl font-bold data-tabular">{{ __('parcels.parcel_no') }} <x-parcel-no :no="$parcel->parcel_no" /></h1>
                 @if ($frontage && $frontage['is_corner'])
                     <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-tertiary-container text-on-tertiary-container">
                         <span class="material-symbols-outlined text-[15px]">turn_right</span>{{ \App\Support\ParcelFrontage::lotLabel($frontage) }}
@@ -473,7 +473,7 @@
                     <dt class="text-on-surface-variant dark:text-on-primary-container shrink-0">
                         {{ __('parcels.parcel_no') }}
                     </dt>
-                    <dd class="font-semibold text-on-surface dark:text-white data-tabular text-end">
+                    <dd class="font-semibold text-on-surface dark:text-white data-tabular text-end min-w-0 break-words">
                         {{ $parcel->parcel_no ?? '—' }}
                     </dd>
                 </div>

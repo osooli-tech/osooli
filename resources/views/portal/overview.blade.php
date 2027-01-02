@@ -164,7 +164,7 @@
                         </svg>
                         <div class="min-w-0 flex-1">
                             <div class="flex items-center justify-between gap-2">
-                                <p class="text-lg font-bold data-tabular truncate" x-text="p.parcel_no || '—'"></p>
+                                <p class="text-lg font-bold data-tabular truncate" :title="p.parcel_no" x-text="p.short_no || '—'"></p>
                                 <span x-show="p.owners.length > 1" class="shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-tertiary-container/40 text-on-tertiary-container dark:text-tertiary-fixed-dim">{{ __('portal.explorer_shared') }}</span>
                             </div>
                             <p class="text-xs text-on-surface-variant dark:text-on-primary-container truncate" x-text="[p.district, p.city].filter(Boolean).join(' · ') || '—'"></p>
@@ -225,7 +225,7 @@
                 <tbody class="divide-y divide-outline-variant/40 dark:divide-white/5">
                     <template x-for="p in filtered" :key="p.id">
                         <tr class="hover:bg-surface-container dark:hover:bg-white/5 cursor-pointer" @click="focus(p.id)">
-                            <td class="px-4 py-3 font-semibold data-tabular" x-text="p.parcel_no || '—'"></td>
+                            <td class="px-4 py-3 font-semibold data-tabular" :title="p.parcel_no" x-text="p.short_no || '—'"></td>
                             <td class="px-4 py-3">
                                 <div class="flex flex-wrap gap-x-3 gap-y-1">
                                     <template x-for="o in p.owners" :key="o.id">

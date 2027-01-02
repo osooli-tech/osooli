@@ -82,7 +82,7 @@
                     <a href="{{ ($group['own'] ?? false) ? route('portal.parcels.show', $row['id']) : route('portal.linked.show', $row['id']) }}"
                        class="flex flex-col h-full rounded-2xl p-4 border border-outline-variant dark:border-white/10 hover:shadow-md hover:-translate-y-0.5 transition-all">
                         <div class="flex items-center justify-between gap-2">
-                            <span class="text-lg font-bold data-tabular">{{ $row['parcel_no'] ?? '—' }}</span>
+                            <x-parcel-no :no="$row['parcel_no']" class="text-lg font-bold data-tabular" />
                             @if ($row['asset_type'])
                                 <span class="text-[11px] px-2 py-0.5 rounded-full bg-surface-container dark:bg-white/5">{{ $row['asset_type'] }}</span>
                             @endif

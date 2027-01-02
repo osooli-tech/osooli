@@ -9,6 +9,7 @@ return [
     'spatial_id' => 'المعرّف المكاني',
     'plan_no' => 'رقم المخطط',
     'm_price' => 'سعر المتر التقديري',
+    'merged_no' => '{2} :first وقطعتان أخريان|[3,10] :first و:count قطع أخرى|[11,*] :first و:count قطعة أخرى',
     'parcel_price' => 'القيمة المسجلة',
     'sar' => 'ر.س',
     'pricing' => 'التسعير',

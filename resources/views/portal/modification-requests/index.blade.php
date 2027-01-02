@@ -63,7 +63,7 @@
                     @foreach ($requests as $req)
                         <tr class="hover:bg-surface-container dark:hover:bg-white/5 transition-colors">
                             <td class="px-4 py-3 data-tabular">
-                                <a href="{{ route('portal.parcels.show', $req->parcel_id) }}" class="font-semibold text-primary dark:text-primary-fixed-dim hover:underline">{{ $req->parcel?->parcel_no }}</a>
+                                <a href="{{ route('portal.parcels.show', $req->parcel_id) }}" class="font-semibold text-primary dark:text-primary-fixed-dim hover:underline"><x-parcel-no :no="$req->parcel?->parcel_no" /></a>
                             </td>
                             <td class="px-4 py-3">{{ $req->fieldLabel() }}</td>
                             <td class="px-4 py-3 text-on-surface-variant dark:text-on-primary-container">{{ $req->old_value ?? '—' }}</td>

@@ -9,6 +9,7 @@ return [
     'spatial_id' => 'Spatial ID',
     'plan_no' => 'Plan No.',
     'm_price' => 'Est. price/m²',
+    'merged_no' => '[2,*] :first and :count other parcels',
     'parcel_price' => 'Recorded value',
     'sar' => 'SAR',
     'pricing' => 'Pricing',

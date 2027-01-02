@@ -9,6 +9,7 @@ return [
     // Controls
     'choose' => '— Choose —',
     'save' => 'Save',
+    'close' => 'Close',
     'cancel' => 'Cancel',
     'create' => 'Add',
     'edit' => 'Edit',

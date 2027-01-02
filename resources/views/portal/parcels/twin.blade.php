@@ -40,7 +40,7 @@
                     <p class="flex items-center gap-1.5 text-sm text-tertiary-fixed-dim">
                         <span class="material-symbols-outlined text-[18px]">deployed_code</span>{{ __('parcels.twin_title') }}
                     </p>
-                    <h1 class="text-3xl font-bold data-tabular">{{ __('parcels.parcel_no') }} {{ $id['parcel_no'] }}</h1>
+                    <h1 class="text-3xl font-bold data-tabular">{{ __('parcels.parcel_no') }} <x-parcel-no :no="$id['parcel_no']" /></h1>
                     <p class="text-sm text-primary-fixed-dim">{{ __('parcels.twin_subtitle') }}</p>
                 </div>
             </div>
