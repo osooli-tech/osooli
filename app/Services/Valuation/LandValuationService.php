@@ -20,8 +20,8 @@ use Illuminate\Support\Facades\DB;
  * nearby — never an accredited valuation.
  *
  *  1. Comparable sales: the ministry's deeds in the districts linked to the
- *     plot's, same class, the last two years; widening to six years, then to
- *     the whole governorate, when there are too few. None at all: no figure.
+ *     plot's, same class, the last year on record; widening to two years, six,
+ *     then the whole governorate, when there are too few. None at all: no figure.
  *  2. Each sale is brought to today (monthly growth) and to the plot's size
  *     (bigger plots sell for less a metre). Listings staff add count too,
  *     less a negotiation discount.
@@ -49,6 +49,8 @@ class LandValuationService
     /** No single sale is moved more than this by time and size together. */
     private const MAX_PER_SALE = 0.35;
 
+    private ?CarbonImmutable $salesEnd = null;
+
     public function __construct(
         private readonly DigitalTwinService $twin,
         private readonly NearbyServices $nearby,
@@ -69,7 +71,7 @@ class LandValuationService
         $class = MarketClass::forDeedClass($parcel->heldDeed?->deed_class);
         $today = CarbonImmutable::today();
 
-        [$basis, $sales] = $this->comparables($parcel, $class, $c, $today);
+        [$basis, $sales] = $this->comparables($parcel, $class, $c);
 
         foreach ($listings as $listing) {
             if ($listing['price'] > 0 && $listing['area'] > 0) {
@@ -152,7 +154,7 @@ class LandValuationService
         $class = MarketClass::forDeedClass($parcel->heldDeed?->deed_class);
         $today = CarbonImmutable::today();
 
-        [$basis, $sales] = $this->comparables($parcel, $class, $c, $today);
+        [$basis, $sales, $months] = $this->comparables($parcel, $class, $c);
         if ($sales === []) {
             return null;
         }
@@ -178,8 +180,8 @@ class LandValuationService
             'n' => count($kept),
             'area' => (int) round(self::quantile($areas, 0.5)),
             'src' => __('valuation.reference_source', ['class' => $class->value]),
-            'asOf' => substr((string) DB::table('market_transactions')->max('deal_date'), 0, 7) ?: null,
-            'period' => __('valuation.reference_period_'.$basis, ['months' => (int) ($basis === self::BASIS_DISTRICT_LONG ? $c['max_months'] : $c['recent_months'])]),
+            'asOf' => $this->salesEnd()->format('Y-m'),
+            'period' => $this->periodText($basis, $months, $c),
             'basis' => $basis,
             'trend' => $trend === null ? null : [
                 'year_change' => $trend['year_change'],
@@ -187,6 +189,42 @@ class LandValuationService
                 'latest' => $trend['latest'],
             ],
         ];
+    }
+
+    /**
+     * The going price per m² in the parcel's own district, from the same sales
+     * as the calculator. Null when the district has too few: a whole
+     * governorate's price says nothing about one street.
+     *
+     * @return array{average: int, comparables: int, period: string}|null
+     */
+    public function districtMarket(Parcel $parcel): ?array
+    {
+        $reference = $this->districtReference($parcel);
+
+        return $reference === null || $reference['basis'] === self::BASIS_GOVERNORATE ? null : [
+            'average' => $reference['p'],
+            'comparables' => $reference['n'],
+            'period' => $reference['period'],
+        ];
+    }
+
+    /** @param array<string, float> $c */
+    private function periodText(string $basis, int $months, array $c): string
+    {
+        $key = match (true) {
+            $basis === self::BASIS_GOVERNORATE => 'governorate',
+            $months > (int) $c['first_months'] => 'widened',
+            default => 'district',
+        };
+
+        return __('valuation.reference_period_'.$key, ['months' => $months, 'until' => $this->salesEnd()->format('Y-m')]);
+    }
+
+    /** The last sale on record: the ministry publishes months late, so a look back counts from here, not from today. */
+    private function salesEnd(): CarbonImmutable
+    {
+        return $this->salesEnd ??= CarbonImmutable::today()->min(CarbonImmutable::parse((string) (DB::table('market_transactions')->max('deal_date') ?? 'today')));
     }
 
     /**
@@ -242,20 +280,22 @@ class LandValuationService
     }
 
     /**
-     * The sales to compare with, and how far the net had to go to find them.
+     * The sales to compare with, and how far the net had to go to find them:
+     * the basis, the sales, and the months looked back.
      *
      * @param  array<string, float>  $c
-     * @return array{0: string, 1: list<array{date: string, district: string, area: float, ppm: float}>}
+     * @return array{0: string, 1: list<array{date: string, district: string, area: float, ppm: float}>, 2: int}
      */
-    private function comparables(Parcel $parcel, MarketClass $class, array $c, CarbonImmutable $today): array
+    private function comparables(Parcel $parcel, MarketClass $class, array $c): array
     {
+        $until = $this->salesEnd();
         $district = $parcel->plan?->district;
         $links = $district === null ? collect() : DB::table('district_market_links')->where('district_id', $district->id)->get(['city_key', 'district_key']);
         $minDeals = (int) $c['min_deals'];
 
         $query = fn (int $months) => DB::table('market_transactions')
             ->where('classification', $class->value)
-            ->where('deal_date', '>=', $today->subMonths($months)->toDateString());
+            ->where('deal_date', '>=', $until->subMonths($months)->toDateString());
 
         if ($links->isNotEmpty()) {
             $inDistricts = fn (int $months) => $query($months)->where(function ($q) use ($links): void {
@@ -264,10 +304,14 @@ class LandValuationService
                 }
             });
 
-            foreach ([[self::BASIS_DISTRICT, (int) $c['recent_months']], [self::BASIS_DISTRICT_LONG, (int) $c['max_months']]] as [$basis, $months]) {
+            foreach ([
+                [self::BASIS_DISTRICT, (int) $c['first_months']],
+                [self::BASIS_DISTRICT, (int) $c['recent_months']],
+                [self::BASIS_DISTRICT_LONG, (int) $c['max_months']],
+            ] as [$basis, $months]) {
                 $rows = $this->rows($inDistricts($months));
                 if (count($rows) >= $minDeals) {
-                    return [$basis, $rows];
+                    return [$basis, $rows, $months];
                 }
             }
         }
@@ -281,11 +325,11 @@ class LandValuationService
         if ($cityKeys !== []) {
             $rows = $this->rows($query((int) $c['recent_months'])->whereIn('city_key', $cityKeys));
             if (count($rows) >= $minDeals) {
-                return [self::BASIS_GOVERNORATE, $rows];
+                return [self::BASIS_GOVERNORATE, $rows, (int) $c['recent_months']];
             }
         }
 
-        return [self::BASIS_NONE, []];
+        return [self::BASIS_NONE, [], 0];
     }
 
     /** @return list<array{date: string, district: string, area: float, ppm: float}> */

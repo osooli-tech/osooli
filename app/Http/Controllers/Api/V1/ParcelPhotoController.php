@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\PhotoType;
 use App\Http\Requests\Portal\StoreParcelPhotosRequest;
 use App\Models\ParcelPhoto;
 use App\Services\Owner\OwnerPhotoUploader;
@@ -29,6 +30,7 @@ class ParcelPhotoController extends ApiController
         $photos = ParcelPhoto::query()->forReview()
             ->where('parcel_id', $found->id)
             ->where('uploaded_by_owner', $this->owner()->getKey())
+            ->where('photo_type', PhotoType::Ground)
             ->where('status', '!=', ParcelPhoto::STATUS_APPROVED)
             ->latest('id')
             ->get()

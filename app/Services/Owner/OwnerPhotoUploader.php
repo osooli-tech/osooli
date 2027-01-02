@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
 /**
- * Photos an owner adds of their own parcel, from the portal or the app. They
+ * Photos and documents an owner adds of their own parcel, from the portal or the app. They
  * are stored and sealed like any document and wait in the staff review queue;
  * nobody sees one, the owner included, until a reviewer approves it. The
  * caller has already checked that the owner holds the parcel.
@@ -26,7 +26,7 @@ class OwnerPhotoUploader
      * @param  list<UploadedFile>  $files
      * @return list<ParcelPhoto>
      */
-    public function store(Owner $owner, Parcel $parcel, array $files, PhotoType $type): array
+    public function store(Owner $owner, Parcel $parcel, array $files, PhotoType $type, ?int $deedId = null): array
     {
         $stored = [];
 
@@ -39,9 +39,10 @@ class OwnerPhotoUploader
             }
             DocumentVault::sealOnDisk(ParcelPhoto::PRIVATE_DISK, $path);
 
-            $stored[] = DB::transaction(function () use ($owner, $parcel, $file, $path, $type): ParcelPhoto {
+            $stored[] = DB::transaction(function () use ($owner, $parcel, $file, $path, $type, $deedId): ParcelPhoto {
                 $photo = ParcelPhoto::create([
                     'parcel_id' => $parcel->getKey(),
+                    'deed_id' => $deedId,
                     'photo_url' => $path,
                     'photo_type' => $type,
                     'original_name' => $file->getClientOriginalName(),
@@ -54,7 +55,7 @@ class OwnerPhotoUploader
 
                 AuditLog::create([
                     'owner_id' => $owner->getKey(),
-                    'action' => 'owner_photo_upload',
+                    'action' => $photo->isGalleryImage() ? 'owner_photo_upload' : 'document.upload',
                     'target_type' => 'document',
                     'target_id' => $photo->id,
                     'ip_address' => request()->ip(),

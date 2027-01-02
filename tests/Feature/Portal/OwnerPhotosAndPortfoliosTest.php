@@ -81,6 +81,41 @@ class OwnerPhotosAndPortfoliosTest extends TestCase
         $this->assertSame(0, ParcelPhoto::query()->forReview()->count());
     }
 
+    public function test_an_owner_sends_a_missing_deed_scan_that_waits_for_review(): void
+    {
+        $page = route('portal.parcels.show', $this->parcel->id);
+        app()->setLocale('ar');
+        $missing = __('portal.document_missing', ['type' => PhotoType::Deed->label()]);
+        $this->actingAsOwner($this->owner)->get($page)->assertOk()->assertSee($missing);
+        $this->get(route('portal.dashboard'))->assertOk()->assertSee('upload='.rawurlencode(PhotoType::Deed->value), false);
+
+        $this->post(route('portal.parcels.documents.store', $this->parcel->id), [
+            'type' => PhotoType::Deed->value, 'document' => UploadedFile::fake()->create('deed.pdf', 20, 'application/pdf'),
+        ])->assertRedirect($page.'#documents');
+
+        $sent = ParcelPhoto::query()->forReview()->sole();
+        $this->assertSame(ParcelPhoto::STATUS_PENDING, $sent->status);
+        $this->assertSame(PhotoType::Deed, $sent->photo_type);
+        $this->assertSame(Deed::where('parcel_id', $this->parcel->id)->value('id'), $sent->deed_id);
+        $this->get($page)->assertSee('deed.pdf')->assertDontSee($missing);
+
+        // The app's list of photos under review is not changed by it.
+        $this->apiAsOwner($this->owner);
+        $this->getJson(route('api.parcels.photos.mine', $this->parcel->id))->assertOk()->assertJsonCount(0, 'data');
+    }
+
+    public function test_a_document_is_refused_on_anothers_parcel_or_of_a_wrong_kind(): void
+    {
+        $pdf = fn () => UploadedFile::fake()->create('deed.pdf', 20, 'application/pdf');
+        $route = route('portal.parcels.documents.store', $this->parcel->id);
+
+        $this->actingAsOwner($this->stranger)->post($route, ['type' => PhotoType::Deed->value, 'document' => $pdf()])->assertNotFound();
+        $this->actingAsOwner($this->owner)->post($route, ['type' => PhotoType::Ground->value, 'document' => $pdf()])->assertSessionHasErrors('type', null, 'document');
+        $this->post($route, ['type' => PhotoType::Deed->value, 'document' => UploadedFile::fake()->create('x.exe', 5, 'application/x-msdownload')])->assertSessionHasErrors('document', null, 'document');
+
+        $this->assertSame(0, ParcelPhoto::query()->forReview()->count());
+    }
+
     public function test_the_app_uploads_the_same_way(): void
     {
         $this->apiAsOwner($this->owner);

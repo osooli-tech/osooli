@@ -19,6 +19,15 @@ enum PhotoType: string
         self::Deed, self::BoundarySurvey, self::Plan, self::SurveyReport, self::PropertySheet, self::Ground,
     ];
 
+    /** What an owner may send of their own parcel; site photos have their own form. */
+    private const OWNER_DOCUMENTS = [self::Deed, self::BoundarySurvey, self::SurveyReport, self::Plan, self::PropertySheet];
+
+    /** @return list<self> */
+    public static function ownerDocuments(): array
+    {
+        return self::OWNER_DOCUMENTS;
+    }
+
     public function label(): string
     {
         return __('documents.photo_types.'.$this->value);

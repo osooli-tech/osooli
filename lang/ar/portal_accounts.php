@@ -59,7 +59,7 @@ return [
     'permission' => [
         'sell' => 'العرض للبيع',
         'request_changes' => 'طلبات التعديل',
-        'upload_photos' => 'رفع الصور',
+        'upload_photos' => 'رفع الصور والمستندات',
         'documents' => 'المستندات',
     ],
 ];

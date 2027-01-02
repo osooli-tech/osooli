@@ -14,16 +14,18 @@ use App\Models\Owner;
 use App\Models\Parcel;
 use App\Models\ParcelListing;
 use App\Models\ParcelPhoto;
+use App\Models\PortalSetting;
 use App\Queries\OwnerParcelQuery;
 use App\Services\Imagery\WaybackImagery;
 use App\Services\Owner\LinkedParcelsService;
-use App\Services\Owner\OwnerInsightsService;
 use App\Services\Owner\OwnerStatisticsService;
 use App\Services\Parcel\DigitalTwinService;
 use App\Services\Parcel\ParcelDocumentRenderService;
 use App\Services\Parcel\ParcelMapSvgService;
 use App\Services\Parcel\ParcelQrCodeService;
 use App\Services\Parcel\ParcelSatelliteImageService;
+use App\Services\Valuation\LandValuationService;
+use App\Services\Valuation\ValuationRecorder;
 use App\Support\Database\Dialect;
 use App\Support\Database\Spatial;
 use App\Support\Geo\GeometryMath;
@@ -69,7 +71,7 @@ class ParcelController extends Controller
         return view('portal.parcels.index', ['summary' => $summary, 'portfolio' => $portfolio]);
     }
 
-    public function show(int $parcel, OwnerInsightsService $insights, DigitalTwinService $twin): View|RedirectResponse
+    public function show(int $parcel, LandValuationService $valuations, ValuationRecorder $recorder, DigitalTwinService $twin): View|RedirectResponse
     {
         if ($moved = $this->openAsHolder($parcel)) {
             return $moved;
@@ -90,6 +92,14 @@ class ParcelController extends Controller
             ->where('requested_by', $owner->getKey())
             ->latest('id')
             ->get();
+        // The owner's own uploads still under review, or turned down.
+        [$myPhotos, $myDocuments] = ParcelPhoto::query()->forReview()
+            ->where('parcel_id', $found->id)
+            ->where('uploaded_by_owner', $owner->getKey())
+            ->where('status', '!=', ParcelPhoto::STATUS_APPROVED)
+            ->latest('id')
+            ->get()
+            ->partition(fn (ParcelPhoto $photo): bool => $photo->isGalleryImage());
 
         return view('portal.parcels.show', [
             'parcel' => $found,
@@ -101,15 +111,12 @@ class ParcelController extends Controller
             'frontage' => ParcelFrontage::read($found->boundary),
             'massing' => $this->massingOf($found),
             'twin' => $twin->for($found),
-            'myPhotos' => ParcelPhoto::query()->forReview()
-                ->where('parcel_id', $found->id)
-                ->where('uploaded_by_owner', $owner->getKey())
-                ->where('status', '!=', ParcelPhoto::STATUS_APPROVED)
-                ->latest('id')
-                ->get(),
+            'myPhotos' => $myPhotos,
+            'myDocuments' => $myDocuments,
+            'parcelName' => $found->names()->where('owner_id', $owner->getKey())->value('name'),
+            'values' => PortalSetting::allows(PortalSetting::SHOW_VALUE) ? $recorder->sources($found, $owner->holderIds()) : null,
             'openListing' => ParcelListing::query()->where('parcel_id', $found->id)->whereIn('status', ListingStatus::openValues())->latest('id')->first(),
-            'market' => $found->plan?->district_id === null ? null
-                : ($insights->marketAverages(collect([$found->plan->district_id]), $owner->parcels()->pluck('parcels.id'))[$found->plan->district_id] ?? null),
+            'market' => $valuations->districtMarket($found),
         ]);
     }
 
@@ -150,7 +157,7 @@ class ParcelController extends Controller
         return StaffParcelController::timelineResponse($imagery, $found, $request->integer('years', WaybackImagery::RANGES[0]));
     }
 
-    public function twin(int $parcel, DigitalTwinService $twin, OwnerInsightsService $insights): View|RedirectResponse
+    public function twin(int $parcel, DigitalTwinService $twin, LandValuationService $valuations): View|RedirectResponse
     {
         if ($moved = $this->openAsHolder($parcel)) {
             return $moved;
@@ -171,8 +178,7 @@ class ParcelController extends Controller
             'twin' => $record,
             'frontage' => ParcelFrontage::read($found->boundary),
             'story' => ParcelStory::for($found, $requests),
-            'market' => $found->plan?->district_id === null ? null
-                : ($insights->marketAverages(collect([$found->plan->district_id]), $owner->parcels()->pluck('parcels.id'))[$found->plan->district_id] ?? null),
+            'market' => $valuations->districtMarket($found),
             'parcelGeojson' => $parcelGeojson,
             'neighboursGeojson' => $this->neighboursGeojson($found, $parcelGeojson),
             'massing' => $this->massingOf($found),

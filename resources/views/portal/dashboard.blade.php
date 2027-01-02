@@ -454,6 +454,9 @@
                             : 'bg-primary/5 dark:bg-white/5 border-outline-variant dark:border-white/10 text-on-surface dark:text-white';
                         // Where each parcel's link leads: the field to correct, the calculator, or the parcel itself.
                         $fixField = ['no_qrar_no' => 'qrar_no', 'area_mismatch' => 'measured_area'][$alert['key']] ?? null;
+                        $lacks = ['no_deed_scan' => \App\Enums\PhotoType::Deed, 'no_survey_document' => \App\Enums\PhotoType::BoundarySurvey][$alert['key']] ?? null;
+                        $query = array_filter(['request' => $fixField, 'upload' => $lacks?->value]);
+                        $anchor = $fixField ? '#request' : ($lacks ? '#documents' : '');
                     @endphp
                     <div class="flex gap-3 rounded-2xl p-4 border {{ $tone }}">
                         <span class="material-symbols-outlined text-[24px] {{ $alert['tone'] === 'warning' ? 'text-tertiary' : 'text-primary dark:text-primary-fixed-dim' }}">{{ $alert['icon'] }}</span>
@@ -468,7 +471,7 @@
                                     @foreach ($alert['parcels'] as $p)
                                         <a href="{{ $alert['key'] === 'unpriced' && \App\Models\PortalSetting::allows(\App\Models\PortalSetting::SHOW_VALUE)
                                                 ? route('portal.services.valuation', ['parcel' => $p['id']])
-                                                : route('portal.parcels.show', array_filter(['parcel' => $p['id'], 'request' => $fixField])).($fixField ? '#request' : '') }}"
+                                                : route('portal.parcels.show', ['parcel' => $p['id']] + $query).$anchor }}"
                                            title="{{ $p['no'] }}"
                                            class="max-w-full truncate px-2 py-0.5 rounded-lg text-xs font-medium data-tabular bg-white/70 dark:bg-white/10 ring-1 ring-outline-variant/60 dark:ring-white/10 hover:ring-secondary transition-shadow">{{ $p['no'] ?? '—' }}</a>
                                     @endforeach
@@ -758,7 +761,7 @@
                         </div>
                         <p class="text-[11px] text-on-surface-variant dark:text-on-primary-container mt-1.5">
                             {{ $cmp['market'] !== null
-                                ? __('portal.price_compare_basis', ['count' => $cmp['comparables']])
+                                ? __('portal.price_compare_basis', ['count' => number_format($cmp['comparables']), 'period' => $cmp['period']])
                                 : __('portal.price_compare_too_few') }}
                         </p>
                     </div>

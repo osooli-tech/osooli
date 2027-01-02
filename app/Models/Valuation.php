@@ -6,6 +6,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
 /**
  * One estimate of a parcel's value: what went in and what came out, kept so
@@ -13,6 +14,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *
  * @property array<string, mixed> $inputs
  * @property array<string, mixed> $result
+ * @property Carbon|null $created_at
  */
 class Valuation extends Model
 {

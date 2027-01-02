@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Owner;
 
+use App\Enums\MarketClass;
 use App\Enums\ModificationRequestStatus;
 use App\Enums\PhotoType;
 use App\Models\Owner;
@@ -11,9 +12,12 @@ use App\Models\Parcel;
 use App\Models\SurveyDecision;
 use App\Queries\OwnerParcelQuery;
 use App\Services\Parcel\DigitalTwinService;
+use App\Services\Valuation\LandValuationService;
+use App\Support\DatabaseEnum;
 use App\Support\HijriDate;
 use App\Support\ParcelFrontage;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 
 /**
  * The owner portal's headline reading of a portfolio: value, health, what
@@ -23,7 +27,7 @@ use Illuminate\Support\Collection;
 class OwnerInsightsService
 {
     /** A deed area this far from the surveyed geometry is worth a second look. */
-    private const AREA_MISMATCH_RATIO = 0.05;
+    public const AREA_MISMATCH_RATIO = 0.05;
 
     /** FIFA's recommended pitch, 105 × 68 m — a size people can picture. */
     private const FOOTBALL_PITCH_SQM = 7140;
@@ -33,14 +37,13 @@ class OwnerInsightsService
     /** How many parcels an alert names; the rest are counted. */
     private const ALERT_PARCELS = 6;
 
-    /**
-     * A district average is only shown when at least this many other owners'
-     * priced parcels feed it — fewer, and the "average" could reveal one
-     * neighbour's price.
-     */
-    private const MIN_COMPARABLES = 5;
+    /** How long a district's market price is kept for the home page. */
+    private const MARKET_TTL_SECONDS = 86400;
 
-    public function __construct(private readonly DigitalTwinService $twin) {}
+    public function __construct(
+        private readonly DigitalTwinService $twin,
+        private readonly LandValuationService $valuations,
+    ) {}
 
     /** @return array<string, mixed> */
     public function for(Owner $owner): array
@@ -58,7 +61,7 @@ class OwnerInsightsService
             ->get();
 
         $rows = $parcels->map(fn (Parcel $parcel): array => $this->row($parcel, $owner->holderIds()));
-        $priceComparison = $this->priceComparison($rows);
+        $priceComparison = $this->priceComparison($rows, $parcels->keyBy('id'));
 
         // Parcels held under the owner in another's name count in the headline
         // figures; the analysis below stays on what they hold themselves.
@@ -100,6 +103,7 @@ class OwnerInsightsService
             'parcel_no' => $parcel->parcel_no,
             'district' => $parcel->plan?->district?->name_ar,
             'district_id' => $parcel->plan?->district_id,
+            'market_class' => MarketClass::forDeedClass($parcel->heldDeed?->deed_class)->value,
             'm_price' => $parcel->m_price === null ? null : (float) $parcel->m_price,
             'city' => $parcel->plan?->district?->city?->name_ar,
             'asset_type' => $parcel->asset_type,
@@ -233,36 +237,46 @@ class OwnerInsightsService
     }
 
     /**
-     * The owner's average price per m² in each district beside the average of
-     * everyone else's priced parcels there. Districts with too few other
-     * parcels are listed without an average rather than left out.
+     * The owner's average price per m² in each district beside what land there
+     * sells for, by the same recorded sales as the calculator. Homes and farms
+     * sell apart, so a district with both is listed once for each.
      *
      * @param  Collection<int, array<string, mixed>>  $rows
-     * @return list<array{district: string, mine: float, market: float|null, comparables: int, diff: float|null}>
+     * @param  Collection<int, Parcel>  $parcels  by id
+     * @return list<array{district: string, mine: float, market: float|null, comparables: int, period: string|null, diff: float|null}>
      */
-    private function priceComparison(Collection $rows): array
+    private function priceComparison(Collection $rows, Collection $parcels): array
     {
-        $mine = $rows->whereNotNull('m_price')->whereNotNull('district_id')->groupBy('district_id');
+        $mine = $rows->whereNotNull('m_price')->whereNotNull('district_id');
+        $classes = $mine->groupBy('district_id')->map(fn (Collection $group): int => $group->pluck('market_class')->unique()->count());
 
-        if ($mine->isEmpty()) {
-            return [];
-        }
+        return $mine->groupBy(fn (array $row): string => $row['district_id'].'|'.$row['market_class'])
+            ->map(function (Collection $group) use ($parcels, $classes): array {
+                $first = $group->first();
+                $own = (float) $group->avg('m_price');
+                $market = $this->districtMarket($parcels[$first['id']], $first['market_class']);
 
-        $market = $this->marketAverages($mine->keys(), $rows->pluck('id'));
+                return [
+                    'district' => $first['district'].($classes[$first['district_id']] > 1 ? ' · '.DatabaseEnum::text($first['market_class']) : ''),
+                    'mine' => round($own, 2),
+                    'market' => $market === null ? null : (float) $market['average'],
+                    'comparables' => $market['comparables'] ?? 0,
+                    'period' => $market['period'] ?? null,
+                    'diff' => $market === null || $market['average'] <= 0 ? null : round(($own - $market['average']) / $market['average'] * 100, 1),
+                ];
+            })->sortByDesc('mine')->values()->all();
+    }
 
-        return $mine->map(function (Collection $group, int|string $districtId) use ($market): array {
-            $own = (float) $group->avg('m_price');
-            $count = $market[$districtId]['comparables'] ?? 0;
-            $avg = $market[$districtId]['average'] ?? null;
+    /**
+     * Kept a day, wrapped so that "too few sales" is kept as well.
+     *
+     * @return array{average: int, comparables: int, period: string}|null
+     */
+    private function districtMarket(Parcel $parcel, string $class): ?array
+    {
+        $key = implode(':', ['district-market', $parcel->plan?->district_id, $class, app()->getLocale()]);
 
-            return [
-                'district' => (string) $group->first()['district'],
-                'mine' => round($own, 2),
-                'market' => $avg === null ? null : round($avg, 2),
-                'comparables' => $count,
-                'diff' => $avg ? round(($own - $avg) / $avg * 100, 1) : null,
-            ];
-        })->sortByDesc('mine')->values()->all();
+        return Cache::remember($key, self::MARKET_TTL_SECONDS, fn (): array => ['market' => $this->valuations->districtMarket($parcel)])['market'];
     }
 
     /**
@@ -299,35 +313,6 @@ class OwnerInsightsService
             'corner_share' => $frontages->isEmpty() ? null : (int) round($frontages->where('is_corner', true)->count() / $frontages->count() * 100),
             'co_owned' => $rows->where('co_owned', true)->count(),
         ];
-    }
-
-    /**
-     * Average price per m² of other priced parcels in each district, left as
-     * null wherever fewer than MIN_COMPARABLES parcels feed it.
-     *
-     * @param  Collection<int, mixed>  $districtIds
-     * @param  Collection<int, mixed>  $excludeParcelIds  the owner's own parcels
-     * @return array<int|string, array{average: float|null, comparables: int}>
-     */
-    public function marketAverages(Collection $districtIds, Collection $excludeParcelIds): array
-    {
-        return Parcel::query()
-            ->join('plans', 'plans.id', '=', 'parcels.plan_id')
-            ->whereIn('plans.district_id', $districtIds)
-            ->whereNotIn('parcels.id', $excludeParcelIds)
-            ->whereNotNull('parcels.m_price')
-            ->groupBy('plans.district_id')
-            ->selectRaw('plans.district_id, AVG(parcels.m_price) AS avg_price, COUNT(*) AS comparables')
-            ->get()
-            ->mapWithKeys(function (Parcel $row): array {
-                $count = (int) $row->getAttribute('comparables');
-
-                return [$row->getAttribute('district_id') => [
-                    'average' => $count >= self::MIN_COMPARABLES ? round((float) $row->getAttribute('avg_price'), 2) : null,
-                    'comparables' => $count,
-                ]];
-            })
-            ->all();
     }
 
     /**

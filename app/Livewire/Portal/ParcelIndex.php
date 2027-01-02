@@ -14,6 +14,7 @@ use App\Queries\OwnerParcelQuery;
 use App\Support\Portal\PortalContext;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Livewire\Attributes\Url;
@@ -109,15 +110,33 @@ class ParcelIndex extends Component
         $this->resetPage();
     }
 
+    public function isFiltering(): bool
+    {
+        return $this->search !== '' || $this->filterAssetType !== '' || $this->filterLandTransaction !== ''
+            || $this->filterDeedStatus !== '' || $this->filterPricing !== '' || $this->filteringByCreatedAt();
+    }
+
     /** @return LengthAwarePaginator<Parcel> */
     public function parcels(): LengthAwarePaginator
+    {
+        return $this->matching()
+            ->with(['plan.district', 'latestDeed', 'boundary', 'names' => fn (Relation $names) => $names->whereIn('owner_id', $this->owner()->holderIds())])
+            ->paginate(25);
+    }
+
+    private function owner(): Owner
     {
         /** @var Owner $owner */
         $owner = app(PortalContext::class)->readingOwner();
 
-        return (new OwnerParcelQuery($owner))
-            ->filtered(['search' => $this->search ?: null, 'asset_type' => $this->filterAssetType ?: null])
-            ->with(['plan.district', 'latestDeed', 'boundary'])
+        return $owner;
+    }
+
+    /** @return Builder<Parcel> every parcel the search and filters let through */
+    private function matching(): Builder
+    {
+        return (new OwnerParcelQuery($this->owner()))
+            ->filtered(['search' => trim($this->search) ?: null, 'asset_type' => $this->filterAssetType ?: null])
             ->when($this->filterLandTransaction !== '', fn (Builder $q) => $q->where('land_transaction', $this->filterLandTransaction))
             ->when($this->filterDeedStatus !== '', fn (Builder $q) => $q->whereHas(
                 'latestDeed',
@@ -130,8 +149,13 @@ class ParcelIndex extends Component
                 ->whereNull('m_price')
                 ->whereNull('parcel_price'))
             ->orderBy('parcel_no')
-            ->tap(fn (Builder $q) => $this->applyCreatedAt($q, 'parcels.created_at'))
-            ->paginate(25);
+            ->tap(fn (Builder $q) => $this->applyCreatedAt($q, 'parcels.created_at'));
+    }
+
+    /** The deed areas of every match together, not only the page on screen. */
+    private function matchingArea(): float
+    {
+        return (float) $this->matching()->with('latestDeed')->get()->sum(fn (Parcel $parcel): float => (float) ($parcel->latestDeed->deed_area ?? 0));
     }
 
     /**
@@ -168,6 +192,7 @@ class ParcelIndex extends Component
         return view('livewire.portal.parcel-index', [
             'parcels' => $parcels,
             'populated' => $this->populatedColumns($items),
+            'matchingArea' => $this->isFiltering() ? $this->matchingArea() : null,
         ]);
     }
 }

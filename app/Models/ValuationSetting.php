@@ -27,7 +27,8 @@ class ValuationSetting extends Model
         'services_point' => 0.1,      // % per point of services score over the neutral 50
         'max_adjustment' => 15.0,     // % cap on the plot's own adjustments, either way
         'min_deals' => 8.0,           // fewer sales than this and the estimate widens its net
-        'recent_months' => 24.0,      // the first look back
+        'first_months' => 12.0,       // the first look back, from the last recorded sale
+        'recent_months' => 24.0,      // the next, when that year has too few sales
         'max_months' => 72.0,         // the furthest look back
     ];
 

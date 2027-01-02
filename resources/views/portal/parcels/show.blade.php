@@ -33,6 +33,31 @@
                     </span>
                 @endif
             </div>
+            @if ($parcelName !== null || $portalCanManage)
+                {{-- The owner's own name for the parcel, seen by them alone and searched in the list --}}
+                <div class="mt-1" x-data="{ editing: @js($errors->parcelName->any()) }">
+                    <p x-show="! editing" class="flex flex-wrap items-center gap-2 text-sm">
+                        @if ($parcelName !== null)<span class="font-bold text-secondary-fixed">{{ $parcelName }}</span>@endif
+                        @if ($portalCanManage)
+                            <button type="button" @click="editing = true; $nextTick(() => $refs.name.focus())" class="inline-flex items-center gap-1 text-xs text-primary-fixed-dim hover:text-white">
+                                <span class="material-symbols-outlined text-[15px]">edit</span>{{ __($parcelName === null ? 'portal.parcel_name_add' : 'portal.parcel_name_edit') }}
+                            </button>
+                        @endif
+                    </p>
+                    @if ($portalCanManage)
+                        <form x-show="editing" x-cloak method="POST" action="{{ route('portal.parcels.name.update', $parcel) }}" class="flex flex-wrap items-center gap-2">
+                            @csrf
+                            @method('PUT')
+                            <label for="parcel-name" class="text-xs text-primary-fixed-dim">{{ __('portal.parcel_name') }}</label>
+                            <input id="parcel-name" x-ref="name" type="text" name="name" maxlength="{{ \App\Models\ParcelName::MAX_LENGTH }}" value="{{ old('name', $parcelName) }}" placeholder="{{ __('portal.parcel_name_example') }}"
+                                   class="px-3 py-1.5 text-sm rounded-lg bg-white/10 ring-1 ring-white/20 text-white placeholder:text-white/50">
+                            <button type="submit" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-tertiary-container text-on-tertiary-container">{{ __('portal.parcel_name_save') }}</button>
+                            <button type="button" @click="editing = false" class="text-xs text-primary-fixed-dim hover:text-white">{{ __('common.cancel') }}</button>
+                            @if ($errors->parcelName->any())<p class="w-full text-xs text-error-container">{{ $errors->parcelName->first() }}</p>@endif
+                        </form>
+                    @endif
+                </div>
+            @endif
             <p class="text-sm text-primary-fixed-dim mt-1">
                 {{ $parcel->plan?->district?->name_ar ?? '—' }} · {{ __('parcels.plan_no') }} <span class="data-tabular">{{ $parcel->plan?->plan_no ?? '—' }}</span>
                 @if ($facing) · {{ __('portal.facing_label', ['facing' => $facing]) }} @endif
@@ -115,26 +140,7 @@
             <span class="material-symbols-outlined text-[18px] text-secondary">stacked_bar_chart</span>{{ __('parcels.area_section') }}
         </h2>
         <p class="text-xs text-on-surface-variant dark:text-on-primary-container mb-5">{{ __('portal.three_areas_hint') }}</p>
-        @php $areaMax = max(array_filter([$area['deed'], $area['measured'], $area['computed']]) ?: [1]); @endphp
-        <div class="space-y-4">
-            @foreach ([
-                ['label' => __('parcels.area_deed_label'), 'value' => $area['deed'], 'tone' => 'from-primary to-surface-tint'],
-                ['label' => __('parcels.area_measured_label'), 'value' => $area['measured'], 'tone' => 'from-tertiary to-tertiary-container'],
-                ['label' => __('parcels.area_computed_label'), 'value' => $area['computed'], 'tone' => 'from-secondary to-secondary-fixed-dim'],
-            ] as $a)
-                <div>
-                    <div class="flex justify-between text-sm">
-                        <span>{{ $a['label'] }}</span>
-                        <span class="font-bold data-tabular">{{ $a['value'] !== null ? number_format($a['value']).' '.__('dashboard.area_unit_sqm') : __('parcels.not_recorded') }}</span>
-                    </div>
-                    <div class="mt-1.5 h-3 rounded-full bg-surface-container dark:bg-white/10 overflow-hidden">
-                        @if ($a['value'] !== null)
-                            <div class="h-full rounded-full bg-gradient-to-l {{ $a['tone'] }}" style="width: {{ round($a['value'] / $areaMax * 100) }}%"></div>
-                        @endif
-                    </div>
-                </div>
-            @endforeach
-        </div>
+        <x-portal.parcel-areas :parcel="$parcel" :area="$area" :requestable="$portalCan['request_changes']" />
     </div>
 
     <div class="{{ $cardCls }}">
@@ -146,7 +152,7 @@
                 $diff = round(($valuation['per_metre'] - $market['average']) / $market['average'] * 100, 1);
                 $pos = max(4, min(96, 50 + $diff));
             @endphp
-            <p class="text-xs text-on-surface-variant dark:text-on-primary-container mb-6">{{ __('portal.price_compare_basis', ['count' => $market['comparables']]) }}</p>
+            <p class="text-xs text-on-surface-variant dark:text-on-primary-container mb-6">{{ __('portal.price_compare_basis', ['count' => number_format($market['comparables']), 'period' => $market['period']]) }}</p>
             {{-- Gauge: centre is the district average, the marker is this parcel --}}
             <div class="relative h-4 rounded-full bg-gradient-to-l from-error/70 via-surface-container-high to-secondary">
                 <span class="absolute top-1/2 start-1/2 -translate-y-1/2 w-0.5 h-7 bg-on-surface/40 dark:bg-white/50"></span>
@@ -175,6 +181,10 @@
         @endif
     </div>
 </div>
+
+@if ($values !== null)
+    <x-portal.parcel-values :parcel="$parcel" :total="$valuation['total']" :derived="$valuation['is_derived']" :values="$values" class="{{ $cardCls }} mb-5" />
+@endif
 
 {{-- ── The parcel's story · its data fingerprint · who owns it ───────────── --}}
 @php
@@ -603,7 +613,7 @@
 
         {{-- Documents (deed scans, boundary survey cards) — read only,
              through the portal's own owner-scoped, audited download route. --}}
-        <div class="bg-surface-container-lowest dark:bg-[#1a1f2e] rounded-2xl p-5
+        <div id="documents" class="scroll-mt-20 bg-surface-container-lowest dark:bg-[#1a1f2e] rounded-2xl p-5
                     border border-outline-variant dark:border-white/10 shadow-sm">
             <div class="flex items-center gap-2 mb-4">
                 <span class="material-symbols-outlined text-[18px] text-tertiary-container"
@@ -643,6 +653,16 @@
                 <p class="text-sm text-on-surface-variant dark:text-on-primary-container py-2">
                     {{ __('parcels.no_documents') }}
                 </p>
+            @endif
+            @if ($portalCan['upload_photos'])
+                @php
+                    $has = fn (\App\Enums\PhotoType ...$types) => $documents->concat($myDocuments->where('status', \App\Models\ParcelPhoto::STATUS_PENDING))->whereIn('photo_type', $types)->isNotEmpty();
+                    $missingDocuments = array_values(array_filter([
+                        $has(\App\Enums\PhotoType::Deed) ? null : \App\Enums\PhotoType::Deed,
+                        $has(\App\Enums\PhotoType::BoundarySurvey, \App\Enums\PhotoType::SurveyReport) ? null : \App\Enums\PhotoType::BoundarySurvey,
+                    ]));
+                @endphp
+                <x-portal.document-upload :parcel="$parcel" :missing="$missingDocuments" :mine="$myDocuments" />
             @endif
         </div>
         @endif

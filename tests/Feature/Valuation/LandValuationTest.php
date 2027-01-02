@@ -19,12 +19,15 @@ use App\Models\PortalSetting;
 use App\Models\Region;
 use App\Models\User;
 use App\Models\Valuation;
+use App\Services\Owner\OwnerInsightsService;
 use App\Services\Valuation\DistrictMarketLinker;
 use App\Services\Valuation\LandValuationService;
 use App\Services\Valuation\MojSalesImporter;
 use App\Services\Valuation\RegaIndicatorsImporter;
+use App\Services\Valuation\ValuationRecorder;
 use App\Support\Market\ArabicKey;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Spatie\Permission\Models\Permission;
@@ -171,6 +174,68 @@ class LandValuationTest extends TestCase
 
         $this->assertSame('governorate', $r['basis']);
         $this->assertSame('low', $r['confidence']);
+    }
+
+    public function test_the_look_back_starts_at_the_last_recorded_year_and_widens_only_when_it_is_thin(): void
+    {
+        // Ten sales in the year that ends with the last one on record, and older ones beside them.
+        $this->travelTo('2027-01-02');
+        $this->sales('الدرعيه', 'العمارية', 10, 1000, '2026-03-01');
+        $this->sales('الدرعيه', 'العمارية', 10, 1000, '2024-06-01');
+        $this->link();
+
+        $year = app(LandValuationService::class)->districtReference($this->parcel->fresh());
+        $this->assertSame(10, $year['n']);
+        $this->assertSame(__('valuation.reference_period_district', ['until' => '2026-03']), $year['period']);
+
+        // Only three in that year: two years are read, and the text says so.
+        MarketTransaction::query()->where('deal_date', '2026-03-01')->limit(7)->get()->each->delete();
+        $wider = app(LandValuationService::class)->districtReference($this->parcel->fresh());
+        $this->assertSame(__('valuation.reference_period_widened', ['months' => 24, 'until' => '2026-03']), $wider['period']);
+    }
+
+    public function test_the_district_card_reads_the_calculators_sales_and_never_a_whole_governorates(): void
+    {
+        app()->setLocale('ar');
+        $this->parcel->update(['m_price' => 1200]);
+        $this->sales('الدرعيه', 'العمارية', 2);
+        $this->sales('الدرعيه', 'الوصيل', 10);
+        $this->link();
+        $service = app(LandValuationService::class);
+
+        $this->assertSame('governorate', $service->districtReference($this->parcel->fresh())['basis']);
+        $this->assertNull($service->districtMarket($this->parcel->fresh()));
+        $this->assertNull(app(OwnerInsightsService::class)->for($this->owner)['priceComparison'][0]['market']);
+
+        Cache::flush();
+        $this->sales('الدرعيه', 'العمارية', 10, 1000);
+        $reference = app(LandValuationService::class)->districtReference($this->parcel->fresh());
+        $card = app(OwnerInsightsService::class)->for($this->owner)['priceComparison'][0];
+        $this->assertEquals($reference['p'], $card['market']);
+        $this->assertSame($reference['n'], $card['comparables']);
+        $this->actingAsOwner($this->owner)->get(route('portal.parcels.show', $this->parcel))->assertOk()
+            ->assertSee(__('portal.price_compare_basis', ['count' => $reference['n'], 'period' => $reference['period']]));
+    }
+
+    public function test_the_recorded_value_and_the_estimate_are_shown_apart_with_their_sources(): void
+    {
+        app()->setLocale('ar');
+        $this->parcel->update(['m_price' => 900, 'parcel_price' => 900000]);
+        $save = fn (?int $ownerId, float $value) => Valuation::query()->create(['parcel_id' => $this->parcel->id, 'owner_id' => $ownerId, 'confidence' => 'medium', 'basis' => 'calculator', 'price_per_m2' => $value / 1000, 'value' => $value, 'inputs' => [], 'result' => []]);
+        $save($this->owner->id, 1100000);
+        $save(Owner::create(['name' => 'مالك سابق', 'national_id' => '1000000054'])->id, 7777777);
+
+        $this->actingAsOwner($this->owner)->get(route('portal.parcels.show', $this->parcel))->assertOk()
+            ->assertSee('900,000')->assertSee(__('valuation.recorded_from_file', ['date' => '2026-06-01']))
+            ->assertSee('1,100,000')->assertSee(__('valuation.values_gap', ['pct' => 22]))
+            ->assertDontSee('7,777,777');
+
+        // Once staff adopt an estimate, the recorded value names the calculator as its source.
+        $editor = User::factory()->create(['is_active' => true]);
+        app(ValuationRecorder::class)->adopt($this->parcel->fresh(), ['value' => 950000, 'ppm' => 950, 'area' => 1000, 'confidence' => 'medium'], $editor->id, null, null);
+        $sources = app(ValuationRecorder::class)->sources($this->parcel->fresh(), [$this->owner->id]);
+        $this->assertSame(__('valuation.recorded_from_calculator', ['date' => '2026-06-01']), $sources['recorded']['text']);
+        $this->assertNull($sources['estimate']);
     }
 
     public function test_no_sales_anywhere_gives_no_figure(): void

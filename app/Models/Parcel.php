@@ -141,6 +141,12 @@ class Parcel extends Model
         return $this->hasOne(ParcelBoundary::class);
     }
 
+    /** @return HasMany<ParcelName, $this> each owner's own name for it: always narrow to the owner reading */
+    public function names(): HasMany
+    {
+        return $this->hasMany(ParcelName::class);
+    }
+
     /** @return HasMany<SurveyDecision, $this> */
     public function surveyDecisions(): HasMany
     {

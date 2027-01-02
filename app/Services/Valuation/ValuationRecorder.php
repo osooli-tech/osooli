@@ -7,6 +7,7 @@ namespace App\Services\Valuation;
 use App\Models\AuditLog;
 use App\Models\Parcel;
 use App\Models\Valuation;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -34,6 +35,45 @@ class ValuationRecorder
             'inputs' => ['area' => (float) $figures['area'], 'district_ppm' => $figures['district_ppm'] ?? null, 'deals' => $figures['deals'] ?? null, 'trend' => $figures['trend'] ?? null, 'services' => $figures['services'] ?? null],
             'result' => ['value' => (float) $figures['value'], 'ppm' => (float) $figures['ppm'], 'low' => $figures['low'] ?? null, 'high' => $figures['high'] ?? null],
         ]);
+    }
+
+    /**
+     * Where the parcel's recorded value came from, and the last estimate the
+     * calculator saved for it — two figures that must never pass for one.
+     * An estimate another owner saved is theirs and is left out.
+     *
+     * @param  list<int>  $ownerIds  the owners whose own estimates may be shown
+     * @return array{recorded: array{text: string}, estimate: array{value: float, text: string}|null}
+     */
+    public function sources(Parcel $parcel, array $ownerIds): array
+    {
+        $saved = Valuation::query()->where('parcel_id', $parcel->id)->where('basis', self::BASIS)->whereNotNull('value')->latest('id');
+        $adopted = $this->adopted($parcel, clone $saved);
+        /** @var Valuation|null $latest */
+        $latest = $saved->where(fn (Builder $q) => $q->whereNull('owner_id')->orWhereIn('owner_id', $ownerIds))->first();
+
+        return [
+            'recorded' => ['text' => $adopted !== null
+                ? __('valuation.recorded_from_calculator', ['date' => $adopted->created_at?->format('Y-m-d') ?? '—'])
+                : __('valuation.recorded_from_file', ['date' => $parcel->updated_at?->format('Y-m-d') ?? '—'])],
+            'estimate' => $latest === null || $latest->is($adopted) ? null : [
+                'value' => (float) $latest->value,
+                'text' => __('valuation.estimate_from', ['date' => $latest->created_at?->format('Y-m-d') ?? '—']),
+            ],
+        ];
+    }
+
+    /**
+     * The estimate staff made the parcel's price, while it still is the price.
+     *
+     * @param  Builder<Valuation>  $saved
+     */
+    private function adopted(Parcel $parcel, Builder $saved): ?Valuation
+    {
+        $wasAdopted = $parcel->parcel_price !== null
+            && AuditLog::query()->where('action', 'valuation.adopt')->where('target_type', 'parcel')->where('target_id', $parcel->id)->exists();
+
+        return $wasAdopted ? $saved->whereNull('owner_id')->where('value', $parcel->parcel_price)->first() : null;
     }
 
     /**

@@ -97,7 +97,10 @@ class OwnerParcelQuery
         $query->where(function (Builder $query) use ($like): void {
             $query->whereLike('parcel_no', $like)
                 ->orWhereHas('deeds', fn (Builder $deed) => $deed->whereLike('deed_no', $like))
-                ->orWhereHas('plan', fn (Builder $plan) => $plan->whereLike('plan_no', $like));
+                ->orWhereHas('plan', fn (Builder $plan) => $plan->whereLike('plan_no', $like))
+                ->orWhereHas('plan.district', fn (Builder $district) => $district->whereLike('name_ar', $like)->orWhereLike('name_en', $like))
+                // Only the names this owner gave, never a partner's.
+                ->orWhereHas('names', fn (Builder $name) => $name->whereIn('owner_id', $this->owner->holderIds())->whereLike('name', $like));
         });
     }
 }

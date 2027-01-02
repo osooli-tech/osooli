@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Portal;
 
 use App\Enums\DeedStatus;
+use App\Livewire\Portal\ParcelIndex;
 use App\Models\AuditLog;
 use App\Models\City;
 use App\Models\Country;
@@ -20,6 +21,7 @@ use App\Models\SurveyDecision;
 use App\Services\Owner\OwnerInsightsService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 /**
@@ -71,6 +73,41 @@ class PortalParcelsTest extends TestCase
         $this->actingAsOwner($this->owner)
             ->get(route('portal.parcels.show', $this->ownedParcel))
             ->assertOk();
+    }
+
+    public function test_an_owner_names_a_parcel_and_finds_it_by_that_name_or_its_district(): void
+    {
+        $this->actingAsOwner($this->owner)
+            ->put(route('portal.parcels.name.update', $this->ownedParcel), ['name' => ' مزرعة الخال '])
+            ->assertRedirect(route('portal.parcels.show', $this->ownedParcel));
+        $this->get(route('portal.parcels.show', $this->ownedParcel))->assertSee('مزرعة الخال');
+
+        Livewire::test(ParcelIndex::class)
+            ->set('search', 'الخال')->assertSee('deed-101')->assertSee(__('portal.search_result', ['count' => 1, 'area' => number_format((float) $this->ownedParcel->latestDeed?->deed_area)]))
+            ->set('search', 'العمارية')->assertSee('deed-101')->assertDontSee('deed-202')
+            ->set('search', 'حي غير موجود')->assertDontSee('deed-101');
+
+        // Nobody else sees the name, or may set one here.
+        Deed::where('parcel_id', $this->ownedParcel->id)->firstOrFail()->owners()->attach($this->otherOwner->id);
+        $this->actingAsOwner($this->otherOwner)->get(route('portal.parcels.show', $this->ownedParcel))->assertOk()->assertDontSee('مزرعة الخال');
+        Livewire::test(ParcelIndex::class)->set('search', 'الخال')->assertDontSee('deed-101');
+        $this->actingAsOwner($this->owner)->put(route('portal.parcels.name.update', $this->foreignParcel), ['name' => 'x'])->assertNotFound();
+
+        $this->put(route('portal.parcels.name.update', $this->ownedParcel), ['name' => ''])->assertRedirect();
+        $this->assertDatabaseCount('parcel_names', 0);
+    }
+
+    public function test_each_area_names_its_source_its_date_and_how_far_it_is_from_the_deed(): void
+    {
+        ParcelBoundary::updateOrCreate(['parcel_id' => $this->ownedParcel->id], ['measured_area' => 450, 'survey_date' => '1447-01-05']);
+        Deed::where('parcel_id', $this->ownedParcel->id)->update(['deed_area' => 500]);
+
+        app()->setLocale('ar');
+        $this->actingAsOwner($this->owner)->get(route('portal.parcels.show', $this->ownedParcel))->assertOk()
+            ->assertSee(__('portal.area_source_deed', ['no' => 'deed-101']))
+            ->assertSee(__('portal.area_dated', ['date' => '1447-01-05']))
+            ->assertSee(__('portal.area_under_deed', ['area' => '50.0', 'pct' => '10.0']))
+            ->assertSee(__('portal.area_ask_review'));
     }
 
     public function test_an_owner_cannot_reach_another_owners_parcel(): void

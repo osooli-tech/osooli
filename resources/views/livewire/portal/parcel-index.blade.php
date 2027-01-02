@@ -7,7 +7,7 @@
 
             <div class="flex-1 min-w-[200px]">
                 <label class="block text-xs font-medium text-on-surface-variant dark:text-on-primary-container mb-1">
-                    {{ __('parcels.search_placeholder') }}
+                    {{ __('portal.search_parcels') }}
                 </label>
                 <div class="relative">
                     <span class="material-symbols-outlined absolute top-1/2 -translate-y-1/2 start-3 text-[18px]
@@ -16,7 +16,7 @@
                     </span>
                     <input wire:model.live.debounce.400ms="search"
                            type="text"
-                           placeholder="{{ __('parcels.search_placeholder') }}"
+                           placeholder="{{ __('portal.search_parcels') }}"
                            class="w-full ps-9 pe-4 py-2 text-sm rounded-xl
                                   bg-surface-container dark:bg-[#252b3b]
                                   border border-outline-variant dark:border-white/10
@@ -91,7 +91,7 @@
 
             <x-table.created-filter />
 
-            @if ($search !== '' || $filterAssetType !== '' || $filterLandTransaction !== '' || $filterDeedStatus !== '' || $filterPricing !== '' || $this->filteringByCreatedAt())
+            @if ($this->isFiltering())
                 <button wire:click="clearFilters"
                         class="flex items-center gap-1.5 px-4 py-2 text-sm rounded-xl
                                text-error border border-error/30 hover:bg-error/10 transition-colors">
@@ -128,6 +128,12 @@
         </div>
     </div>
 
+    @if ($matchingArea !== null)
+        <p class="text-sm text-on-surface-variant dark:text-on-primary-container">
+            {{ __('portal.search_result', ['count' => number_format($parcels->total()), 'area' => number_format($matchingArea)]) }}
+        </p>
+    @endif
+
     @if ($view === 'cards')
         <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4">
             @forelse ($parcels as $parcel)
@@ -153,6 +159,9 @@
                         <div class="min-w-0 flex-1">
                             <p class="text-xs text-on-surface-variant dark:text-on-primary-container">{{ __('parcels.parcel_no') }}</p>
                             <p class="text-xl font-bold data-tabular leading-tight">{{ $parcel->parcel_no ?? '—' }}</p>
+                            @if ($parcel->names->isNotEmpty())
+                                <p class="text-sm font-medium text-secondary truncate">{{ $parcel->names->pluck('name')->unique()->implode('، ') }}</p>
+                            @endif
                             <p class="text-xs text-on-surface-variant dark:text-on-primary-container truncate mt-0.5">
                                 {{ $parcel->plan?->district?->name_ar ?? '—' }} · {{ __('parcels.plan_no') }} <span class="data-tabular">{{ $parcel->plan?->plan_no ?? '—' }}</span>
                             </p>
@@ -268,6 +277,9 @@
 
                             <td class="px-4 py-3 font-semibold text-on-surface dark:text-white data-tabular">
                                 {{ $parcel->parcel_no ?? '—' }}
+                                @if ($parcel->names->isNotEmpty())
+                                    <span class="block text-xs font-medium text-secondary">{{ $parcel->names->pluck('name')->unique()->implode('، ') }}</span>
+                                @endif
                             </td>
                             <td class="px-4 py-3 text-on-surface-variant dark:text-on-primary-container data-tabular">
                                 {{ $parcel->plan?->plan_no ?? '—' }}

@@ -60,13 +60,13 @@ class AppServiceProvider extends ServiceProvider
             $context = app(PortalContext::class);
             $view->with('portalAccount', $context->account());
             $view->with('portalSwitchable', $owner instanceof Owner ? $context->switchable() : []);
-            $view->with('portalCanManage', $owner instanceof Owner && $context->canManage());
         });
 
         // What the signed-in account may do for the owner being shown: the
         // routes refuse the rest; the pages leave out what would be refused.
         View::composer(['portal.layout', 'portal.parcels.show'], function (ViewContract $view): void {
             $context = app(PortalContext::class);
+            $view->with('portalCanManage', Auth::guard('owner')->check() && $context->canManage());
             $view->with('portalCan', collect(PortalPermission::cases())
                 ->mapWithKeys(fn (PortalPermission $p): array => [$p->value => $context->can($p)])
                 // The documents page lists every owner's; it shows while any of them allows it.

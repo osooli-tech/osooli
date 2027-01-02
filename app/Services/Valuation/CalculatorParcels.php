@@ -20,7 +20,10 @@ class CalculatorParcels
 {
     private const LIST_LIMIT = 100;
 
-    public function __construct(private readonly LandValuationService $valuations) {}
+    public function __construct(
+        private readonly LandValuationService $valuations,
+        private readonly ValuationRecorder $recorder,
+    ) {}
 
     /**
      * @param  Builder<Parcel>  $parcels  the parcels this person may see
@@ -90,6 +93,10 @@ class CalculatorParcels
             'deed_area' => $parcel->heldDeed?->deed_area === null ? null : (float) $parcel->heldDeed->deed_area,
             'ring' => $this->ring($parcel),
             'price' => $this->valuations->districtReference($parcel),
+            'recorded' => $parcel->parcel_price === null ? null : [
+                'value' => (float) $parcel->parcel_price,
+                'text' => $this->recorder->sources($parcel, [])['recorded']['text'],
+            ],
         ];
     }
 

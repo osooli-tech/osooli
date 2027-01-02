@@ -1688,7 +1688,7 @@ function bind() {
   $('projFile').addEventListener('change', async () => { const f = $('projFile').files[0]; if (!f) return; try { loadProject(JSON.parse(await f.text())); msg('landMsg', 'ok', 'تم فتح المشروع.'); } catch (e) { msg('landMsg', 'err', 'ملف مشروع غير صالح.'); } $('projFile').value = ''; });
   // تمييز التبويب الحالي
   const links = [...document.querySelectorAll('nav.tabs a')], secs = links.map(a => $(a.getAttribute('href').slice(1)));
-  window.addEventListener('scroll', () => { let cur = 0; secs.forEach((s, i) => { if (s.getBoundingClientRect().top < 120) cur = i; }); links.forEach((a, i) => a.classList.toggle('on', i === cur)); }, { passive: true });
+  window.addEventListener('scroll', () => { let cur = 0; secs.forEach((s, i) => { if (s.offsetParent && s.getBoundingClientRect().top - (window.skScrolled || 0) < 120) cur = i; }); links.forEach((a, i) => a.classList.toggle('on', i === cur)); }, { passive: true });
 }
 
 renderCoef(); renderFx(); renderComps(); bind(); toggleSrc(); recalc();
@@ -1703,6 +1703,26 @@ renderCoef(); renderFx(); renderComps(); bind(); toggleSrc(); recalc();
     apply();
     new MutationObserver(apply).observe(host, { attributes: true, attributeFilter: ['class'] });
   } catch (e) { /* opened on its own: stays light */ }
+})();
+/* داخل المنصة: ارتفاع الإطار بقدر المحتوى، فالصفحة كلها بتمرير واحد، والتبويبات تلحق القارئ */
+(function () {
+  try {
+    const frame = window.frameElement; if (!frame) return;
+    const HEADER = 64, host = window.parent, nav = document.querySelector('nav.tabs');
+    document.documentElement.style.overflowY = 'hidden';
+    document.querySelectorAll('main section').forEach(s => { s.style.scrollMarginTop = (HEADER + 60) + 'px'; });
+    const fit = () => { frame.style.height = Math.ceil(document.body.getBoundingClientRect().height) + 'px'; };
+    const follow = () => {
+      window.skScrolled = HEADER - frame.getBoundingClientRect().top;
+      const past = Math.max(0, window.skScrolled - nav.offsetTop);
+      nav.style.transform = past ? `translateY(${past}px)` : '';
+      window.dispatchEvent(new Event('scroll'));
+    };
+    new ResizeObserver(fit).observe(document.body);
+    host.addEventListener('scroll', follow, { passive: true });
+    window.addEventListener('pagehide', () => host.removeEventListener('scroll', follow));
+    fit();
+  } catch (e) { /* opened on its own: scrolls by itself */ }
 })();
 /* ===================== قطع صكوكي ===================== */
 const SK = /*__SUKOOKI_CONFIG__*/null;
@@ -1721,7 +1741,7 @@ async function skPick(id) {
     msg('landMsg', 'info', 'جارٍ تحميل القطعة…');
     const d = await skGet(SK.parcel.replace('__ID__', id));
     if (!d.ring || d.ring.length < 3) { msg('landMsg', 'err', 'هذه القطعة ليس لها حدود مرسومة في صكوكي، فلا يمكن تقييمها هنا.'); return; }
-    setLand(d.ring, d.name); S.srcNote = ''; S.skPrice = d.price; S.skId = d.id; S.skSaved = false; S.benchAuto = true; $('benchP').value = '';
+    setLand(d.ring, d.name); S.srcNote = ''; S.skPrice = d.price; S.skRecorded = d.recorded; S.skId = d.id; S.skSaved = false; S.benchAuto = true; $('benchP').value = '';
     $('aCity').value = d.city || ''; $('aDistrict').value = d.district || ''; $('aPlan').value = d.plan || ''; $('aName').value = d.name || '';
     if (d.use) $('aUse').value = d.use;
     refreshAll(); bind.upLinks && bind.upLinks(); updateDistWarn();
@@ -1742,6 +1762,12 @@ function skRenderSvc() {
     return `<div><span><b>${esc(c.ar)}</b>${name ? '<br>' + name : ''}</span><span class="d">${r && r.found ? skDist(r.d) : 'لا يوجد خلال 3 كم'}</span></div>`;
   }).join('') + '</div>';
 }
+// القيمة المسجلة في المنصة بجانب التقدير، حتى لا يُظن أنهما رقم واحد
+function skRecordedLine(estimate) {
+  const r = S.skRecorded; if (!r || !r.value) return '';
+  const gap = (estimate / r.value - 1) * 100;
+  return `<div class="msg info">القيمة المسجلة في المنصة: <b>${fmt(r.value)} ر.س</b> (${esc(r.text)}). ${Math.abs(gap) < 1 ? 'تقدير الحاسبة قريب منها.' : `تقدير الحاسبة ${gap > 0 ? 'أعلى' : 'أقل'} منها بـ <b>${fmt(Math.abs(gap), 0)}٪</b>.`}</div>`;
+}
 function skRenderResult() {
   if (!S.calc || !S.calc.res) { if (S.land && !S.skPrice) $('resEmpty').textContent = 'لا تتوفر أسعار بيع كافية في منطقة هذه القطعة لحساب قيمة تقديرية.'; return; }
   const res = S.calc.res, p = S.skPrice, bp = num($('benchP').value);
@@ -1751,7 +1777,7 @@ function skRenderResult() {
   const level = !p ? 'منخفضة' : p.basis === 'governorate' ? 'منخفضة' : p.n >= 30 ? 'عالية' : p.n >= 8 ? 'متوسطة' : 'منخفضة';
   const tr = p && p.trend, yc = tr && tr.year_change;
   const trendLine = yc == null ? '' : `<div class="msg ${yc < -2 ? 'warn' : 'ok'}">اتجاه السوق: <b>${yc < -2 ? 'هبوط' : yc > 2 ? 'صعود' : 'استقرار'} ${fmt(Math.abs(yc), 1)}٪</b> خلال آخر سنة في ${tr.scope === 'region' ? 'المنطقة' : 'المحافظة'} (حتى ${esc(tr.latest)}). الصفقات القديمة معدّلة بهذا الاتجاه.</div>`;
-  $('resBadge').innerHTML = `<div class="msg ${level === 'عالية' ? 'ok' : level === 'متوسطة' ? 'warn' : 'err'}">درجة الثقة: <b>${level}</b>${p ? ' — مبنية على ' + p.n + ' صفقة بيع مسجلة ' + esc(p.period || '') : ''}.</div>` + trendLine;
+  $('resBadge').innerHTML = `<div class="msg ${level === 'عالية' ? 'ok' : level === 'متوسطة' ? 'warn' : 'err'}">درجة الثقة: <b>${level}</b>${p ? ' — مبنية على ' + p.n + ' صفقة بيع مسجلة ' + esc(p.period || '') : ''}.</div>` + trendLine + skRecordedLine(res.V);
   S.skFigures = {
     value: res.V, ppm: res.pr, area: res.area,
     low: p ? Math.round(p.lo * f * res.area) : null, high: p ? Math.round(p.hi * f * res.area) : null,

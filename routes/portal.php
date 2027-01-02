@@ -12,6 +12,7 @@ use App\Http\Controllers\Portal\LinkedParcelController;
 use App\Http\Controllers\Portal\ListingController;
 use App\Http\Controllers\Portal\ModificationRequestController;
 use App\Http\Controllers\Portal\ParcelController;
+use App\Http\Controllers\Portal\ParcelNameController;
 use App\Http\Controllers\Portal\ParcelPhotoController;
 use App\Http\Controllers\Portal\ProfileController;
 use App\Http\Controllers\Portal\ServiceController;
@@ -96,6 +97,8 @@ Route::prefix('portal')->name('portal.')->middleware('set.locale')->group(functi
         Route::put('/profile', [ProfileController::class, 'update'])->middleware('portal.manage:self')->name('profile.update');
 
         Route::post('/parcels/{parcel}/photos', [ParcelPhotoController::class, 'store'])->middleware(['portal.manage:upload_photos', 'throttle:10,1'])->name('parcels.photos.store');
+        Route::post('/parcels/{parcel}/documents', [ParcelPhotoController::class, 'storeDocument'])->middleware(['portal.manage:upload_photos', 'throttle:10,1'])->name('parcels.documents.store');
+        Route::put('/parcels/{parcel}/name', [ParcelNameController::class, 'update'])->middleware('portal.manage')->name('parcels.name.update');
         Route::post('/parcels/{parcel}/modification-requests', [ModificationRequestController::class, 'store'])->middleware('portal.manage:request_changes')->name('parcels.modification-requests.store');
         Route::get('/parcels/{parcel}/documents', [DocumentController::class, 'index'])->middleware('portal.manage:documents')->name('parcels.documents');
         Route::get('/documents/{photo}/preview', [DocumentController::class, 'preview'])->middleware('portal.manage:documents')->name('documents.preview');

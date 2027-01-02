@@ -59,7 +59,7 @@ return [
     'permission' => [
         'sell' => 'List for sale',
         'request_changes' => 'Change requests',
-        'upload_photos' => 'Upload photos',
+        'upload_photos' => 'Upload photos and documents',
         'documents' => 'Documents',
     ],
 ];
