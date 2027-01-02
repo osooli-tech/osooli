@@ -81,11 +81,11 @@ class MarketTrend
     {
         $byQuarter = [];
         DB::table('market_transactions')->where($column, $key)->where('classification', $class)
-            ->select(['deal_date', 'price_per_m2'])->orderBy('id')
-            ->chunk(5000, function ($rows) use (&$byQuarter): void {
-                foreach ($rows as $row) {
-                    $byQuarter[self::quarterOf(CarbonImmutable::parse((string) $row->deal_date))][] = (float) $row->price_per_m2;
-                }
+            // By month in one read: a city has hundreds of thousands of sales, and parsing each date took seconds.
+            ->selectRaw('SUBSTR(CAST(deal_date AS CHAR(10)), 1, 7) AS month, price_per_m2')
+            ->cursor()
+            ->each(function (object $row) use (&$byQuarter): void {
+                $byQuarter[substr($row->month, 0, 4).'-Q'.intdiv((int) substr($row->month, 5, 2) + 2, 3)][] = (float) $row->price_per_m2;
             });
         ksort($byQuarter);
 

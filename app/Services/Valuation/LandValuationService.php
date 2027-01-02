@@ -13,6 +13,7 @@ use App\Support\Market\ArabicKey;
 use App\Support\ParcelFrontage;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Query\Builder;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -43,13 +44,14 @@ class LandValuationService
 
     public const BASIS_NONE = 'none';
 
+    /** The date of the last sale is kept a day, as the market's trend is. */
+    private const SALES_END_TTL_SECONDS = 86400;
+
     /** Comparables listed with the result. */
     private const SHOWN = 15;
 
     /** No single sale is moved more than this by time and size together. */
     private const MAX_PER_SALE = 0.35;
-
-    private ?CarbonImmutable $salesEnd = null;
 
     public function __construct(
         private readonly DigitalTwinService $twin,
@@ -224,7 +226,9 @@ class LandValuationService
     /** The last sale on record: the ministry publishes months late, so a look back counts from here, not from today. */
     private function salesEnd(): CarbonImmutable
     {
-        return $this->salesEnd ??= CarbonImmutable::today()->min(CarbonImmutable::parse((string) (DB::table('market_transactions')->max('deal_date') ?? 'today')));
+        $last = Cache::remember('market-sales-end', self::SALES_END_TTL_SECONDS, fn () => DB::table('market_transactions')->max('deal_date'));
+
+        return CarbonImmutable::today()->min(CarbonImmutable::parse((string) ($last ?? 'today')));
     }
 
     /**
